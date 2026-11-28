@@ -58,6 +58,9 @@ public final class InvTools {
 	private static int lastSelected = -1;
 	private static ItemStack lastHand = ItemStack.EMPTY;
 	private static int refillDelay;
+	/** Nebenhand im letzten Tick (Auto-Refill auch für die Nebenhand, z. B. Fackeln, Feuerwerk, Essen). */
+	private static ItemStack lastOff = ItemStack.EMPTY;
+	private static int offDelay;
 	/** Schnellleiste im letzten Tick – für Plätze, die ein Werkzeug leert (z. B. Pflanz-Werkzeug nimmt Samen). */
 	private static final ItemStack[] LAST_BAR = new ItemStack[9];
 	private static long toolWarnedAt;
@@ -658,6 +661,21 @@ public final class InvTools {
 				}
 				return;
 			}
+			// 1a) Nebenhand aufgebraucht → gleichen Stapel aus dem Inventar in die Nebenhand legen
+			ItemStack off = mc.player.getOffhandItem();
+			if (mc.screen == null && off.isEmpty() && !lastOff.isEmpty() && lastOff.getCount() == 1 && !same(hand, lastOff)) {
+				if (++offDelay >= 2) {
+					int from = find(inv, lastOff, -1, false);
+					if (from >= 0) {
+						int menuSlot = from < 9 ? InventoryMenu.USE_ROW_SLOT_START + from : from;
+						// Tausch mit der Nebenhand (wie Taste F im Inventar): Taste 40
+						mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot, 40, ClickType.SWAP, mc.player);
+					}
+					lastOff = ItemStack.EMPTY;
+					offDelay = 0;
+				}
+				return;
+			}
 			// 1b) ein anderer Schnellleisten-Platz ist leer geworden, ohne dass man ihn in der Hand hatte – etwa weil ein
 			// Werkzeug Samen aus der Schnellleiste zum Pflanzen nimmt → aus dem Hauptinventar nachlegen
 			if (mc.screen == null) {
@@ -689,8 +707,10 @@ public final class InvTools {
 			}
 		}
 		refillDelay = 0;
+		offDelay = 0;
 		lastSelected = sel;
 		lastHand = hand.copy();
+		lastOff = mc.player.getOffhandItem().copy();
 		for (int i = 0; i < 9; i++) {
 			ItemStack now = inv.getItem(i);
 			// im Inventar verschoben (Fenster offen) zählt nicht als „aufgebraucht“
