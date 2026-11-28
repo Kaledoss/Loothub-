@@ -1895,5 +1895,7 @@
 	"loothub.perf.col.name": "Feature",
 	"loothub.perf.col.sec": "per second",
 	"loothub.perf.col.max": "slowest",
-	"loothub.perf.wait": "Measuring … more shows up here in a few seconds."
+	"loothub.perf.wait": "Measuring … more shows up here in a few seconds.",
+	"loothub.containervalue.buy": "Market value – buy",
+	"loothub.containervalue.sell": "Market value – sell"
 }

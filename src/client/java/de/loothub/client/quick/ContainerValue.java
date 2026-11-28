@@ -27,7 +27,7 @@ import de.loothub.client.mixin.AbstractContainerScreenAccessor;
 public final class ContainerValue {
 	private static final int PAD = 5;
 	/** Wert nur alle 250 ms neu berechnen statt in jedem Bild. */
-	private static double[] cache = {0, 0};
+	private static double[] cache = {0, 0, 0};
 	private static Object cacheScreen;
 	private static long cacheAt;
 
@@ -73,17 +73,20 @@ public final class ContainerValue {
 		}
 		double[] v = cache;
 		Font font = mc.font;
-		String title = "Marktwert";
+		// Erst der Kaufpreis (was es am Markt kosten würde), darunter der Verkaufswert
+		String buyTitle = net.minecraft.network.chat.Component.translatable("loothub.containervalue.buy").getString();
+		String buy = Fmt.exact(v[2]) + " $";
+		String title = net.minecraft.network.chat.Component.translatable("loothub.containervalue.sell").getString();
 		String market = Fmt.exact(v[0]) + " $";
 		boolean hasShards = v[1] > 0; // z. B. Gemische oder Bündel für den Wertstoffhändler
 		String shardTitle = "OPShards";
 		String shards = Fmt.exact(v[1]);
-		int w = Math.max(font.width(title), font.width(market));
+		int w = Math.max(Math.max(font.width(title), font.width(market)), Math.max(font.width(buyTitle), font.width(buy)));
 		if (hasShards) {
 			w = Math.max(w, Math.max(font.width(shardTitle), font.width(shards)));
 		}
 		w += 2 * PAD;
-		int h = PAD + 20 + (hasShards ? 25 : 0) + PAD - 2;
+		int h = PAD + 45 + (hasShards ? 25 : 0) + PAD - 2;
 		AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) screen;
 		int x = acc.loothub$leftPos() - w - 6;
 		int y = acc.loothub$topPos();
@@ -92,10 +95,14 @@ public final class ContainerValue {
 		}
 		g.fill(x, y, x + w, y + h, Theme.bg(0xE0140B0D));
 		Pulse.outline(g, x, y, w, h);
-		g.drawString(font, title, x + PAD, y + PAD, 0xFFB9A9AB, false);
-		g.drawString(font, market, x + PAD, y + PAD + 10, 0xFF55E06A, false);
+		g.drawString(font, buyTitle, x + PAD, y + PAD, 0xFFB9A9AB, false);
+		g.drawString(font, buy, x + PAD, y + PAD + 10, 0xFFF2C14E, false);
+		int ly = y + PAD + 25;
+		g.fill(x + PAD, ly - 3, x + w - PAD, ly - 2, 0x40FFFFFF);
+		g.drawString(font, title, x + PAD, ly, 0xFFB9A9AB, false);
+		g.drawString(font, market, x + PAD, ly + 10, 0xFF55E06A, false);
 		if (hasShards) {
-			int sy = y + PAD + 23;
+			int sy = ly + 23;
 			g.fill(x + PAD, sy - 3, x + w - PAD, sy - 2, 0x40FFFFFF);
 			g.drawString(font, shardTitle, x + PAD, sy, 0xFFB9A9AB, false);
 			g.drawString(font, shards, x + PAD, sy + 10, 0xFF55D5E0, false);

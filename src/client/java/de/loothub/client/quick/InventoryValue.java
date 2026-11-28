@@ -43,10 +43,13 @@ public final class InventoryValue {
 		shards = sh;
 	}
 
-	/** {Marktwert (Verkaufspreis), OPShards beim Wertstoffhändler} für beliebige Items, z. B. Kisteninhalt. */
+	/**
+	 * {Marktwert (Verkaufspreis), OPShards beim Wertstoffhändler, Kaufpreis am Markt} für beliebige Items, z. B.
+	 * Kisteninhalt. Fänge (Fische, Trödel, Schätze) kann man nicht kaufen – sie zählen nur beim Verkaufen.
+	 */
 	public static double[] valueOf(Iterable<ItemStack> items) {
 		MarketPrices.refreshIfStale();
-		double m = 0, sh = 0;
+		double m = 0, sh = 0, buy = 0;
 		for (ItemStack st : items) {
 			if (st == null || st.isEmpty()) {
 				continue;
@@ -71,8 +74,11 @@ public final class InventoryValue {
 			if (e != null && e.sell().available()) {
 				m += e.sell().price() * n;
 			}
+			if (e != null && e.buy().available()) {
+				buy += e.buy().price() * n;
+			}
 		}
-		return new double[]{m, sh};
+		return new double[]{m, sh, buy};
 	}
 
 	/** Marktwert des Inventars (Verkaufspreis), höchstens alle 0,5 s neu berechnet. */
