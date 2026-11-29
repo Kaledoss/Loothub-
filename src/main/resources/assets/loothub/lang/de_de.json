@@ -2050,5 +2050,6 @@
 	"loothub.settings.new": "NEU",
 	"loothub.settings.fav.filter": "Nur Lieblings-Einstellungen zeigen (★ an einer Einstellung markiert sie)",
 	"loothub.settings.fav.empty": "Lieblings-Einstellungen: markiere Einstellungen mit dem ☆ rechts – hier siehst du dann nur diese",
-	"loothub.tab.friends.header": "Freunde, Online-Status und Neuigkeiten"
+	"loothub.tab.friends.header": "Freunde, Online-Status und Neuigkeiten",
+	"loothub.friends.feed.plain": "Neuigkeiten"
 }

@@ -166,6 +166,8 @@ public final class WidgetConfig {
 	public java.util.List<String> questCollapsed = new java.util.ArrayList<>();
 	/** Lieblings-Einstellungen (★): Titel-Schlüssel der Karten. */
 	public java.util.List<String> settingsFavs = new java.util.ArrayList<>();
+	/** Zeitpunkt der neuesten gelesenen Freundes-Neuigkeit (Zahl am Knopf zeigt nur neuere). */
+	public long friendsFeedRead;
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */
 	public int miniMeLife = 100;
 	/** Charakter je Mini-Me, mit Komma je Platz (playful, shy, brave, lazy, curious; leer = normal). */

@@ -77,8 +77,12 @@ public class FriendsScreen extends LoothubScreen {
 		nameBox.setValue(old);
 		addRenderableWidget(Button.builder(Component.translatable("loothub.friends.add"), b -> addFriend()).bounds(cl + 144, y, 90, 16).build());
 		addRenderableWidget(Button.builder(Component.translatable("loothub.friends.reload"), b -> reload()).bounds(cl + 238, y, 80, 16).build());
-		Component ft = Component.translatable(showFeed ? "loothub.friends.list" : "loothub.friends.feed",
-				Friends.feed().size());
+		if (showFeed) {
+			Friends.markRead(); // geöffnet = gelesen
+		}
+		int unread = Friends.unread();
+		Component ft = showFeed ? Component.translatable("loothub.friends.list", Friends.feed().size())
+				: unread > 0 ? Component.translatable("loothub.friends.feed", unread) : Component.translatable("loothub.friends.feed.plain");
 		addRenderableWidget(Button.builder(ft, b -> {
 			showFeed = !showFeed;
 			scroll = 0;

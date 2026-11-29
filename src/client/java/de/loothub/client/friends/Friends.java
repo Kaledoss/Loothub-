@@ -71,6 +71,31 @@ public final class Friends {
 		return friends;
 	}
 
+	/** Neuigkeiten, die noch nicht angesehen wurden (neuer als das letzte Öffnen der Neuigkeiten). */
+	public static int unread() {
+		long read = de.loothub.client.jobs.WidgetConfig.get().friendsFeedRead;
+		int n = 0;
+		for (News nw : feed) {
+			if (nw.t() > read) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** Neuigkeiten angesehen: alles bis jetzt gilt als gelesen. */
+	public static void markRead() {
+		long newest = 0;
+		for (News nw : feed) {
+			newest = Math.max(newest, nw.t());
+		}
+		var c = de.loothub.client.jobs.WidgetConfig.get();
+		if (newest > c.friendsFeedRead) {
+			c.friendsFeedRead = newest;
+			c.save();
+		}
+	}
+
 	public static List<News> feed() {
 		return feed;
 	}
