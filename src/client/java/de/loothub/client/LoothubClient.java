@@ -58,6 +58,7 @@ public class LoothubClient implements ClientModInitializer {
 		de.loothub.client.cosmetics.PetMood.register();
 		de.loothub.client.cosmetics.Holidays.register();
 		de.loothub.client.quick.MarketOverlay.register();
+		de.loothub.client.quick.CommandKeys.register();
 		de.loothub.client.cosmetics.PetLevels.register();
 		// L öffnet das Loothub+-Menü mit dem ersten Reiter „Verlauf“ (daneben „Markt“ und „Job-Widget“).
 		// Hinweis: In Minecraft liegt L standardmäßig auf „Fortschritte“ – das bitte unter Steuerung umlegen.

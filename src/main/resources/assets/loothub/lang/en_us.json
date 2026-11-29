@@ -2062,5 +2062,13 @@
 	"loothub.settings.fav.filter": "Show favourite settings only (★ on a setting marks it)",
 	"loothub.settings.fav.empty": "Favourite settings: mark settings with the ☆ on the right – then you see only those here",
 	"loothub.tab.friends.header": "Friends, online status and news",
-	"loothub.friends.feed.plain": "News"
+	"loothub.friends.feed.plain": "News",
+	"loothub.alltag.tab.cmdkeys": "Command keys",
+	"loothub.cmdkeys.add": "+ Command key",
+	"loothub.cmdkeys.none": "Pick a key",
+	"loothub.cmdkeys.press": "Press a key …",
+	"loothub.cmdkeys.key.tip": "Click, then press the key – Shift, Ctrl or Alt work too. Esc removes the key.",
+	"loothub.cmdkeys.cmd": "Command, e.g. /home or a text",
+	"loothub.cmdkeys.hint": "One press sends the command once – only with no menu open.",
+	"loothub.cmdkeys.empty": "No command keys yet. Like LabyMod: pick a key and enter a command (e.g. /home, /markt) or a text – one press sends it to the chat."
 }

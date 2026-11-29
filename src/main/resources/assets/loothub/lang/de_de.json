@@ -2062,5 +2062,13 @@
 	"loothub.settings.fav.filter": "Nur Lieblings-Einstellungen zeigen (★ an einer Einstellung markiert sie)",
 	"loothub.settings.fav.empty": "Lieblings-Einstellungen: markiere Einstellungen mit dem ☆ rechts – hier siehst du dann nur diese",
 	"loothub.tab.friends.header": "Freunde, Online-Status und Neuigkeiten",
-	"loothub.friends.feed.plain": "Neuigkeiten"
+	"loothub.friends.feed.plain": "Neuigkeiten",
+	"loothub.alltag.tab.cmdkeys": "Befehls-Tasten",
+	"loothub.cmdkeys.add": "+ Befehls-Taste",
+	"loothub.cmdkeys.none": "Taste wählen",
+	"loothub.cmdkeys.press": "Taste drücken …",
+	"loothub.cmdkeys.key.tip": "Anklicken, dann die Taste drücken – gern mit Shift, Strg oder Alt. Esc entfernt die Taste.",
+	"loothub.cmdkeys.cmd": "Befehl, z. B. /home oder ein Text",
+	"loothub.cmdkeys.hint": "Ein Druck schickt den Befehl einmal – nur ohne offenes Menü.",
+	"loothub.cmdkeys.empty": "Noch keine Befehls-Tasten. Wie bei LabyMod: Lege eine Taste fest und schreibe einen Befehl (z. B. /home, /markt) oder einen Text dazu – ein Druck schickt ihn in den Chat."
 }
