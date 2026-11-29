@@ -48,6 +48,8 @@ public final class Hats {
 	private record Def(String id, Mode mode, float fit, float sink, boolean full) {
 	}
 
+	/** Regenschirm (Wetter-Reaktion, nicht im Shop). */
+	public static final String UMBRELLA = "umbrella";
 	/** Alle Mützen in Menü-Reihenfolge. */
 	public static final List<String> ALL = new ArrayList<>();
 	private static final Map<String, Def> DEFS = new HashMap<>();
@@ -73,8 +75,6 @@ public final class Hats {
 		// Regenschirm (Wetter-Reaktion, nicht im Shop): schwebt über dem Kopf, Stiel nach unten
 		DEFS.put(UMBRELLA, new Def(UMBRELLA, Mode.LATHE, 2.3F, 0.0F, true));
 	}
-
-	public static final String UMBRELLA = "umbrella";
 
 	private static void def(String id, Mode mode, float fit, float sink) {
 		ALL.add(id);
