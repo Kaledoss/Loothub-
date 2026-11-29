@@ -1771,7 +1771,7 @@
 	"loothub.friends.on": "Friends",
 	"loothub.friends.on.tip": "Turn on to add friends and see who is online. Only your friends can see your status.",
 	"loothub.friends.share": "Share activity",
-	"loothub.friends.share.tip": "Your friends see which job and level you are playing right now and get your level-ups, sensational fish and feats as news.",
+	"loothub.friends.share.tip": "Your friends see which job and level you are playing right now and where you are (e.g. CB1 · Farmwelt), and get your level-ups, sensational fish and feats as news.",
 	"loothub.friends.notify": "Notify when online",
 	"loothub.friends.name": "Player name",
 	"loothub.friends.add": "Add",
@@ -2071,5 +2071,8 @@
 	"loothub.cmdkeys.key.tip": "Click, then press the key – Shift, Ctrl or Alt work too. Esc removes the key.",
 	"loothub.cmdkeys.cmd": "Command, e.g. /home or a text",
 	"loothub.cmdkeys.hint": "One press sends the command once – only with no menu open.",
-	"loothub.cmdkeys.empty": "No command keys yet. Like LabyMod: pick a key and enter a command (e.g. /home, /markt) or a text – one press sends it to the chat."
+	"loothub.cmdkeys.empty": "No command keys yet. Like LabyMod: pick a key and enter a command (e.g. /home, /markt) or a text – one press sends it to the chat.",
+	"loothub.friends.toast.online.at": "%s is online – on %s",
+	"loothub.friends.toast.moved.title": "Friend on the move",
+	"loothub.friends.toast.moved": "%s is now on %s"
 }

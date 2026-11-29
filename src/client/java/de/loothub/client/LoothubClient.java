@@ -183,7 +183,7 @@ public class LoothubClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "fish_alert"), de.loothub.client.util.Guard.hud("fish_alert", de.loothub.client.jobs.FishAlert::renderHud));
 		// Erfolge, Quests, Punkte: Abgleich mit dem Loothub-Server und Einblendungen
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "progress_toasts"), de.loothub.client.util.Guard.hud("progress_toasts", de.loothub.client.progress.Progress::renderHud));
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "quest_pins"), de.loothub.client.util.Guard.hud("quest_pins", de.loothub.client.progress.Progress::renderPins));

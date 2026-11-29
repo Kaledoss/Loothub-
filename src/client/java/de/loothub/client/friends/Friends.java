@@ -24,7 +24,8 @@ import net.minecraft.network.chat.Component;
 public final class Friends {
 	private static final long POLL_MS = 60_000L;
 
-	public record Friend(String uuid, String name, boolean online, long seen, String act) {
+	/** loc: wo der Freund gerade spielt (z. B. „CB1 · Farmwelt“), nur wenn er „Tätigkeit teilen“ an hat. */
+	public record Friend(String uuid, String name, boolean online, long seen, String act, String loc) {
 	}
 
 	public record Person(String uuid, String name) {
@@ -44,6 +45,9 @@ public final class Friends {
 	private static final List<JsonObject> OUTBOX = new ArrayList<>();
 	private static List<News> feed = List.of();
 	private static long feedSeen = -1;
+	/** Letzter bekannter Ort je Freund und wann zuletzt ein Ortswechsel gemeldet wurde. */
+	private static final java.util.Map<String, String> lastLoc = new java.util.HashMap<>();
+	private static final java.util.Map<String, Long> lastLocToast = new java.util.HashMap<>();
 
 	private static List<Friend> friends = List.of();
 	private static List<Person> incoming = List.of(), outgoing = List.of();
@@ -157,6 +161,7 @@ public final class Friends {
 		p.addProperty("share", c.friendsShare);
 		if (c.friendsShare) {
 			p.addProperty("act", activity());
+			p.addProperty("loc", de.loothub.client.util.OpsuchtServer.current());
 			synchronized (Friends.class) {
 				if (!OUTBOX.isEmpty()) {
 					JsonArray ev = new JsonArray();
@@ -217,7 +222,7 @@ public final class Friends {
 		for (JsonElement e : arr(res, "friends")) {
 			JsonObject o = e.getAsJsonObject();
 			fl.add(new Friend(str(o, "u"), str(o, "name"), o.has("online") && o.get("online").getAsBoolean(),
-					o.has("seen") ? o.get("seen").getAsLong() : 0, str(o, "act")));
+					o.has("seen") ? o.get("seen").getAsLong() : 0, str(o, "act"), str(o, "loc")));
 		}
 		List<Person> in = people(arr(res, "incoming")), out = people(arr(res, "outgoing"));
 		// Hinweise: Freund kommt online, neue Freundschaftsanfrage
@@ -231,10 +236,23 @@ public final class Friends {
 		if (wasOnline != null && c.friendsNotify) {
 			for (Friend f : fl) {
 				if (f.online() && !wasOnline.contains(f.uuid())) {
-					toast(Component.translatable("loothub.friends.toast.online.title"),
-							Component.translatable("loothub.friends.toast.online", f.name()));
+					toast(Component.translatable("loothub.friends.toast.online.title"), f.loc().isEmpty()
+							? Component.translatable("loothub.friends.toast.online", f.name())
+							: Component.translatable("loothub.friends.toast.online.at", f.name(), f.loc()));
+				} else if (f.online() && !f.loc().isEmpty()) {
+					// Freund wechselt den Server oder die Welt (höchstens alle 2 Minuten je Freund melden)
+					String before = lastLoc.get(f.uuid());
+					long now2 = System.currentTimeMillis();
+					if (before != null && !before.isEmpty() && !before.equals(f.loc()) && now2 - lastLocToast.getOrDefault(f.uuid(), 0L) > 120_000L) {
+						lastLocToast.put(f.uuid(), now2);
+						toast(Component.translatable("loothub.friends.toast.moved.title"),
+								Component.translatable("loothub.friends.toast.moved", f.name(), f.loc()));
+					}
 				}
 			}
+		}
+		for (Friend f : fl) {
+			lastLoc.put(f.uuid(), f.online() ? f.loc() : "");
 		}
 		if (loaded && in.size() > incomingSeen) {
 			toast(Component.translatable("loothub.friends.toast.request.title"),
@@ -268,17 +286,8 @@ public final class Friends {
 	}
 
 	private static void toast(Component title, Component text) {
-		Minecraft mc = Minecraft.getInstance();
-		mc.getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.PERIODIC_NOTIFICATION, title, text));
-	}
-
-	private static List<Person> people(JsonArray a) {
-		List<Person> out = new ArrayList<>();
-		for (JsonElement e : a) {
-			JsonObject o = e.getAsJsonObject();
-			out.add(new Person(str(o, "u"), str(o, "name")));
-		}
-		return out;
+		// oben mittig im Loothub-Stil und immer vor dem Chat (nicht oben rechts, wo oft ein Chat-Fenster liegt)
+		de.loothub.client.progress.Progress.notify(title.getString(), text.getString(), 0x55E06A);
 	}
 
 	private static JsonArray arr(JsonObject o, String k) {

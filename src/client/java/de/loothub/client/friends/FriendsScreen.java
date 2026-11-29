@@ -302,6 +302,9 @@ public class FriendsScreen extends LoothubScreen {
 					String info;
 					if (f.online()) {
 						info = f.act().isEmpty() ? Component.translatable("loothub.friends.online").getString() : f.act();
+						if (!f.loc().isEmpty()) {
+							info = f.loc() + " · " + info; // Ort zuerst: auf welchem CB / in welcher Welt
+						}
 					} else if (f.seen() > 0) {
 						info = Component.translatable("loothub.friends.seen",
 								Fmt.longDuration(System.currentTimeMillis() - f.seen())).getString();

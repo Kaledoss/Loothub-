@@ -291,7 +291,7 @@ public final class Progress {
 
 	/** Ist man laut Server Admin (Taler ändern, Ranglisten zurücksetzen)? */
 	/** Worker-Stand, den diese Mod-Version braucht (muss zu WORKER_VERSION in cosmetics-worker.js passen). */
-	public static final int WORKER_NEEDED = 24;
+	public static final int WORKER_NEEDED = 25;
 
 	/** Admin: Läuft auf dem Server ein älterer Worker, als diese Mod braucht? (unbekannt = nein) */
 	public static boolean workerOutdated() {
@@ -1011,6 +1011,13 @@ public final class Progress {
 				default -> {
 				}
 			}
+		}
+	}
+
+	/** Kurze Meldung oben mittig (z. B. Freund online); wird nach den übrigen Meldungen gezeigt. */
+	public static void notify(String title, String sub, int color) {
+		if (TOASTS.size() < 20) {
+			TOASTS.add(new Toast(title, sub, color));
 		}
 	}
 

@@ -1112,7 +1112,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 24;
+const WORKER_VERSION = 25;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1123,6 +1123,7 @@ async function lhInit(db) {
 	try { await db.prepare("ALTER TABLE lh_presence ADD COLUMN ev TEXT DEFAULT '[]'").run(); } catch { /* schon da */ }
 	try { await db.prepare("ALTER TABLE lh_presence ADD COLUMN share INTEGER DEFAULT 0").run(); } catch { /* schon da */ }
 	try { await db.prepare("ALTER TABLE lh_presence ADD COLUMN bonus INTEGER DEFAULT 0").run(); } catch { /* schon da */ }
+	try { await db.prepare("ALTER TABLE lh_presence ADD COLUMN loc TEXT DEFAULT ''").run(); } catch { /* schon da */ }
 }
 
 async function lhInitTables(db) {
@@ -1141,7 +1142,7 @@ async function lhInitTables(db) {
 		// Freunde: a hat b angefragt; status 'pending' oder 'ok' (dann gilt es für beide)
 		db.prepare(`CREATE TABLE IF NOT EXISTS lh_friend (a TEXT, b TEXT, status TEXT, at INTEGER, PRIMARY KEY (a, b))`),
 		// Online-Status nur für Freunde: zuletzt gesehen und (falls geteilt) aktuelle Tätigkeit
-		db.prepare(`CREATE TABLE IF NOT EXISTS lh_presence (uuid TEXT PRIMARY KEY, name TEXT DEFAULT '', at INTEGER, act TEXT DEFAULT '', ev TEXT DEFAULT '[]', share INTEGER DEFAULT 0, bonus INTEGER DEFAULT 0)`),
+		db.prepare(`CREATE TABLE IF NOT EXISTS lh_presence (uuid TEXT PRIMARY KEY, name TEXT DEFAULT '', at INTEGER, act TEXT DEFAULT '', ev TEXT DEFAULT '[]', share INTEGER DEFAULT 0, bonus INTEGER DEFAULT 0, loc TEXT DEFAULT '')`),
 		// Postfach: Geschenke, Taler und Admin-Rückgaben für andere Spieler – der Empfänger holt sie selbst ab, so
 		// überschreibt nie jemand den Stand eines anderen
 		db.prepare("CREATE TABLE IF NOT EXISTS lh_post (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, at INTEGER, msg TEXT)"),
@@ -1820,6 +1821,8 @@ async function lhFriends(db, uuid, myName, p, now) {
 	} else if (p.op === "friends") {
 		// eigener Online-Stand; Tätigkeit nur, wenn der Spieler sie teilen möchte
 		const act = p.share && typeof p.act === "string" ? p.act.slice(0, 60) : "";
+		// Ort auf OPSUCHT (z. B. „CB1 · Farmwelt“), nur wenn geteilt
+		const loc = p.share && typeof p.loc === "string" ? p.loc.replace(/[^\p{L}\p{N} ·\-]/gu, "").slice(0, 30) : "";
 		// Neuigkeiten für den Freundes-Feed (nur wenn geteilt): Level-ups, seltene Fische, Heldentaten
 		const fresh = [];
 		if (p.share && Array.isArray(p.ev)) {
@@ -1834,9 +1837,9 @@ async function lhFriends(db, uuid, myName, p, now) {
 			let list = [];
 			try { list = JSON.parse((cur && cur.ev) || "[]"); } catch { list = []; }
 			list = list.concat(fresh).filter((e) => now - e.t < LH_FEED_MS).slice(-15);
-			await db.prepare("UPDATE lh_presence SET act = ?, share = ?, ev = ? WHERE uuid = ?").bind(act, p.share ? 1 : 0, JSON.stringify(list), uuid).run();
+			await db.prepare("UPDATE lh_presence SET act = ?, loc = ?, share = ?, ev = ? WHERE uuid = ?").bind(act, loc, p.share ? 1 : 0, JSON.stringify(list), uuid).run();
 		} else {
-			await db.prepare("UPDATE lh_presence SET act = ?, share = ? WHERE uuid = ?").bind(act, p.share ? 1 : 0, uuid).run();
+			await db.prepare("UPDATE lh_presence SET act = ?, loc = ?, share = ? WHERE uuid = ?").bind(act, loc, p.share ? 1 : 0, uuid).run();
 		}
 	} else if (p.op === "friends_view") {
 		// nur anzeigen (Lootlauncher): zählt als online, ändert aber weder Tätigkeit noch Teilen-Einstellung
@@ -1844,7 +1847,7 @@ async function lhFriends(db, uuid, myName, p, now) {
 		return { error: "bad op" };
 	}
 	const rows = ((await db.prepare(`SELECT f.a, f.b, f.status, COALESCE(NULLIF(pr.name, ''), pl.name) AS name, pr.at AS seen, pr.act,
-		pr.ev, pr.share
+		pr.ev, pr.share, pr.loc
 		FROM lh_friend f
 		LEFT JOIN lh_presence pr ON pr.uuid = (CASE WHEN f.a = ? THEN f.b ELSE f.a END)
 		LEFT JOIN lh_player pl ON pl.uuid = (CASE WHEN f.a = ? THEN f.b ELSE f.a END)
@@ -1859,7 +1862,8 @@ async function lhFriends(db, uuid, myName, p, now) {
 		}
 		if (r.status === "ok") {
 			const online = !!r.seen && now - r.seen < LH_ONLINE_MS;
-			friends.push({ u, name: r.name || "?", online, seen: r.seen || 0, act: online ? (r.act || "") : "" });
+			friends.push({ u, name: r.name || "?", online, seen: r.seen || 0, act: online ? (r.act || "") : "",
+				loc: online && r.share ? (r.loc || "") : "" });
 		} else if (r.b === uuid) incoming.push({ u, name: r.name || "?" });
 		else outgoing.push({ u, name: r.name || "?" });
 	}
