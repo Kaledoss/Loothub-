@@ -290,6 +290,15 @@ public final class Friends {
 		de.loothub.client.progress.Progress.notify(title.getString(), text.getString(), 0x55E06A);
 	}
 
+	private static List<Person> people(JsonArray a) {
+		List<Person> out = new ArrayList<>();
+		for (JsonElement e : a) {
+			JsonObject o = e.getAsJsonObject();
+			out.add(new Person(str(o, "u"), str(o, "name")));
+		}
+		return out;
+	}
+
 	private static JsonArray arr(JsonObject o, String k) {
 		return o.has(k) && o.get(k).isJsonArray() ? o.getAsJsonArray(k) : new JsonArray();
 	}
