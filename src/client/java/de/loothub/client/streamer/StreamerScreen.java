@@ -322,7 +322,7 @@ public class StreamerScreen extends LoothubScreen {
 			int barH = Math.max(16, trackH * visible / list.size());
 			int barY = listTop + (trackH - barH) * scroll / Math.max(1, max);
 			g.fill(cr + 1, listTop, cr + 3, cb, 0x40FFFFFF);
-			g.fill(cr + 1, barY, cr + 3, barY + barH, RED);
+			g.fill(cr + 1, barY, cr + 3, barY + barH, de.loothub.client.Palette.c(RED));
 		}
 	}
 

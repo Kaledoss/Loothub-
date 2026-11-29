@@ -157,10 +157,10 @@ public final class Season {
 			// Fellrand
 			box(pose, vc, light, -4.6F, -8.9F, -4.6F, 4.6F, -7.2F, 4.6F, FUR);
 			// Mütze: nach oben schmaler, kippt nach hinten
-			box(pose, vc, light, -3.9F, -10.4F, -3.7F, 3.9F, -8.9F, 4.0F, RED);
-			box(pose, vc, light, -3.0F, -11.8F, -2.4F, 3.0F, -10.4F, 3.7F, RED_DARK);
-			box(pose, vc, light, -2.1F, -12.9F, -0.8F, 2.1F, -11.8F, 3.5F, RED);
-			box(pose, vc, light, -1.3F, -13.4F, 1.4F, 1.3F, -12.4F, 4.6F, RED_DARK);
+			box(pose, vc, light, -3.9F, -10.4F, -3.7F, 3.9F, -8.9F, 4.0F, de.loothub.client.Palette.c(RED));
+			box(pose, vc, light, -3.0F, -11.8F, -2.4F, 3.0F, -10.4F, 3.7F, de.loothub.client.Palette.c(RED_DARK));
+			box(pose, vc, light, -2.1F, -12.9F, -0.8F, 2.1F, -11.8F, 3.5F, de.loothub.client.Palette.c(RED));
+			box(pose, vc, light, -1.3F, -13.4F, 1.4F, 1.3F, -12.4F, 4.6F, de.loothub.client.Palette.c(RED_DARK));
 			// Bommel hängt hinten herunter
 			box(pose, vc, light, -1.4F, -13.3F, 4.2F, 1.4F, -10.6F, 6.8F, FUR);
 		});

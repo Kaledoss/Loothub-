@@ -259,7 +259,7 @@ final class StatsChart {
 		for (int k = 0; k <= 3; k++) {
 			double v = top * k / 3;
 			int ly = a[3] - (int) Math.round((a[3] - a[1]) * v / top);
-			g.fill(a[0], ly, a[2], ly + 1, k == 0 ? 0xFF3A2A2D : GRID);
+			g.fill(a[0], ly, a[2], ly + 1, k == 0 ? 0xFF3A2A2D : de.loothub.client.Palette.c(GRID));
 			String s = axis(v);
 			g.drawString(font, s, a[0] - 4 - font.width(s), ly - 4, de.loothub.client.Palette.c(FAINT), false);
 		}
@@ -281,7 +281,7 @@ final class StatsChart {
 				hover = i;
 				g.fill((int) (cx - slot / 2), a[1], (int) (cx + slot / 2), a[3], 0x14FFFFFF);
 			}
-			int color = i == todayIdx ? GOLD : i == bestI ? RED : BAR;
+			int color = i == todayIdx ? GOLD : i == bestI ? de.loothub.client.Palette.c(RED) : de.loothub.client.Palette.c(BAR);
 			if (bh > 0) {
 				g.fill(bx, a[3] - bh, bx + barW, a[3], color);
 			}
@@ -304,7 +304,7 @@ final class StatsChart {
 
 	private static int tile(GuiGraphics g, Font font, int x, int y, String label, String value, int color) {
 		int w = Math.max(font.width(label), font.width(value)) + 12;
-		g.fill(x, y, x + w, y + 30, TILE);
+		g.fill(x, y, x + w, y + 30, de.loothub.client.Palette.c(TILE));
 		g.drawString(font, label, x + 6, y + 4, de.loothub.client.Palette.c(MUTED), false);
 		g.drawString(font, value, x + 6, y + 17, color, false);
 		return x + w + 6;

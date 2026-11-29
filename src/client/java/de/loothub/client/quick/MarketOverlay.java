@@ -244,7 +244,7 @@ public final class MarketOverlay {
 		g.fill(l - 1, t - 1, l + w + 1, t + h + 1, de.loothub.client.Palette.c(FRAME_EDGE));
 		g.fill(l, t, l + w, t + h, de.loothub.client.Palette.c(FRAME_BG));
 		g.fill(l, t, l + w, t + HEAD - 4, de.loothub.client.Palette.c(TITLE_BG));
-		g.fill(l, t + HEAD - 5, l + w, t + HEAD - 4, RED);
+		g.fill(l, t + HEAD - 5, l + w, t + HEAD - 4, de.loothub.client.Palette.c(RED));
 		List<Slot> slots = cs.getMenu().slots;
 		int container = lay.rows() * 9;
 		Slot hovered = acc.loothub$hoveredSlot();

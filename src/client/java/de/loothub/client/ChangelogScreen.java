@@ -386,14 +386,14 @@ public class ChangelogScreen extends LoothubScreen {
 			int y = listTop + i * LINE_H;
 			if (l.header()) {
 				g.fill(cl, y - 1, cr, y + LINE_H - 1, 0x22FFFFFF);
-				g.fill(cl, y - 1, cl + 2, y + LINE_H - 1, RED);
+				g.fill(cl, y - 1, cl + 2, y + LINE_H - 1, de.loothub.client.Palette.c(RED));
 				g.drawString(font, l.text(), cl + 6, y + 1, l.color(), false);
 				if (l.tag() != null) {
 					g.drawString(font, l.tag(), cr - 6 - font.width(l.tag()), y + 1, l.tagColor(), false);
 				}
 			} else {
 				if (l.tag() != null) {
-					g.drawString(font, l.tag(), cl + l.indent(), y + 1, l.tagColor() != 0 ? l.tagColor() : RED, false);
+					g.drawString(font, l.tag(), cl + l.indent(), y + 1, l.tagColor() != 0 ? l.tagColor() : de.loothub.client.Palette.c(RED), false);
 				}
 				g.drawString(font, l.text(), cl + l.indent() + (l.tag() != null || l.indent() > 6 ? 10 : 0), y + 1, l.color(), false);
 			}

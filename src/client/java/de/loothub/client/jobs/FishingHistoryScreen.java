@@ -413,7 +413,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 			int barH = Math.max(12, trackH * visible / total);
 			int by = top + (trackH - barH) * scroll / Math.max(1, total - visible);
 			g.fill(cr + 1, top, cr + 3, cb, 0x40FFFFFF);
-			g.fill(cr + 1, by, cr + 3, by + barH, RED);
+			g.fill(cr + 1, by, cr + 3, by + barH, de.loothub.client.Palette.c(RED));
 		}
 	}
 

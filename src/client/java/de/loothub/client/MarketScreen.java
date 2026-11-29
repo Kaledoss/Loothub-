@@ -528,7 +528,7 @@ public class MarketScreen extends LoothubScreen {
 					? Component.translatable("loothub.screen.history_error")
 					: Component.translatable("loothub.screen.history_loading");
 			centered(g, msg, chartX + chartW / 2, chartY + chartH / 2 - 4,
-					MarketHistory.hasError(l.material()) ? RED : de.loothub.client.Palette.c(FAINT));
+					MarketHistory.hasError(l.material()) ? de.loothub.client.Palette.c(RED) : de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 		renderChart(g, points, mx, my);
@@ -578,10 +578,10 @@ public class MarketScreen extends LoothubScreen {
 		// Legende über dem Diagramm
 		int lx = chartX;
 		lx = legend(g, lx, chartY, "loothub.chart.high", Fmt.money(hi), GREEN);
-		lx = legend(g, lx + 10, chartY, "loothub.chart.low", Fmt.money(lo), RED);
+		lx = legend(g, lx + 10, chartY, "loothub.chart.low", Fmt.money(lo), de.loothub.client.Palette.c(RED));
 		if (firstAvg >= 0 && lastAvg > firstAvg && pts.get(firstAvg).avg() > 0) {
 			double change = (pts.get(lastAvg).avg() / pts.get(firstAvg).avg() - 1) * 100;
-			legend(g, lx + 10, chartY, "loothub.chart.change", Fmt.percent(change), change >= 0 ? GREEN : RED);
+			legend(g, lx + 10, chartY, "loothub.chart.change", Fmt.percent(change), change >= 0 ? GREEN : de.loothub.client.Palette.c(RED));
 		}
 
 		int left = chartX + 44;
@@ -631,7 +631,7 @@ public class MarketScreen extends LoothubScreen {
 		for (int i = 0; i <= 4; i++) {
 			int gy = bottom - (bottom - top) * i / 4;
 			for (int dx = left; dx < right; dx += 6) {
-				g.fill(dx, gy, Math.min(dx + 3, right), gy + 1, GRID);
+				g.fill(dx, gy, Math.min(dx + 3, right), gy + 1, de.loothub.client.Palette.c(GRID));
 			}
 			String label = Fmt.compact(yMin + (yMax - yMin) * i / 4.0) + " $";
 			g.drawString(font, label, left - 5 - font.width(label), gy - 4, de.loothub.client.Palette.c(FAINT), false);
@@ -719,7 +719,7 @@ public class MarketScreen extends LoothubScreen {
 		// Höchster und tiefster Durchschnitt mit Wert beschriftet
 		if (aMaxIdx >= 0 && aMinIdx >= 0 && aMaxIdx != aMinIdx) {
 			valueMarker(g, xs[aMaxIdx], toY(aMax, yMin, yMax, top, bottom), Fmt.compact(aMax) + " $", GREEN, true, left, right);
-			valueMarker(g, xs[aMinIdx], toY(aMin, yMin, yMax, top, bottom), Fmt.compact(aMin) + " $", RED, false, left, right);
+			valueMarker(g, xs[aMinIdx], toY(aMin, yMin, yMax, top, bottom), Fmt.compact(aMin) + " $", de.loothub.client.Palette.c(RED), false, left, right);
 		}
 
 		// Zeitachse: so viele Daten, wie nebeneinander passen

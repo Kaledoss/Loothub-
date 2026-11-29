@@ -67,7 +67,7 @@ public class MerchantScreen extends LoothubScreen {
 		rightText(g, Component.translatable("loothub.merchant.col.change").getString(), colChange, hy, de.loothub.client.Palette.c(FAINT));
 		rightText(g, Component.translatable("loothub.merchant.col.base").getString(), colBase, hy, de.loothub.client.Palette.c(FAINT));
 		rightText(g, Component.translatable("loothub.merchant.col.rate").getString(), colRate, hy, de.loothub.client.Palette.c(FAINT));
-		g.fill(cl, listTop + 12, cr, listTop + 13, RED_DARK);
+		g.fill(cl, listTop + 12, cr, listTop + 13, de.loothub.client.Palette.c(RED_DARK));
 
 		int top = listTop + 15;
 		int visible = Math.max(1, (cb - top) / ROW_H);
@@ -83,7 +83,7 @@ public class MerchantScreen extends LoothubScreen {
 			g.drawString(font, name, cl + 28, y + 7, r.name() != null ? GOLD : TEXT, false);
 
 			double change = r.changePercent();
-			int changeColor = change > 0.05 ? GREEN : change < -0.05 ? RED : de.loothub.client.Palette.c(FAINT);
+			int changeColor = change > 0.05 ? GREEN : change < -0.05 ? de.loothub.client.Palette.c(RED) : de.loothub.client.Palette.c(FAINT);
 			rightText(g, Fmt.percent(change), colChange, y + 7, changeColor);
 			rightText(g, Fmt.compactPlain(r.base()), colBase, y + 7, de.loothub.client.Palette.c(MUTED));
 			rightText(g, Fmt.exact(r.rate()) + " " + r.targetLabel(), colRate, y + 7, TEXT);

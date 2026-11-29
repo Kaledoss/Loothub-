@@ -352,7 +352,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 			boolean hover = mx >= listX && mx < listX + listW && my >= y && my < y + PLAN_H;
 			if (sel) {
 				g.fill(listX + 1, y, listX + listW - 1, y + PLAN_H, de.loothub.client.Palette.c(0x40E23B3B));
-				g.fill(listX + 1, y, listX + 3, y + PLAN_H, RED);
+				g.fill(listX + 1, y, listX + 3, y + PLAN_H, de.loothub.client.Palette.c(RED));
 			} else if (hover) {
 				g.fill(listX + 1, y, listX + listW - 1, y + PLAN_H, 0x18FFFFFF);
 			}
@@ -388,7 +388,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 				if (!s.accepted()) {
 					miniButton(g, bx, y + 2, "✔", GREEN, mx, my);
 				}
-				miniButton(g, bx + 20, y + 2, "✖", RED, mx, my);
+				miniButton(g, bx + 20, y + 2, "✖", de.loothub.client.Palette.c(RED), mx, my);
 				y += 24;
 			}
 		}
@@ -415,7 +415,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 				g.drawString(font, n, nx, sy, TEXT, false);
 				nx += font.width(n) + 2;
 				boolean hover = mx >= nx && mx < nx + 8 && my >= sy - 1 && my < sy + 9;
-				g.drawString(font, "✖", nx, sy, hover ? 0xFFFFFFFF : RED, false);
+				g.drawString(font, "✖", nx, sy, hover ? 0xFFFFFFFF : de.loothub.client.Palette.c(RED), false);
 				nx += 12;
 			}
 		}

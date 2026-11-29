@@ -25,6 +25,9 @@ public final class Palette {
 			case 0x1C1315, 0x1A1012, 0x241416, 0x2A1619 -> 0x1E2128; // Karten
 			case 0x3A1F23, 0x3A2A2C, 0x4A161B, 0x2A171A, 0x2A1C1E, 0x2A1B1E, 0x1C1214 -> 0x2A2E36; // Linien, Ränder
 			case 0x4A3A3C -> 0x3A3F4A;
+			case 0x7A2A31 -> 0x2F5FB8; // Statistik-Balken
+			case 0x2E2124 -> 0x2A2E36;
+			case 0x241A1C -> 0x1E2128;
 			default -> -1;
 		};
 		return m < 0 ? argb : a | m;

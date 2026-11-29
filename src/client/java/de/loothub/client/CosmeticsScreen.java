@@ -616,7 +616,7 @@ public class CosmeticsScreen extends LoothubScreen {
 		Button b = d.button;
 		int x = b.getX(), y = b.getY() + b.getHeight() + 1, w = b.getWidth();
 		int n = d.options.length;
-		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, RED);
+		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, de.loothub.client.Palette.c(RED));
 		g.fill(x, y, x + w, y + n * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 		int hover = optionAt(mx, my);
 		String current = d.get.get();
@@ -778,7 +778,7 @@ public class CosmeticsScreen extends LoothubScreen {
 			}
 			SkinLookup.State st = SkinLookup.state(c.miniMes.get(i));
 			String mark = st == SkinLookup.State.READY ? "✔" : st == SkinLookup.State.NOT_FOUND ? "✖" : "…";
-			int color = st == SkinLookup.State.READY ? GREEN : st == SkinLookup.State.NOT_FOUND ? RED : de.loothub.client.Palette.c(FAINT);
+			int color = st == SkinLookup.State.READY ? GREEN : st == SkinLookup.State.NOT_FOUND ? de.loothub.client.Palette.c(RED) : de.loothub.client.Palette.c(FAINT);
 			g.drawString(font, mark, skinStatus[i][0], skinStatus[i][1], color, false);
 		}
 		// Farbfelder

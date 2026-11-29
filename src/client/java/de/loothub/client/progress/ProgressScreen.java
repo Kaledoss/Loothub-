@@ -311,7 +311,7 @@ public class ProgressScreen extends LoothubScreen {
 		if (s == null) {
 			String st = Progress.status();
 			centered(g, Component.translatable(st.isEmpty() ? "loothub.lh.loading" : "loothub.lh.status." + st), listTop + 20,
-					st.isEmpty() ? de.loothub.client.Palette.c(MUTED) : RED);
+					st.isEmpty() ? de.loothub.client.Palette.c(MUTED) : de.loothub.client.Palette.c(RED));
 			return;
 		}
 		if (statsWarnY >= 0) {
@@ -335,7 +335,7 @@ public class ProgressScreen extends LoothubScreen {
 		contentH = y - start;
 		if (!message.isEmpty()) {
 			Component m = Component.literal(message);
-			g.drawString(font, m, cr - font.width(m), ct + 4, RED, false);
+			g.drawString(font, m, cr - font.width(m), ct + 4, de.loothub.client.Palette.c(RED), false);
 		}
 		if (open != 0 && openButton() != null) {
 			drawDropdown(g, s, mouseX, mouseY);
@@ -397,7 +397,7 @@ public class ProgressScreen extends LoothubScreen {
 	}
 
 	private int section(GuiGraphics g, Component title, Component right, int y) {
-		g.drawString(font, title, cl, y + 2, RED, false);
+		g.drawString(font, title, cl, y + 2, de.loothub.client.Palette.c(RED), false);
 		if (right != null) {
 			g.drawString(font, right, cr - font.width(right), y + 2, de.loothub.client.Palette.c(FAINT), false);
 		}
@@ -451,7 +451,7 @@ public class ProgressScreen extends LoothubScreen {
 			}
 			String prog = Texts.value(stat, have) + " / " + Texts.value(stat, goal);
 			int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
-			bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : have / (double) goal, done ? 0xFF55E06A : RED);
+			bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : have / (double) goal, done ? 0xFF55E06A : de.loothub.client.Palette.c(RED));
 			g.drawString(font, prog, cl + 8 + barW + 8, y + 10, de.loothub.client.Palette.c(MUTED), false);
 			y += 24;
 		}
@@ -939,7 +939,7 @@ public class ProgressScreen extends LoothubScreen {
 	/** Knopf im Minispiel-Reiter (gezeichnet, Klick über die Trefferliste). */
 	private void gameButton(GuiGraphics g, int x, int y, int w, Component label, Runnable action) {
 		g.fill(x, y, x + w, y + 16, de.loothub.client.Palette.c(0xFF3A2A2C));
-		g.fill(x, y + 15, x + w, y + 16, RED);
+		g.fill(x, y + 15, x + w, y + 16, de.loothub.client.Palette.c(RED));
 		if (label.getString().isEmpty()) {
 			// leerer Text = Ranglisten-Knopf mit Pokal
 			g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
@@ -1217,7 +1217,7 @@ public class ProgressScreen extends LoothubScreen {
 		List<String> opts = options(s);
 		int x = btn.getX(), y = btn.getY() + 17, w = btn.getWidth();
 		g.nextStratum();
-		g.fill(x - 1, y - 1, x + w + 1, y + opts.size() * 12 + 1, RED_DARK);
+		g.fill(x - 1, y - 1, x + w + 1, y + opts.size() * 12 + 1, de.loothub.client.Palette.c(RED_DARK));
 		g.fill(x, y, x + w, y + opts.size() * 12, 0xFF150D0F);
 		for (int i = 0; i < opts.size(); i++) {
 			String o = opts.get(i);
@@ -1228,7 +1228,7 @@ public class ProgressScreen extends LoothubScreen {
 			}
 			boolean sel = open == 1 ? o.equals(board) : o.equals(period);
 			g.drawString(font, Component.translatable((open == 1 ? "loothub.lh.board." : "loothub.lh.period.") + o), x + 4, ry + 2,
-					sel ? RED : TEXT, false);
+					sel ? de.loothub.client.Palette.c(RED) : TEXT, false);
 		}
 	}
 
@@ -1328,7 +1328,7 @@ public class ProgressScreen extends LoothubScreen {
 		// Zeile unter der Maus hervorheben, damit man sieht, welcher Knopf zu welchem Artikel gehört
 		if (hoverX >= cl && hoverX < cr && hoverY >= y - 2 && hoverY < y + 16 && hoverY >= listTop && hoverY < cb) {
 			g.fill(cl, y - 2, cr, y + 16, 0x22FFFFFF);
-			g.fill(cl, y - 2, cl + 2, y + 16, RED);
+			g.fill(cl, y - 2, cl + 2, y + 16, de.loothub.client.Palette.c(RED));
 		}
 		long balance = s.get("balance").getAsLong();
 		String title = s.get("title").getAsString(), badge = s.get("badge").getAsString();

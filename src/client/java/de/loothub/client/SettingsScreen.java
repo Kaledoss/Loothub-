@@ -1386,7 +1386,7 @@ public class SettingsScreen extends LoothubScreen {
 			boolean on = ch.get().getAsBoolean();
 			boolean hover = ch.contains(mouseX, mouseY) && mouseY >= top && mouseY < cb;
 			g.fill(ch.x(), ch.y(), ch.x() + 9, ch.y() + 9, hover ? 0xFFFFFFFF : 0xFF000000);
-			g.fill(ch.x() + 1, ch.y() + 1, ch.x() + 8, ch.y() + 8, on ? RED : de.loothub.client.Theme.bg(TRACK_OFF));
+			g.fill(ch.x() + 1, ch.y() + 1, ch.x() + 8, ch.y() + 8, on ? de.loothub.client.Palette.c(RED) : de.loothub.client.Theme.bg(TRACK_OFF));
 			if (on) {
 				g.fill(ch.x() + 3, ch.y() + 3, ch.x() + 6, ch.y() + 6, 0xFFE8E0E0);
 			}
@@ -1439,14 +1439,14 @@ public class SettingsScreen extends LoothubScreen {
 			int barH = Math.max(16, trackH * trackH / (trackH + max));
 			int barY = top + (trackH - barH) * scroll / max;
 			g.fill(cr - 3, top, cr - 1, cb, 0x40FFFFFF);
-			g.fill(cr - 3, barY, cr - 1, barY + barH, RED);
+			g.fill(cr - 3, barY, cr - 1, barY + barH, de.loothub.client.Palette.c(RED));
 		}
 	}
 
 	private void renderVersion(GuiGraphics g) {
 		Component name = Component.literal("Loothub+ ").withStyle(ChatFormatting.BOLD)
 				.append(Component.literal(Updater.currentVersion()).withStyle(ChatFormatting.BOLD))
-				.withStyle(s -> s.withColor(RED & 0xFFFFFF));
+				.withStyle(s -> s.withColor(de.loothub.client.Palette.c(RED) & 0xFFFFFF));
 		g.drawString(font, name, cl + 10, versionY + 8, TEXT, true);
 		g.drawString(font, Component.translatable("loothub.settings.version.sub"), cl + 10, versionY + 22, de.loothub.client.Palette.c(FAINT), false);
 
@@ -1472,7 +1472,7 @@ public class SettingsScreen extends LoothubScreen {
 			}
 			case ERROR -> {
 				status = Updater.errorReason();
-				color = RED;
+				color = de.loothub.client.Palette.c(RED);
 			}
 			default -> {
 				status = Component.translatable("loothub.settings.status.idle");
@@ -1505,7 +1505,7 @@ public class SettingsScreen extends LoothubScreen {
 	private void drawToggle(GuiGraphics g, Toggle t, int mx, int my, boolean stateText) {
 		boolean on = t.get().getAsBoolean();
 		boolean hover = t.contains(mx, my);
-		int track = on ? RED : TRACK_OFF;
+		int track = on ? de.loothub.client.Palette.c(RED) : TRACK_OFF;
 		if (MenuSkin.modern()) {
 			// Modern: Schalter-Pille mit rundem Knopf
 			MenuSkin.round(g, t.x(), t.y(), Toggle.W, Toggle.H, on ? MenuSkin.M_ACCENT : hover ? 0xFF4A505C : 0xFF3A3F4A);

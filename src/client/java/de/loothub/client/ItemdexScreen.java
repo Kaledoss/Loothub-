@@ -344,7 +344,7 @@ public class ItemdexScreen extends LoothubScreen {
 			}
 			counts[e.category.ordinal()]++;
 		}
-		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, RED);
+		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, de.loothub.client.Palette.c(RED));
 		g.fill(x, y, x + w, y + n * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 		int hover = dropdownIndexAt(mx, my);
 		for (int i = 0; i < n; i++) {
