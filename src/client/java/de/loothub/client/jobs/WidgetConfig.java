@@ -178,6 +178,8 @@ public final class WidgetConfig {
 	public java.util.List<String> settingsFavs = new java.util.ArrayList<>();
 	/** Zeitpunkt der neuesten gelesenen Freundes-Neuigkeit (Zahl am Knopf zeigt nur neuere). */
 	public long friendsFeedRead;
+	/** Position der Freundes-Meldungen (Anteil der freien Bildschirmbreite/-höhe). */
+	public double friendAlertX = 0.5, friendAlertY = 0.12;
 	/** Befehls-Tasten (Taste → Befehl), siehe CommandKeys. */
 	public java.util.List<de.loothub.client.quick.CommandKeys.Entry> commandKeys = new java.util.ArrayList<>();
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */

@@ -72,6 +72,9 @@ public class HudLayoutScreen extends Screen {
 		huds.add(new Hud("loothub.hud.stream", () -> new int[]{270, 13 + Math.max(1, Math.min(15, c.streamerHudRows)) * 21 + 3},
 				() -> c.streamerHudX, () -> c.streamerHudY, v -> c.streamerHudX = v, v -> c.streamerHudY = v, 4, false,
 				1.0, 0.5, () -> c.streamerMode && c.streamerHud));
+		huds.add(new Hud("loothub.hud.friend_alerts", () -> de.loothub.client.friends.FriendAlerts.sampleSize(font),
+				() -> c.friendAlertX, () -> c.friendAlertY, v -> c.friendAlertX = v, v -> c.friendAlertY = v, 0, false,
+				0.5, 0.12, () -> c.friendsOn && c.friendsNotify));
 		huds.add(new Hud("loothub.hud.stream_alerts", () -> de.loothub.client.streamer.Alerts.sampleSize(font),
 				() -> c.streamAlertX, () -> c.streamAlertY, v -> c.streamAlertX = v, v -> c.streamAlertY = v, 0, false,
 				0.5, 0.03, () -> c.streamerMode && c.streamerAlerts));

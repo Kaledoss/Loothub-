@@ -287,7 +287,8 @@ public final class Friends {
 
 	private static void toast(Component title, Component text) {
 		// oben mittig im Loothub-Stil und immer vor dem Chat (nicht oben rechts, wo oft ein Chat-Fenster liegt)
-		de.loothub.client.progress.Progress.notify(title.getString(), text.getString(), 0x55E06A);
+		// eigene, verschiebbare Einblendung ohne Ton (HUD-Positionen → Freundes-Meldungen)
+		FriendAlerts.show(title.getString(), text.getString());
 	}
 
 	private static List<Person> people(JsonArray a) {

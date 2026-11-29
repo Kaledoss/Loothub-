@@ -2079,5 +2079,6 @@
 	"loothub.hud.align.center": "Titel: mittig",
 	"loothub.hud.align.left": "Titel: linksbündig",
 	"loothub.hud.align.right": "Titel: rechtsbündig",
-	"loothub.settings.menu_theme.modern": "Modern (dunkel, blau)"
+	"loothub.settings.menu_theme.modern": "Modern (dunkel, blau)",
+	"loothub.hud.friend_alerts": "Freundes-Meldungen"
 }
