@@ -111,6 +111,20 @@ public class HudLayoutScreen extends Screen {
 		}).bounds(width / 2 - bw - 4, y, bw, 18).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
 				.bounds(width / 2 + 4, y, bw, 18).build());
+		// Bossleiste: Titel links, mittig oder rechts
+		alignButton = addRenderableWidget(Button.builder(alignLabel(), b -> {
+			WidgetConfig c = WidgetConfig.get();
+			c.bossBarAlign = (c.bossBarAlign + 1) % 3;
+			c.save();
+			b.setMessage(alignLabel());
+		}).bounds(width / 2 - 2 * bw - 12, y, bw, 18).build());
+		alignButton.visible = false;
+	}
+
+	private Button alignButton;
+
+	private static Component alignLabel() {
+		return Component.translatable("loothub.hud.align." + new String[]{"center", "left", "right"}[Math.floorMod(WidgetConfig.get().bossBarAlign, 3)]);
 	}
 
 	// ------------------------------------------------------------------ Lage
@@ -149,6 +163,9 @@ public class HudLayoutScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		if (alignButton != null) {
+			alignButton.visible = selected != null && selected.key().equals("loothub.hud.bossbar");
+		}
 		Hud guideFor = dragging != null ? dragging : selected;
 		int[] gr = guideFor != null ? rect(guideFor) : null;
 		CenterGuide.draw(g, width, height, gr != null && CenterGuide.onCenter(gr[0], gr[2], width),

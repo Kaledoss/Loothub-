@@ -2075,5 +2075,8 @@
 	"loothub.cmdkeys.empty": "No command keys yet. Like LabyMod: pick a key and enter a command (e.g. /home, /markt) or a text – one press sends it to the chat.",
 	"loothub.friends.toast.online.at": "%s is online – on %s",
 	"loothub.friends.toast.moved.title": "Friend on the move",
-	"loothub.friends.toast.moved": "%s is now on %s"
+	"loothub.friends.toast.moved": "%s is now on %s",
+	"loothub.hud.align.center": "Title: centered",
+	"loothub.hud.align.left": "Title: left",
+	"loothub.hud.align.right": "Title: right"
 }

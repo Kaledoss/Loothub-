@@ -108,6 +108,8 @@ public final class WidgetConfig {
 	public double sidebarY = 0.5;
 	public double bossBarX = 0.5;
 	public double bossBarY = 0.0;
+	/** Titel der Bossleiste: 0 = mittig, 1 = linksbündig, 2 = rechtsbündig. */
+	public int bossBarAlign;
 	public double lookInfoX = 0.5;
 	public double lookInfoY = 0.0;
 	/** Ressourcenpaket: leuchtende Erze (pulsierender Rand in Erzfarbe), Stärke in %, Reichweite in Blöcken. */

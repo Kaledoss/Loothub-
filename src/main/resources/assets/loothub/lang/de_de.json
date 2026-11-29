@@ -2075,5 +2075,8 @@
 	"loothub.cmdkeys.empty": "Noch keine Befehls-Tasten. Wie bei LabyMod: Lege eine Taste fest und schreibe einen Befehl (z. B. /home, /markt) oder einen Text dazu – ein Druck schickt ihn in den Chat.",
 	"loothub.friends.toast.online.at": "%s ist online – auf %s",
 	"loothub.friends.toast.moved.title": "Freund unterwegs",
-	"loothub.friends.toast.moved": "%s ist jetzt auf %s"
+	"loothub.friends.toast.moved": "%s ist jetzt auf %s",
+	"loothub.hud.align.center": "Titel: mittig",
+	"loothub.hud.align.left": "Titel: linksbündig",
+	"loothub.hud.align.right": "Titel: rechtsbündig"
 }

@@ -27,6 +27,21 @@ public abstract class BossBarMoveMixin {
 		}
 	}
 
+	/** Titel über der Leiste ausrichten: 0 = mittig (Standard), 1 = linksbündig, 2 = rechtsbündig. */
+	@org.spongepowered.asm.mixin.injection.ModifyArgs(method = "render", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"),
+			require = 0)
+	private void loothub$align(org.spongepowered.asm.mixin.injection.invoke.arg.Args args, GuiGraphics g) {
+		int a = de.loothub.client.jobs.WidgetConfig.get().bossBarAlign;
+		if (a != 1 && a != 2) {
+			return;
+		}
+		net.minecraft.client.gui.Font f = args.get(0);
+		net.minecraft.network.chat.Component c = args.get(1);
+		int left = g.guiWidth() / 2 - 91;
+		args.set(2, a == 1 ? left : left + 182 - f.width(c));
+	}
+
 	@Inject(method = "render", at = @At("RETURN"), require = 0)
 	private void loothub$moveEnd(GuiGraphics g, CallbackInfo ci) {
 		if (loothub$moved) {
