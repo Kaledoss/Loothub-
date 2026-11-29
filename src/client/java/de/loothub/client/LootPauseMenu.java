@@ -88,6 +88,8 @@ public final class LootPauseMenu {
 		}
 		loot.add(Button.builder(Component.translatable("loothub.alltag.tab.cmdkeys"),
 				b -> client.setScreen(new de.loothub.client.quick.CommandKeysScreen(screen))).build());
+		loot.add(Button.builder(Component.translatable("loothub.info.title"),
+				b -> client.setScreen(new de.loothub.client.quick.InfoHudScreen(screen))).build());
 		loot.add(Button.builder(Component.translatable("loothub.pause.hud"),
 				b -> client.setScreen(new HudLayoutScreen(screen))).build());
 		loot.add(Button.builder(Component.translatable("loothub.pause.launcher"), b -> Lootlauncher.focusLauncher()).build());
@@ -98,8 +100,11 @@ public final class LootPauseMenu {
 		}).build());
 
 		int rows = Math.max(game.size(), loot.size());
+		// Zeilen bei wenig Platz enger setzen, damit alles auf den Bildschirm passt
+		int row = Math.max(14, Math.min(ROW, (h - 4 - 50) / Math.max(1, rows)));
+		int btnH = Math.min(BTN_H, row - 2);
 		int pw = COL_W * 2 + 30;
-		int ph = 28 + rows * ROW + 22;
+		int ph = 28 + rows * row + 22;
 		int px = (w - pw) / 2;
 		int py = Math.max(52, (h - ph) / 2 + 10);
 		if (py + ph > h - 4) {
@@ -112,16 +117,16 @@ public final class LootPauseMenu {
 		for (int i = 0; i < game.size(); i++) {
 			AbstractWidget b = game.get(i);
 			b.setX(lx);
-			b.setY(top + i * ROW);
+			b.setY(top + i * row);
 			b.setWidth(COL_W);
-			b.setHeight(BTN_H);
+			b.setHeight(btnH);
 		}
 		for (int i = 0; i < loot.size(); i++) {
 			Button b = loot.get(i);
 			b.setX(rx);
-			b.setY(top + i * ROW);
+			b.setY(top + i * row);
 			b.setWidth(COL_W);
-			b.setHeight(BTN_H);
+			b.setHeight(btnH);
 			widgets.add(b);
 		}
 	}

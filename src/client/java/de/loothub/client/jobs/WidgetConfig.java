@@ -103,6 +103,21 @@ public final class WidgetConfig {
 	/** Lage der Bossleiste (Mitte als Anteil der Breite, oben als Anteil der Höhe); Standard wie Minecraft: oben mittig */
 	/** Eigenes Esc-Menü, wenn der Lootlauncher das Spiel gestartet hat */
 	public boolean lootPauseMenu = true;
+	/** Info-Anzeigen wie bei LabyMod (Lootlauncher): Info-Liste, Koordinaten, Rüstung & Haltbarkeit – anfangs aus */
+	public boolean infoListOn = false;
+	public boolean infoClock = true;
+	public boolean infoWorldTime = true;
+	public boolean infoSpeed = true;
+	public boolean infoViewers = true;
+	public double infoListX = 0.0;
+	public double infoListY = 0.0;
+	public boolean coordsOn = false;
+	public boolean coordsBiome = true;
+	public double coordsX = 1.0;
+	public double coordsY = 0.0;
+	public boolean armorHudOn = false;
+	public double armorX = 0.78;
+	public double armorY = 1.0;
 	/** Lage der Seitenleiste/Scoreboard (rechter Rand und Mitte als Anteil); Standard wie Minecraft: rechts mittig */
 	public double sidebarX = 1.0;
 	public double sidebarY = 0.5;

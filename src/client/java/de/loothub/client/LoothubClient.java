@@ -154,6 +154,8 @@ public class LoothubClient implements ClientModInitializer {
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "timers"), de.loothub.client.util.Guard.hud("timers", de.loothub.client.quick.Timers::renderHud));
 		// Block-Info oben in der Mitte (was man anschaut)
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "info_hud"), de.loothub.client.util.Guard.hud("info_hud", de.loothub.client.quick.InfoHud::renderHud));
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "look_info"), de.loothub.client.util.Guard.hud("look_info", de.loothub.client.quick.LookInfo::renderHud));
 
 		// Inventar über der Hotbar
