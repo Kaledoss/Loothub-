@@ -1897,5 +1897,13 @@
 	"loothub.perf.col.max": "slowest",
 	"loothub.perf.wait": "Measuring … more shows up here in a few seconds.",
 	"loothub.containervalue.buy": "Market value – buy",
-	"loothub.containervalue.sell": "Market value – sell"
+	"loothub.containervalue.sell": "Market value – sell",
+	"loothub.villager.all": "Trade all",
+	"loothub.villager.all.tooltip": "Trades every offer one after another as often as your payment and the villager's stock allow. Sold-out offers are skipped; stops when your inventory is full.",
+	"loothub.villager.favs": "★ trade",
+	"loothub.villager.favs.tooltip": "Trades all favourite offers (★) of this villager completely – as often as payment and stock allow.",
+	"loothub.villager.star.tooltip": "Mark the selected offer as a favourite or remove the mark. Applies to every villager with exactly this trade.",
+	"loothub.villager.no_favs": "No favourite offers at this villager – mark one with ★.",
+	"loothub.villager.nothing": "Nothing to trade – everything is sold out.",
+	"loothub.villager.full": "Inventory full – traded %s×."
 }

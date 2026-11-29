@@ -1897,5 +1897,13 @@
 	"loothub.perf.col.max": "langsamster",
 	"loothub.perf.wait": "Wird gemessen … in ein paar Sekunden steht hier mehr.",
 	"loothub.containervalue.buy": "Marktwert – Kaufen",
-	"loothub.containervalue.sell": "Marktwert – Verkaufen"
+	"loothub.containervalue.sell": "Marktwert – Verkaufen",
+	"loothub.villager.all": "Alles handeln",
+	"loothub.villager.all.tooltip": "Handelt nacheinander jedes Angebot so oft, wie deine Bezahlung und der Vorrat des Dorfbewohners reichen. Ausverkaufte werden übersprungen; bei vollem Inventar hört es auf.",
+	"loothub.villager.favs": "★ handeln",
+	"loothub.villager.favs.tooltip": "Handelt alle Lieblings-Angebote (★) dieses Dorfbewohners komplett – so oft, wie Bezahlung und Vorrat reichen.",
+	"loothub.villager.star.tooltip": "Gewähltes Angebot als Lieblings-Angebot markieren oder die Markierung entfernen. Gilt bei jedem Dorfbewohner mit genau diesem Tausch.",
+	"loothub.villager.no_favs": "Keine Lieblings-Angebote bei diesem Dorfbewohner – markiere eins mit ★.",
+	"loothub.villager.nothing": "Nichts zu handeln – alles ausverkauft.",
+	"loothub.villager.full": "Inventar voll – %s× gehandelt."
 }

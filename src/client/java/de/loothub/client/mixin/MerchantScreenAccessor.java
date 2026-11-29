@@ -10,4 +10,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface MerchantScreenAccessor {
 	@Accessor("shopItem")
 	int loothub$shopItem();
+
+	/** Wie weit die Angebotsliste gescrollt ist (für die Favoriten-Sterne). */
+	@Accessor("scrollOff")
+	int loothub$scrollOff();
 }

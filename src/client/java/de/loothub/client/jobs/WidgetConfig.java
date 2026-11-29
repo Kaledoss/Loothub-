@@ -75,6 +75,8 @@ public final class WidgetConfig {
 	public boolean friendsShare = false;
 	/** Hinweis, wenn ein Freund online kommt. */
 	public boolean friendsNotify = true;
+	/** Lieblings-Angebote bei Dorfbewohnern (Ergebnis + Bezahlung, ohne Mengen). */
+	public java.util.Set<String> villagerFavs = new java.util.HashSet<>();
 	/** Knopf „Max handeln“ im Dorfbewohner-Fenster. */
 	public boolean villagerTrade = true;
 	/** Willkommens-Assistent schon gezeigt? (bestehende Spieler: ja – nur Neuinstallationen bekommen ihn) */
