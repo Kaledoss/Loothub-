@@ -219,7 +219,7 @@ public final class InvTools {
 		}
 		if (!real && sellMenu(screen) && c.invMove) {
 			int rows = (containerSlots(menu).size() + 8) / 9;
-			int y = top + 17 + rows * 18 + 1;
+			int y = MarketOverlay.inventoryLabelY(screen) >= 0 ? MarketOverlay.inventoryLabelY(screen) : top + 17 + rows * 18 + 1;
 			Screens.getButtons(screen).add(small(left + w - 14, y, "⇧", "loothub.inv.store_all", () -> store(menu, false)));
 			Screens.getButtons(screen).add(small(left + w - 26, y, "≡", "loothub.inv.store_matching", () -> store(menu, true)));
 			return;

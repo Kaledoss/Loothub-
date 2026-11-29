@@ -153,7 +153,96 @@ public final class DataBackup {
 	/** Merkt die Quelle vor; eingespielt wird beim nächsten Spielstart, bevor irgendetwas gelesen wird. */
 	public static void scheduleRestore(Path source) throws IOException {
 		Files.createDirectories(pendingFile().getParent());
-		Files.writeString(pendingFile(), source.toAbsolutePath().toString(), StandardCharsets.UTF_8);
+		// zweite Zeile: das Konto, für das eingespielt wird (beim Start ist noch kein Konto bekannt)
+		Files.writeString(pendingFile(), source.toAbsolutePath() + "\n" + Accounts.id(), StandardCharsets.UTF_8);
+	}
+
+	// ------------------------------------------------------------------ Vorschau: jetzt gegen Sicherung (eigenes Konto)
+
+	/** Eine Vergleichszeile: Bezeichnung, Wert jetzt, Wert in der Sicherung (-1 = nicht vorhanden). */
+	public record Compare(String key, long now, long then) {
+	}
+
+	/** Wichtige Werte des angemeldeten Kontos jetzt und in der Sicherung. */
+	public static List<Compare> compare(Source s) {
+		de.loothub.client.AsyncSave.flushAll();
+		String id = Accounts.id();
+		java.util.Map<String, String> then = new java.util.HashMap<>(), now = new java.util.HashMap<>();
+		for (String base : new String[]{"loothub-stats", "loothub-jobs", "loothub-fishing"}) {
+			String mine = base + "." + id + ".json", legacy = base + ".json";
+			now.put(base, readText(configDir().resolve(mine)));
+			String t = read(s, mine);
+			then.put(base, t != null ? t : read(s, legacy)); // alte Sicherungen: gemeinsame Datei
+		}
+		List<Compare> out = new ArrayList<>();
+		long[] a = statSums(now.get("loothub-stats")), b = statSums(then.get("loothub-stats"));
+		out.add(new Compare("play", a[0], b[0]));
+		out.add(new Compare("mined", a[1], b[1]));
+		out.add(new Compare("days", a[2], b[2]));
+		out.add(new Compare("catches", count(now.get("loothub-fishing")), count(then.get("loothub-fishing"))));
+		out.add(new Compare("jobs", count(now.get("loothub-jobs")), count(then.get("loothub-jobs"))));
+		return out;
+	}
+
+	private static String readText(Path p) {
+		try {
+			return Files.exists(p) ? Files.readString(p, StandardCharsets.UTF_8) : null;
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/** Eine Datei aus der Sicherung lesen (Ordner oder Zip), oder null. */
+	private static String read(Source s, String name) {
+		if (!s.zip()) {
+			return readText(s.path().resolve(name));
+		}
+		try (java.util.zip.ZipInputStream in = new java.util.zip.ZipInputStream(Files.newInputStream(s.path()))) {
+			for (java.util.zip.ZipEntry e; (e = in.getNextEntry()) != null; ) {
+				if (e.getName().equals(name)) {
+					return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+				}
+			}
+		} catch (IOException e) {
+			Loothub.LOGGER.debug("Sicherung nicht lesbar", e);
+		}
+		return null;
+	}
+
+	/** Statistik-Datei: [Spielzeit ms, abgebaute Blöcke, Tage mit Daten]; -1, wenn nicht vorhanden. */
+	private static long[] statSums(String json) {
+		if (json == null) {
+			return new long[]{-1, -1, -1};
+		}
+		long play = 0, mined = 0, days = 0;
+		try {
+			var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+			for (var day : root.entrySet()) {
+				days++;
+				for (var e : day.getValue().getAsJsonObject().entrySet()) {
+					if (e.getKey().equals("general.play_time")) {
+						play += e.getValue().getAsLong();
+					} else if (e.getKey().startsWith("mined.")) {
+						mined += e.getValue().getAsLong();
+					}
+				}
+			}
+		} catch (RuntimeException e) {
+			return new long[]{-1, -1, -1};
+		}
+		return new long[]{play, mined, days};
+	}
+
+	/** Anzahl Einträge einer Listen-Datei (Fänge, Job-Sitzungen); -1, wenn nicht vorhanden. */
+	private static long count(String json) {
+		if (json == null) {
+			return -1;
+		}
+		try {
+			return com.google.gson.JsonParser.parseString(json).getAsJsonArray().size();
+		} catch (RuntimeException e) {
+			return -1;
+		}
 	}
 
 	public static boolean restorePending() {
@@ -175,7 +264,10 @@ public final class DataBackup {
 			return false;
 		}
 		try {
-			Path src = Path.of(Files.readString(pf, StandardCharsets.UTF_8).trim());
+			String[] parts = Files.readString(pf, StandardCharsets.UTF_8).trim().split("\\R");
+			Path src = Path.of(parts[0].trim());
+			// nur das Konto einspielen, für das es vorgemerkt wurde; Dateien anderer Konten bleiben unberührt
+			restoreFor = parts.length > 1 && parts[1].trim().matches("[0-9a-f]{32}") ? parts[1].trim() : null;
 			Files.deleteIfExists(pf); // nur einmal versuchen – nie in einer Schleife hängen bleiben
 			if (!Files.exists(src)) {
 				Loothub.LOGGER.warn("Loothub: vorgemerkte Sicherung {} gibt es nicht mehr", src);
@@ -207,6 +299,9 @@ public final class DataBackup {
 					}
 				}
 				for (Path f : files) {
+					if (otherAccount(f)) {
+						continue; // Stand eines anderen Kontos aus der Sicherung nicht übernehmen
+					}
 					Files.copy(f, configDir().resolve(f.getFileName()), StandardCopyOption.REPLACE_EXISTING);
 					n++;
 				}
@@ -229,7 +324,7 @@ public final class DataBackup {
 				}
 				try (java.util.zip.ZipInputStream in = new java.util.zip.ZipInputStream(Files.newInputStream(src))) {
 					for (java.util.zip.ZipEntry e; (e = in.getNextEntry()) != null; ) {
-						if (!e.isDirectory() && safeName(e.getName())) {
+						if (!e.isDirectory() && safeName(e.getName()) && !otherAccount(Path.of(e.getName()))) {
 							Files.copy(in, configDir().resolve(e.getName()), StandardCopyOption.REPLACE_EXISTING);
 							n++;
 						}
@@ -242,7 +337,7 @@ public final class DataBackup {
 				if (Files.exists(legacy)) {
 					try {
 						int dot = name.lastIndexOf('.');
-						Path mine = configDir().resolve(name.substring(0, dot) + "." + Accounts.id() + name.substring(dot));
+						Path mine = configDir().resolve(name.substring(0, dot) + "." + (restoreFor != null ? restoreFor : Accounts.id()) + name.substring(dot));
 						Files.move(legacy, mine, StandardCopyOption.REPLACE_EXISTING);
 					} catch (IOException | RuntimeException e) {
 						Loothub.LOGGER.warn("Loothub: {} aus der Sicherung nicht dem Konto zugeordnet", name, e);
@@ -258,12 +353,15 @@ public final class DataBackup {
 		}
 	}
 
+	/** Konto, für das gerade eingespielt wird (aus der Vormerkung), sonst null = angemeldetes Konto. */
+	private static String restoreFor;
+
 	/** Kontobezogene Datei eines anderen Kontos (loothub-stats.&lt;uuid&gt;.json)? */
 	private static boolean otherAccount(Path f) {
 		String n = f.getFileName().toString();
 		java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\.([0-9a-f]{32})\\.json$").matcher(n);
 		try {
-			return m.find() && !m.group(1).equals(Accounts.id());
+			return m.find() && !m.group(1).equals(restoreFor != null ? restoreFor : Accounts.id());
 		} catch (RuntimeException e) {
 			return true; // im Zweifel nichts löschen
 		}

@@ -87,8 +87,26 @@ public class BackupScreen extends Screen {
 	}
 
 	private void askRestore(DataBackup.Source s) {
-		minecraft.setScreen(new ConfirmScreen(this, Component.translatable("loothub.backup.restore"),
-				Component.translatable("loothub.backup.restore.confirm", s.label()), () -> {
+		// Vorschau: wichtige Werte deines Kontos jetzt und in der Sicherung – so fällt eine falsche Sicherung sofort auf
+		net.minecraft.network.chat.MutableComponent msg = Component.translatable("loothub.backup.restore.confirm", s.label()).copy();
+		msg.append("\n\n").append(Component.translatable("loothub.backup.preview", minecraft.getUser().getName()).withStyle(ChatFormatting.GOLD));
+		boolean fewer = false;
+		for (DataBackup.Compare c : DataBackup.compare(s)) {
+			String now = value(c.key(), c.now()), then = value(c.key(), c.then());
+			ChatFormatting col = c.then() < 0 || c.now() < 0 || c.then() == c.now() ? ChatFormatting.GRAY
+					: c.then() > c.now() ? ChatFormatting.GREEN : ChatFormatting.RED;
+			if (c.now() > 0 && c.then() >= 0 && c.then() < c.now()) {
+				fewer = true;
+			}
+			msg.append("\n").append(Component.translatable("loothub.backup.cmp." + c.key()).withStyle(ChatFormatting.WHITE))
+					.append(Component.literal(": " + now + " → ").withStyle(ChatFormatting.GRAY))
+					.append(Component.literal(then).withStyle(col));
+		}
+		if (fewer) {
+			msg.append("\n\n").append(Component.translatable("loothub.backup.preview.fewer").withStyle(ChatFormatting.RED));
+		}
+		msg.append("\n").append(Component.translatable("loothub.backup.preview.others").withStyle(ChatFormatting.DARK_GRAY));
+		minecraft.setScreen(new ConfirmScreen(this, Component.translatable("loothub.backup.restore"), msg, () -> {
 					try {
 						DataBackup.scheduleRestore(s.path());
 						status = Component.translatable("loothub.backup.scheduled").withStyle(ChatFormatting.GOLD);
@@ -96,6 +114,13 @@ public class BackupScreen extends Screen {
 						status = Component.translatable("loothub.backup.export_failed").withStyle(ChatFormatting.RED);
 					}
 				}));
+	}
+
+	private static String value(String key, long v) {
+		if (v < 0) {
+			return "–";
+		}
+		return key.equals("play") ? Fmt.whole(v / 3_600_000L) + " h" : Fmt.whole(v);
 	}
 
 	@Override

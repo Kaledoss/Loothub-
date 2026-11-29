@@ -165,7 +165,15 @@ public class SettingsScreen extends LoothubScreen {
 		// Reiter oben (fest, scrollt nicht mit), rechts daneben die Suche
 		int tabX = cl;
 		int searchW = Math.min(SEARCH_W, cw / 4);
-		int tabW = (cw - searchW - 4 - (Tab.values().length - 1) * 3) / Tab.values().length;
+		int tabW = (cw - searchW - 24 - (Tab.values().length - 1) * 3) / Tab.values().length;
+		// ★: nur Lieblings-Einstellungen zeigen
+		Button favB = Button.builder(Component.literal(favOnly ? "★" : "☆").withStyle(favOnly ? ChatFormatting.GOLD : ChatFormatting.GRAY), b -> {
+			favOnly = !favOnly;
+			scroll = 0;
+			rebuildWidgets();
+		}).bounds(cr - searchW - 20, ct, 16, 16).tooltip(net.minecraft.client.gui.components.Tooltip.create(
+				Component.translatable(WidgetConfig.get().settingsFavs.isEmpty() ? "loothub.settings.fav.empty" : "loothub.settings.fav.filter"))).build();
+		addRenderableWidget(favB);
 		searchBox = new net.minecraft.client.gui.components.EditBox(font, cr - searchW, ct, searchW, 16,
 				Component.translatable("loothub.settings.search"));
 		searchBox.setMaxLength(40);
@@ -950,7 +958,24 @@ public class SettingsScreen extends LoothubScreen {
 	}
 
 	private static boolean searching() {
-		return !query.isBlank();
+		return !query.isBlank() || favOnly;
+	}
+
+	/** Nur Lieblings-Einstellungen (★) zeigen. */
+	private static boolean favOnly;
+
+	private static boolean fav(String titleKey) {
+		return WidgetConfig.get().settingsFavs.contains(titleKey);
+	}
+
+	/** Einstellungen, die mit dieser Version neu dazugekommen sind (Titel-Schlüssel → Version). */
+	private static final java.util.Map<String, String> NEW_IN = java.util.Map.of(
+			"loothub.settings.market_overlay", "1.1.2",
+			"loothub.settings.afk_warn", "1.1.2");
+
+	private static boolean isNew(String titleKey) {
+		String v = NEW_IN.get(titleKey);
+		return v != null && Updater.currentVersion().startsWith(v);
 	}
 
 	private static final java.util.Map<String, String> HAY = new java.util.HashMap<>();
@@ -962,6 +987,12 @@ public class SettingsScreen extends LoothubScreen {
 	 * den Rucksack). Alle Wörter der Suche müssen passen.
 	 */
 	private static boolean matches(String titleKey, String descKey, Tab t) {
+		if (favOnly && !fav(titleKey)) {
+			return false;
+		}
+		if (query.isBlank()) {
+			return true;
+		}
 		String lang = net.minecraft.client.Minecraft.getInstance().options.languageCode;
 		if (!lang.equals(hayLang)) {
 			HAY.clear();
@@ -1294,10 +1325,16 @@ public class SettingsScreen extends LoothubScreen {
 			if (card.compact()) {
 				// kompakte Zeile: Titel | Beschreibung (eine Zeile) | Schalter
 				String title = Component.translatable(card.titleKey()).getString();
-				g.drawString(font, ellipsize(title, labelW - 2), cl + 8, card.y() + 7, TEXT, false);
+				boolean nw = isNew(card.titleKey());
+				String shownTitle = ellipsize(title, labelW - 2 - (nw ? 22 : 0));
+				g.drawString(font, shownTitle, cl + 8, card.y() + 7, TEXT, false);
+				if (nw) {
+					newBadge(g, cl + 10 + font.width(shownTitle), card.y() + 6);
+				}
 				int descX = cl + labelW + 12;
 				String desc = Component.translatable(card.descKey()).getString();
-				g.drawString(font, ellipsize(desc, card.toggle().x() - 10 - descX), descX, card.y() + 7, MUTED, false);
+				g.drawString(font, ellipsize(desc, card.toggle().x() - 22 - descX), descX, card.y() + 7, MUTED, false);
+				star(g, card, mouseX, mouseY);
 				drawToggle(g, card.toggle(), mouseX, mouseY, false);
 				if (mouseX >= cl && mouseX < card.toggle().x() - 4 && mouseY >= card.y() && mouseY < card.y() + card.h()
 						&& mouseY >= top && mouseY < cb) {
@@ -1322,10 +1359,14 @@ public class SettingsScreen extends LoothubScreen {
 			if (card.toggle() != null) {
 				drawToggle(g, card.toggle(), mouseX, mouseY, true);
 			}
+			if (isNew(card.titleKey())) {
+				newBadge(g, cl + 10, card.y() + card.h() - 12);
+			}
+			star(g, card, mouseX, mouseY);
 
 			int descX = cl + labelW + 12;
 			int y = card.y() + 6;
-			for (FormattedCharSequence line : font.split(Component.translatable(card.descKey()), cr - 8 - descX)) {
+			for (FormattedCharSequence line : font.split(Component.translatable(card.descKey()), cr - 20 - descX)) { // Platz für ☆
 				g.drawString(font, line, descX, y, MUTED, false);
 				y += 10;
 			}
@@ -1478,10 +1519,49 @@ public class SettingsScreen extends LoothubScreen {
 
 	// ------------------------------------------------------------------ Eingabe
 
+	/** Stern einer Karte: kompakt links neben dem Schalter, sonst oben rechts. */
+	private int[] starPos(Card card) {
+		return card.compact() ? new int[]{card.toggle().x() - 16, card.y() + 7} : new int[]{cr - 14, card.y() + 4};
+	}
+
+	private void star(GuiGraphics g, Card card, int mx, int my) {
+		int[] p = starPos(card);
+		boolean on = fav(card.titleKey());
+		boolean hover = mx >= p[0] - 2 && mx < p[0] + 10 && my >= p[1] - 2 && my < p[1] + 10;
+		if (on || hover) {
+			g.drawString(font, on ? "★" : "☆", p[0], p[1], on ? 0xFFF2C14E : 0xFFB9A9AB, false);
+		} else {
+			g.drawString(font, "☆", p[0], p[1], 0x40FFFFFF, false);
+		}
+	}
+
+	private void newBadge(GuiGraphics g, int x, int y) {
+		Component t = Component.translatable("loothub.settings.new");
+		int w = font.width(t) + 4;
+		g.fill(x, y, x + w, y + 10, 0xFFE23B3B);
+		g.drawString(font, t, x + 2, y + 1, 0xFFFFFFFF, false);
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (clickPicker(event.x(), event.y())) {
 			return true;
+		}
+		if (event.button() == 0 && event.y() >= top && event.y() < cb) {
+			for (Card card : cards) {
+				int[] p = starPos(card);
+				if (event.x() >= p[0] - 2 && event.x() < p[0] + 10 && event.y() >= p[1] - 2 && event.y() < p[1] + 10) {
+					java.util.List<String> f = WidgetConfig.get().settingsFavs;
+					if (!f.remove(card.titleKey())) {
+						f.add(card.titleKey());
+					}
+					WidgetConfig.get().save();
+					if (favOnly) {
+						needsRebuild = true;
+					}
+					return true;
+				}
+			}
 		}
 		searchFocused = searchBox != null && searchBox.isMouseOver(event.x(), event.y());
 		if (super.mouseClicked(event, doubleClick)) {

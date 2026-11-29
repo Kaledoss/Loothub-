@@ -1112,7 +1112,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 22;
+const WORKER_VERSION = 23;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1142,6 +1142,10 @@ async function lhInitTables(db) {
 		db.prepare(`CREATE TABLE IF NOT EXISTS lh_friend (a TEXT, b TEXT, status TEXT, at INTEGER, PRIMARY KEY (a, b))`),
 		// Online-Status nur für Freunde: zuletzt gesehen und (falls geteilt) aktuelle Tätigkeit
 		db.prepare(`CREATE TABLE IF NOT EXISTS lh_presence (uuid TEXT PRIMARY KEY, name TEXT DEFAULT '', at INTEGER, act TEXT DEFAULT '', ev TEXT DEFAULT '[]', share INTEGER DEFAULT 0, bonus INTEGER DEFAULT 0)`),
+		// Postfach: Geschenke, Taler und Admin-Rückgaben für andere Spieler – der Empfänger holt sie selbst ab, so
+		// überschreibt nie jemand den Stand eines anderen
+		db.prepare("CREATE TABLE IF NOT EXISTS lh_post (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, at INTEGER, msg TEXT)"),
+		db.prepare("CREATE INDEX IF NOT EXISTS lh_post_uuid ON lh_post (uuid)"),
 		db.prepare(`CREATE TABLE IF NOT EXISTS lh_mg (game TEXT, week INTEGER, uuid TEXT, name TEXT, score INTEGER DEFAULT 0,
 			at INTEGER DEFAULT 0, PRIMARY KEY (game, week, uuid))`),
 	]);
@@ -1653,7 +1657,46 @@ async function lhLoss(db, uuid, name, what) {
 
 const LH_TALER_MIN = 10, LH_TALER_MAX = 10000, LH_TALER_DAY = 20000; // Taler verschenken: je Mal und je Tag
 
-async function lhSave(db, row, d, now, name, resets) {
+/** Etwas ins Postfach eines anderen Spielers legen (wird bei seiner nächsten Anfrage übernommen). */
+async function lhPost(db, toUuid, msg, now) {
+	await db.prepare("INSERT INTO lh_post (uuid, at, msg) VALUES (?, ?, ?)").bind(toUuid, now, JSON.stringify(msg)).run();
+}
+
+/**
+ * Postfach abholen: Nachrichten auf den eigenen Stand anwenden. Gibt die Ids zurück, die beim Speichern im selben
+ * Schritt gelöscht werden (wird nicht gespeichert, bleiben sie liegen und kommen beim nächsten Mal).
+ */
+async function lhTakePost(db, uuid, d, row, now, name) {
+	let rows = [];
+	try { rows = (await db.prepare("SELECT id, msg FROM lh_post WHERE uuid = ? ORDER BY id LIMIT 50").bind(uuid).all()).results || []; } catch { return []; }
+	const ids = [], news = [];
+	for (const r of rows) {
+		ids.push(r.id);
+		let m;
+		try { m = JSON.parse(r.msg); } catch { continue; }
+		const me = name || row.name || "?";
+		if (m.k === "gift") {
+			if (m.freeze) d.freeze = (d.freeze || 0) + 1;
+			else if (d.owned.includes(m.id)) {
+				// hat es inzwischen schon: dem Absender zurückgeben (Taler bzw. Artikel)
+				if (m.from_uuid) await lhPost(db, m.from_uuid, m.paid ? { k: "taler", p: m.paid, from: me, back: m.id } : { k: "gift", id: m.id, from: me, back: true }, now);
+				continue;
+			} else d.owned.push(m.id);
+			news.push({ k: "gift", id: m.id, from: m.from || "?", back: !!m.back });
+		} else if (m.k === "taler") {
+			const n = Math.trunc(Number(m.p)) || 0;
+			row.spent = (row.spent || 0) - n;
+			news.push({ k: "taler_in", p: n, from: m.from || "?", back: m.back || "" });
+		} else if (m.k === "grant") {
+			if (m.kind === "secret") d.secrets = [...new Set([...(d.secrets || []), m.id])];
+			else d.owned = [...new Set([...d.owned, m.id])];
+		}
+	}
+	if (news.length) d.inbox = [...(d.inbox || []), ...news].slice(-30);
+	return ids;
+}
+
+async function lhSave(db, row, d, now, name, resets, postIds) {
 	// Schutz: Geheimnisse und Shop-Artikel gehen nie verloren – falls doch, alten Stand behalten und protokollieren
 	try {
 		const old = JSON.parse(row.data || "{}");
@@ -1680,9 +1723,12 @@ async function lhSave(db, row, d, now, name, resets) {
 	cols.points = row.points || 0;
 	for (const p of LH_PERIODS) for (const b of LH_BOARDS) cols[`${b}_${p}`] = bv.per[p][b];
 	const names = Object.keys(cols);
-	await db.prepare(`INSERT INTO lh_player (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")})
+	const save = db.prepare(`INSERT INTO lh_player (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")})
 		ON CONFLICT(uuid) DO UPDATE SET ${names.filter((n) => n !== "uuid").map((n) => `${n} = excluded.${n}`).join(", ")}`)
-		.bind(...names.map((n) => cols[n])).run();
+		.bind(...names.map((n) => cols[n]));
+	// abgeholte Post im selben Schritt löschen: entweder beides oder nichts
+	if (postIds && postIds.length) await db.batch([save, db.prepare(`DELETE FROM lh_post WHERE id IN (${postIds.map(() => "?").join(", ")})`).bind(...postIds)]);
+	else await save.run();
 }
 
 // Anfragen grob mitzählen (Admin-Übersicht): im Speicher sammeln und nur gelegentlich schreiben, damit es kaum kostet
@@ -2001,6 +2047,8 @@ async function lhHandle(request, env) {
 	d.owned = Array.isArray(d.owned) ? d.owned : [];
 	let extra = null;
 	let error = null;
+	const postIds = typeof p.op === "string" && !p.op.startsWith("admin_") && !p.op.startsWith("friend") && p.op !== "feedback"
+		? await lhTakePost(db, uuid, d, row, now, name) : [];
 
 	if (typeof p.op === "string" && p.op.startsWith("admin_")) {
 		if (!lhIsAdmin(env, uuid)) return json({ error: "not admin" }, 403);
@@ -2072,15 +2120,10 @@ async function lhHandle(request, env) {
 				else if (item.kind !== "freeze" && (td.owned || []).includes(p.item)) error = "has it";
 				else if (row.points - row.spent < price) error = "poor";
 				else {
-					if (item.kind === "freeze") td.freeze = (td.freeze || 0) + 1;
-					else (td.owned = td.owned || []).push(p.item);
-					td.inbox = [...(td.inbox || []), { k: "gift", id: p.item, from: name || row.name || "?" }].slice(-20);
-					// nur schreiben, wenn sich der Beschenkte seit dem Lesen nicht geändert hat – sonst würde man seinen
-					// neuesten Stand (z. B. ein gerade gefundenes Geheimnis) mit dem alten überschreiben
-					const w = await db.prepare("UPDATE lh_player SET data = ? WHERE uuid = ? AND updated = ?")
-						.bind(JSON.stringify(td), t.uuid, t.updated).run();
-					if (!w.meta || !w.meta.changes) error = "busy";
-					else {
+					// ins Postfach des Beschenkten – er übernimmt es selbst, nichts wird überschrieben
+					await lhPost(db, t.uuid, { k: "gift", id: p.item, freeze: item.kind === "freeze", from: name || row.name || "?",
+						from_uuid: uuid, paid: price }, now);
+					{
 						row.spent += price;
 						extra = { news: [{ k: "gift_sent", id: p.item, to: p.target }] };
 						d.gifts = (d.gifts || 0) + 1;
@@ -2102,12 +2145,8 @@ async function lhHandle(request, env) {
 				else if (t.uuid === uuid) error = "self";
 				else if ((td.owned || []).includes(p.item)) error = "has it";
 				else {
-					(td.owned = td.owned || []).push(p.item);
-					td.inbox = [...(td.inbox || []), { k: "gift", id: p.item, from: name || row.name || "?" }].slice(-20);
-					const w = await db.prepare("UPDATE lh_player SET data = ? WHERE uuid = ? AND updated = ?")
-						.bind(JSON.stringify(td), t.uuid, t.updated).run();
-					if (!w.meta || !w.meta.changes) error = "busy";
-					else {
+					await lhPost(db, t.uuid, { k: "gift", id: p.item, from: name || row.name || "?", from_uuid: uuid }, now);
+					{
 						d.owned = d.owned.filter((x) => x !== p.item);
 						d._given = p.item;
 						if (row.title === p.item) row.title = "";
@@ -2132,11 +2171,8 @@ async function lhHandle(request, env) {
 				if (!t || !td) error = "no player";
 				else if (t.uuid === uuid) error = "self";
 				else {
-					td.inbox = [...(td.inbox || []), { k: "taler_in", p: amount, from: name || row.name || "?" }].slice(-20);
-					const w = await db.prepare("UPDATE lh_player SET data = ?, spent = spent - ? WHERE uuid = ? AND updated = ?")
-						.bind(JSON.stringify(td), amount, t.uuid, t.updated).run();
-					if (!w.meta || !w.meta.changes) error = "busy";
-					else {
+					await lhPost(db, t.uuid, { k: "taler", p: amount, from: name || row.name || "?" }, now);
+					{
 						row.spent += amount;
 						d.tx = { day, sum: sent + amount };
 						extra = { news: [{ k: "taler_sent", p: amount, to: p.target }] };
@@ -2249,7 +2285,7 @@ async function lhHandle(request, env) {
 			return json({ error: "bad op" }, 400);
 		}
 	}
-	if (!error) await lhSave(db, row, d, now, name);
+	if (!error) await lhSave(db, row, d, now, name, null, postIds);
 	const view = lhView(row, d, extra, now);
 	view.wv = WORKER_VERSION;
 	if (lhIsAdmin(env, uuid)) {

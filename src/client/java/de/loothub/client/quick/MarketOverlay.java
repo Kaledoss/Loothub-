@@ -178,6 +178,18 @@ public final class MarketOverlay {
 		}
 	}
 
+	/**
+	 * Für andere Loothub-Knöpfe an Kisten-Fenstern: Höhe der Zeile „Inventar“ (absolut), wenn das Overlay dieses Fenster
+	 * umgebaut hat, sonst -1 (dann gilt das normale Kisten-Maß).
+	 */
+	public static int inventoryLabelY(AbstractContainerScreen<?> screen) {
+		Layout lay = LAYOUTS.get(screen);
+		if (lay == null || !on()) {
+			return -1;
+		}
+		return ((AbstractContainerScreenAccessor) screen).loothub$topPos() + HEAD + lay.rows() * lay.ch() + 3;
+	}
+
 	// ------------------------------------------------------------------ Suche: Item aus dem Inventar ablegen
 
 	/** Feld „Suche“ im Marktplatz (Schild), oder -1. */

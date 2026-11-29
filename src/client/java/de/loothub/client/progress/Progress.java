@@ -291,7 +291,7 @@ public final class Progress {
 
 	/** Ist man laut Server Admin (Taler ändern, Ranglisten zurücksetzen)? */
 	/** Worker-Stand, den diese Mod-Version braucht (muss zu WORKER_VERSION in cosmetics-worker.js passen). */
-	public static final int WORKER_NEEDED = 22;
+	public static final int WORKER_NEEDED = 23;
 
 	/** Admin: Läuft auf dem Server ein älterer Worker, als diese Mod braucht? (unbekannt = nein) */
 	public static boolean workerOutdated() {
@@ -992,11 +992,13 @@ public final class Progress {
 						Component.translatable("loothub.lh.secret." + n.get("id").getAsString()).getString() + "  " + plus, 0xB07CFF, true));
 				case "quiz" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.quiz").getString(), plus, 0x55E06A));
 				case "guess" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.guess").getString(), plus, 0x55E06A));
-				case "gift" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.gift", n.get("from").getAsString()).getString(),
+				case "gift" -> TOASTS.add(new Toast(Component.translatable(n.has("back") && n.get("back").getAsBoolean()
+						? "loothub.lh.toast.gift_back" : "loothub.lh.toast.gift", n.get("from").getAsString()).getString(),
 						Shop.name(n.get("id").getAsString()).getString(), 0xFF7FB3, true));
 				case "gift_sent" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.gift_sent", n.get("to").getAsString()).getString(),
 						Shop.name(n.get("id").getAsString()).getString(), 0xFF7FB3));
-				case "taler_in" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.taler_in", n.get("from").getAsString()).getString(),
+				case "taler_in" -> TOASTS.add(new Toast(Component.translatable(n.has("back") && !n.get("back").getAsString().isEmpty()
+						? "loothub.lh.toast.taler_back" : "loothub.lh.toast.taler_in", n.get("from").getAsString()).getString(),
 						plus, 0xF2C14E, true));
 				case "taler_sent" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.taler_sent", n.get("to").getAsString()).getString(),
 						Component.translatable("loothub.lh.taler.n", p).getString(), 0xF2C14E));

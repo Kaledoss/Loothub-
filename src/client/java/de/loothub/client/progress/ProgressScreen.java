@@ -353,6 +353,49 @@ public class ProgressScreen extends LoothubScreen {
 		g.drawString(font, c, cl + (cw - font.width(c)) / 2, y, color, false);
 	}
 
+	// ------------------------------------------------------------------ einklappbare Abschnitte (Quests)
+
+	private static boolean open(String key) {
+		return !WidgetConfig.get().questCollapsed.contains(key);
+	}
+
+	/** Überschrift mit ▾/▸ – Klick klappt den Abschnitt ein oder aus (bleibt gespeichert). */
+	private int sectionC(GuiGraphics g, String key, Component title, Component right, int y) {
+		boolean o = open(key);
+		Component t = Component.literal(o ? "▾ " : "▸ ").append(title);
+		int top = y;
+		y = section(g, t, right, y);
+		hits.add(new Hit(cl, top, Math.max(40, font.width(t) + 4), 12, () -> {
+			java.util.List<String> c = WidgetConfig.get().questCollapsed;
+			if (!c.remove(key)) {
+				c.add(key);
+			}
+			WidgetConfig.get().save();
+		}, Component.translatable(o ? "loothub.lh.q.collapse" : "loothub.lh.q.expand")));
+		return y;
+	}
+
+	private int bodyHits;
+
+	/** Inhalt eines eingeklappten Abschnitts unsichtbar zeichnen (und nicht anklickbar). */
+	private void beginBody(GuiGraphics g, String key) {
+		bodyHits = hits.size();
+		if (!open(key)) {
+			g.enableScissor(0, 0, 0, 0);
+		}
+	}
+
+	private int endBody(GuiGraphics g, String key, int bodyTop, int y) {
+		if (open(key)) {
+			return y;
+		}
+		g.disableScissor();
+		while (hits.size() > bodyHits) {
+			hits.remove(hits.size() - 1);
+		}
+		return bodyTop + 2;
+	}
+
 	private int section(GuiGraphics g, Component title, Component right, int y) {
 		g.drawString(font, title, cl, y + 2, RED, false);
 		if (right != null) {
@@ -371,7 +414,11 @@ public class ProgressScreen extends LoothubScreen {
 	private static final int[] DIFF = {0xFF55E06A, 0xFFFFD166, 0xFFFF6B6B};
 
 	private int quests(GuiGraphics g, JsonArray list, int y, String kind) {
-		for (JsonElement e : list) {
+		// erledigte Quests nach unten, offene oben (Reihenfolge sonst wie vom Server)
+		List<JsonElement> sorted = new ArrayList<>();
+		list.forEach(sorted::add);
+		sorted.sort(java.util.Comparator.comparing(e -> e.getAsJsonObject().get("done").getAsBoolean()));
+		for (JsonElement e : sorted) {
 			JsonObject q = e.getAsJsonObject();
 			String pinKey = Progress.pinKey(kind, q);
 			String stat = q.get("stat").getAsString();
@@ -413,41 +460,55 @@ public class ProgressScreen extends LoothubScreen {
 
 	private int drawQuests(GuiGraphics g, JsonObject s, int y) {
 		long now = System.currentTimeMillis();
-		// Feiertag: kleine Tages-Quest ganz oben
-		if (s.has("holiday") && s.get("holiday").isJsonObject()) {
-			JsonObject h = s.getAsJsonObject("holiday").deepCopy();
-			h.addProperty("diff", 2);
-			JsonArray one = new JsonArray();
-			one.add(h);
-			y = section(g, Component.translatable("loothub.lh.q.holiday", Component.translatable("loothub.holiday." + h.get("id").getAsString())),
-					Component.translatable("loothub.lh.q.today_only"), y);
-			y = quests(g, one, y, "h") + 6;
-		}
-		// Wochenende: Glücksrad
-		if (s.has("wheel") && s.get("wheel").isJsonObject() && s.getAsJsonObject("wheel").get("open").getAsBoolean()) {
-			JsonObject w = s.getAsJsonObject("wheel");
-			boolean done = w.get("done").getAsBoolean();
-			y = section(g, Component.translatable("loothub.wheel.title"), Component.translatable("loothub.wheel.weekend"), y);
-			Component text = !done ? Component.translatable("loothub.wheel.ready")
-					: !w.get("item").getAsString().isEmpty() ? Component.translatable("loothub.wheel.won.hat", Shop.name(w.get("item").getAsString()))
-					: Component.translatable("loothub.wheel.won.taler", w.get("p").getAsInt());
-			g.drawString(font, text, cl + 8, y + 4, done ? MUTED : TEXT, false);
-			int bw = 74, bx = cr - bw;
-			Component label = Component.translatable(done ? "loothub.wheel.look" : "loothub.wheel.spin");
-			g.fill(bx, y + 1, cr, y + 15, done ? 0xFF4A3A3C : 0xFFE23B3B);
-			g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, TEXT, false);
-			hits.add(new Hit(bx, y + 1, bw, 14, () -> minecraft.setScreen(new WheelScreen(this)), null));
-			y += 24;
+		// Besonderes heute: Feiertags-Quest und Glücksrad kompakt unter einer Überschrift
+		boolean hol = s.has("holiday") && s.get("holiday").isJsonObject();
+		boolean wheel = s.has("wheel") && s.get("wheel").isJsonObject() && s.getAsJsonObject("wheel").get("open").getAsBoolean();
+		if (hol || wheel) {
+			Component right = hol ? Component.translatable("loothub.lh.q.holiday", Component.translatable("loothub.holiday."
+					+ s.getAsJsonObject("holiday").get("id").getAsString())) : Component.translatable("loothub.wheel.weekend");
+			y = sectionC(g, "extra", Component.translatable("loothub.lh.q.extra"), right, y);
+			int top = y;
+			beginBody(g, "extra");
+			if (hol) {
+				JsonObject h = s.getAsJsonObject("holiday").deepCopy();
+				h.addProperty("diff", 2);
+				JsonArray one = new JsonArray();
+				one.add(h);
+				y = quests(g, one, y, "h");
+			}
+			if (wheel) {
+				JsonObject w = s.getAsJsonObject("wheel");
+				boolean done = w.get("done").getAsBoolean();
+				g.fill(cl, y + 1, cl + 3, y + 15, 0xFFB07CFF);
+				Component text = Component.translatable("loothub.wheel.title").append(": ").append(!done ? Component.translatable("loothub.wheel.ready")
+						: !w.get("item").getAsString().isEmpty() ? Component.translatable("loothub.wheel.won.hat", Shop.name(w.get("item").getAsString()))
+						: Component.translatable("loothub.wheel.won.taler", w.get("p").getAsInt()));
+				int bw = 58, bx = cr - bw;
+				String shown = font.plainSubstrByWidth(text.getString(), bx - cl - 14);
+				g.drawString(font, shown, cl + 8, y + 4, done ? MUTED : TEXT, false);
+				Component label = Component.translatable(done ? "loothub.wheel.look" : "loothub.wheel.spin");
+				g.fill(bx, y + 1, cr, y + 15, done ? 0xFF4A3A3C : 0xFFE23B3B);
+				g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, TEXT, false);
+				hits.add(new Hit(bx, y + 1, bw, 14, () -> minecraft.setScreen(new WheelScreen(this)), null));
+				y += 18;
+			}
+			y = endBody(g, "extra", top, y) + 6;
 		}
 		JsonObject slot = s.getAsJsonObject("slot");
-		y = section(g, Component.translatable("loothub.lh.q.slot"),
+		y = sectionC(g, "slot", Component.translatable("loothub.lh.q.slot"),
 				Component.translatable("loothub.lh.q.new_in", Texts.left(slot.get("ends").getAsLong() - now)), y);
-		y = quests(g, slot.getAsJsonArray("list"), y, "s") + 6;
+		int top0 = y;
+		beginBody(g, "slot");
+		y = quests(g, slot.getAsJsonArray("list"), y, "s");
+		y = endBody(g, "slot", top0, y) + 6;
 
 		JsonObject week = s.getAsJsonObject("week");
-		y = section(g, Component.translatable("loothub.lh.q.week"),
+		y = sectionC(g, "week", Component.translatable("loothub.lh.q.week"),
 				Component.translatable("loothub.lh.q.ends_in", Texts.left(week.get("ends").getAsLong() - now)), y);
-		y = quests(g, week.getAsJsonArray("list"), y, "w") + 6;
+		int top1 = y;
+		beginBody(g, "week");
+		y = quests(g, week.getAsJsonArray("list"), y, "w");
+		y = endBody(g, "week", top1, y) + 6;
 
 		// Duo-Quest der Woche: zwei Spieler tragen sich gegenseitig ein und schaffen ein Ziel zusammen
 		if (s.has("duo") && s.get("duo").isJsonObject()) {
@@ -456,8 +517,10 @@ public class ProgressScreen extends LoothubScreen {
 			long goal = duo.get("goal").getAsLong();
 			String partner = duo.get("partner").getAsString();
 			boolean paired = duo.get("paired").getAsBoolean(), paid = duo.get("paid").getAsBoolean();
-			y = section(g, Component.translatable("loothub.lh.duo.title"),
+			y = sectionC(g, "duo", Component.translatable("loothub.lh.duo.title"),
 					Component.translatable("loothub.lh.toast.points", duo.get("reward").getAsInt()), y);
+			int duoTop = y;
+			beginBody(g, "duo");
 			g.fill(cl, y + 1, cl + 3, y + 17, 0xFF6BD5FF);
 			g.drawString(font, Component.translatable("loothub.lh.duo.goal", Texts.goal(dst, goal)), cl + 8, y + 2, paid ? FAINT : TEXT, false);
 			Component btn = Component.translatable(partner.isEmpty() ? "loothub.lh.duo.pick" : "loothub.lh.duo.change");
@@ -496,7 +559,7 @@ public class ProgressScreen extends LoothubScreen {
 						cl + 8, y + 21, paid ? 0xFF55E06A : FAINT, false);
 				y += 34;
 			}
-			y += 6;
+			y = endBody(g, "duo", duoTop, y) + 6;
 		}
 
 		// Questkette der Woche: kleine Geschichte in drei Schritten
@@ -505,8 +568,10 @@ public class ProgressScreen extends LoothubScreen {
 			String cid = ch.get("id").getAsString();
 			int step = ch.get("step").getAsInt();
 			JsonArray steps = ch.getAsJsonArray("steps");
-			y = section(g, Component.translatable("loothub.lh.chain.title", Component.translatable("loothub.lh.chain." + cid)),
+			y = sectionC(g, "chain", Component.translatable("loothub.lh.chain.title", Component.translatable("loothub.lh.chain." + cid)),
 					Component.translatable("loothub.lh.chain.step", Math.min(step + 1, steps.size()), steps.size()), y);
+			int chainTop = y;
+			beginBody(g, "chain");
 			if (step >= steps.size()) {
 				g.drawString(font, Component.translatable("loothub.lh.chain." + cid + ".end"), cl + 8, y + 2, 0xFF55E06A, false);
 				y += 16;
@@ -528,7 +593,7 @@ public class ProgressScreen extends LoothubScreen {
 				g.drawString(font, prog, cl + 8 + barW + 8, y + 10, MUTED, false);
 				y += 24;
 			}
-			y += 4;
+			y = endBody(g, "chain", chainTop, y) + 4;
 		}
 
 		if (s.has("comm") && s.get("comm").isJsonObject()) {
@@ -536,8 +601,10 @@ public class ProgressScreen extends LoothubScreen {
 			String stat = c.get("stat").getAsString();
 			long goal = c.get("goal").getAsLong(), sum = c.get("sum").getAsLong();
 			long mine = c.get("mine").getAsLong(), need = c.get("need").getAsLong();
-			y = section(g, Component.translatable("loothub.lh.q.comm"),
+			y = sectionC(g, "comm", Component.translatable("loothub.lh.q.comm"),
 					Component.translatable("loothub.lh.toast.points", c.get("reward").getAsInt()), y);
+			int commTop = y;
+			beginBody(g, "comm");
 			g.drawString(font, Component.translatable("loothub.lh.q.comm.goal", Texts.goal(stat, goal)), cl + 8, y + 2, TEXT, false);
 			if (sum < goal) {
 				pinFlag(g, "c|" + stat + "|" + goal, cr - 12, y + 2);
@@ -552,6 +619,7 @@ public class ProgressScreen extends LoothubScreen {
 							Texts.value(stat, mine), Texts.value(stat, need));
 			g.drawString(font, mineText, cl + 8, y, mine >= need ? 0xFF55E06A : MUTED, false);
 			y += 18;
+			y = endBody(g, "comm", commTop, y);
 		}
 
 		// Login-Serie (mit Login-Schutz)
