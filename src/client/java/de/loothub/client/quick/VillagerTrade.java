@@ -126,6 +126,19 @@ public final class VillagerTrade {
 		}
 	}
 
+	// ---------------------------------------------------------------- Handels-Statistik
+
+	/** Ein Handel: Ergebnis als „bekommen“, Bezahlung als „bezahlt“ (je Item), dazu die Anzahl der Handel. */
+	public static void recordTrade(MerchantOffer offer, ItemStack got) {
+		de.loothub.client.stats.StatsStore.add("general.trades", 1);
+		de.loothub.client.stats.StatsStore.add("trade_got." + BuiltInRegistries.ITEM.getKey(got.getItem()).getPath(), got.getCount());
+		for (ItemStack cost : new ItemStack[]{offer.getCostA(), offer.getCostB()}) {
+			if (cost != null && !cost.isEmpty()) {
+				de.loothub.client.stats.StatsStore.add("trade_paid." + BuiltInRegistries.ITEM.getKey(cost.getItem()).getPath(), cost.getCount());
+			}
+		}
+	}
+
 	// ---------------------------------------------------------------- Handeln
 
 	private static void start(MerchantScreen ms) {

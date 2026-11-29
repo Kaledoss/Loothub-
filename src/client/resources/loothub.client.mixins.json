@@ -5,6 +5,7 @@
 	"client": [
 		"ItemDisplayAccessor",
 		"MerchantScreenAccessor",
+		"MerchantResultSlotMixin",
 		"TextDisplayAccessor",
 		"InventoryEntityMixin",
 		"GuiMixin",

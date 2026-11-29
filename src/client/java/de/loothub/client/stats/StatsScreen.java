@@ -50,6 +50,7 @@ public class StatsScreen extends LoothubScreen {
 		ITEMS("loothub.stats.cat.items"),
 		TOOLS("loothub.stats.cat.tools"),
 		MOBS("loothub.stats.cat.mobs"),
+		TRADES("loothub.stats.cat.trades"),
 		CHART("loothub.stats.cat.chart");
 
 		final String translationKey;
@@ -267,6 +268,7 @@ public class StatsScreen extends LoothubScreen {
 			case ITEMS -> buildRows(new String[]{"picked.", "used."}, Kind.ITEM);
 			case TOOLS -> buildRows(new String[]{"tool_mined.", "tool_hits.", "tool_used.", "picked."}, Kind.ITEM);
 			case MOBS -> buildRows(new String[]{"killed.", "mobloot."}, Kind.MOB);
+			case TRADES -> buildRows(new String[]{"trade_got.", "trade_paid."}, Kind.ITEM);
 			case CHART -> List.of();
 		};
 		clampScroll();
@@ -567,6 +569,8 @@ public class StatsScreen extends LoothubScreen {
 		entries.add(entry("damage_dealt", hearts(get("general.damage_dealt"))));
 		entries.add(entry("damage_taken", hearts(get("general.damage_taken"))));
 		entries.add(entry("deaths", Fmt.whole(get("general.deaths"))));
+		entries.add(entry("trades", Component.translatable("loothub.stats.general.trades_value", Fmt.whole(get("general.trades")),
+				Fmt.whole(get("trade_got.emerald")), Fmt.whole(get("trade_paid.emerald"))).getString()));
 		// gefundene Jobschätze – bei „Gesamt“ auch die vor dem Zählen in der Statistik (Zähler des Job-Widgets)
 		// als „erhalten / Möglichkeiten“: alle 100.000 Job-XP gibt es eine Chance auf einen Jobschatz
 		long treasures = get("general.treasures");
@@ -688,6 +692,7 @@ public class StatsScreen extends LoothubScreen {
 			case TOOLS -> List.of("loothub.stats.col.tool_mined", "loothub.stats.col.tool_hits", "loothub.stats.col.tool_used",
 					"loothub.stats.col.picked");
 			case MOBS -> List.of("loothub.stats.col.killed", "loothub.stats.col.loot");
+			case TRADES -> List.of("loothub.stats.col.trade_got", "loothub.stats.col.trade_paid");
 			case GENERAL, CHART -> List.of();
 		};
 	}

@@ -1905,5 +1905,10 @@
 	"loothub.villager.star.tooltip": "Mark the selected offer as a favourite or remove the mark. Applies to every villager with exactly this trade.",
 	"loothub.villager.no_favs": "No favourite offers at this villager – mark one with ★.",
 	"loothub.villager.nothing": "Nothing to trade – everything is sold out.",
-	"loothub.villager.full": "Inventory full – traded %s×."
+	"loothub.villager.full": "Inventory full – traded %s×.",
+	"loothub.stats.cat.trades": "Trades",
+	"loothub.stats.col.trade_got": "Received",
+	"loothub.stats.col.trade_paid": "Paid",
+	"loothub.stats.general.trades": "Villager trades",
+	"loothub.stats.general.trades_value": "%s · +%s / −%s emeralds"
 }
