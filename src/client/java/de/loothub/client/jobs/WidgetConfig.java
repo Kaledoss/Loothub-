@@ -160,6 +160,8 @@ public final class WidgetConfig {
 	public String petHat = "";
 	/** Wetter: Regenschirme bei Regen, bei Gewitter verstecken sich die Begleiter hinter einem. */
 	public boolean weatherReactions = true;
+	/** Markt-Overlay: Marktplatz und Auktionshaus im Loothub-Stil (größere, beschriftete Felder mit Preisen). */
+	public boolean marketOverlay = true;
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */
 	public int miniMeLife = 100;
 	/** Charakter je Mini-Me, mit Komma je Platz (playful, shy, brave, lazy, curious; leer = normal). */
@@ -417,6 +419,7 @@ public final class WidgetConfig {
 		cosmetics = false;
 		holidayEffects = false;
 		weatherReactions = false;
+		marketOverlay = false;
 		hideOwnHeadItem = false;
 		hideOwnCape = false;
 		lookInfo = false;

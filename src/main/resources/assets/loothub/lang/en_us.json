@@ -2012,5 +2012,12 @@
 	"loothub.lh.toast.taler_in": "✦ Taler from %s",
 	"loothub.lh.toast.taler_sent": "✦ Taler sent to %s",
 	"loothub.cosmetics.weather": "Weather reactions",
-	"loothub.cosmetics.weather.desc": "When it rains, Mini-Mes and pets hold a small umbrella above them; in a thunderstorm they hide behind the player – yours and other Loothub players'."
+	"loothub.cosmetics.weather.desc": "When it rains, Mini-Mes and pets hold a small umbrella above them; in a thunderstorm they hide behind the player – yours and other Loothub players'.",
+	"loothub.settings.market_overlay": "Market overlay",
+	"loothub.settings.market_overlay.tooltip": "Marketplace (/markt) and auction house (/ah) in Loothub style: bigger slots, each labeled, prices right below the items and quick switching between both. Everything works like the original – the top right button switches to the original view at any time.",
+	"loothub.market.overlay.off": "Original",
+	"loothub.market.overlay.on": "Loothub view",
+	"loothub.market.go.ah": "Auction house",
+	"loothub.market.go.markt": "Marketplace",
+	"loothub.market.inventory": "Inventory"
 }

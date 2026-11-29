@@ -20,6 +20,18 @@ public interface AbstractContainerScreenAccessor {
 	@Accessor("imageHeight")
 	int loothub$imageHeight();
 
+	@Accessor("leftPos")
+	void loothub$setLeftPos(int v);
+
+	@Accessor("topPos")
+	void loothub$setTopPos(int v);
+
+	@Accessor("imageWidth")
+	void loothub$setImageWidth(int v);
+
+	@Accessor("imageHeight")
+	void loothub$setImageHeight(int v);
+
 	@Accessor("hoveredSlot")
 	net.minecraft.world.inventory.Slot loothub$hoveredSlot();
 }

@@ -2012,5 +2012,12 @@
 	"loothub.lh.toast.taler_in": "✦ Taler von %s",
 	"loothub.lh.toast.taler_sent": "✦ Taler an %s verschickt",
 	"loothub.cosmetics.weather": "Wetter-Reaktionen",
-	"loothub.cosmetics.weather.desc": "Bei Regen halten Mini-Mes und Haustiere einen kleinen Regenschirm über sich, bei Gewitter verstecken sie sich hinter dem Spieler – bei dir und bei anderen Loothub-Spielern."
+	"loothub.cosmetics.weather.desc": "Bei Regen halten Mini-Mes und Haustiere einen kleinen Regenschirm über sich, bei Gewitter verstecken sie sich hinter dem Spieler – bei dir und bei anderen Loothub-Spielern.",
+	"loothub.settings.market_overlay": "Markt-Overlay",
+	"loothub.settings.market_overlay.tooltip": "Marktplatz (/markt) und Auktionshaus (/ah) im Loothub-Stil: größere Felder, jedes beschriftet, Preise direkt unter den Items und Schnellwechsel zwischen beiden. Alles funktioniert wie im Original – oben rechts geht es jederzeit zur Original-Ansicht.",
+	"loothub.market.overlay.off": "Original",
+	"loothub.market.overlay.on": "Loothub-Ansicht",
+	"loothub.market.go.ah": "Auktionshaus",
+	"loothub.market.go.markt": "Marktplatz",
+	"loothub.market.inventory": "Inventar"
 }

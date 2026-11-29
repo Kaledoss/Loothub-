@@ -57,6 +57,7 @@ final class FeatureNames {
 			Map.entry("rarityFrames", "loothub.settings.rarity_frames"),
 			Map.entry("renameWindow", "loothub.settings.rename_window"),
 			Map.entry("sellHighlight", "loothub.settings.sell_highlight"),
+			Map.entry("marketOverlay", "loothub.settings.market_overlay"),
 			Map.entry("signWindow", "loothub.settings.sign_window"),
 			Map.entry("statsEnabled", "loothub.settings.stats"),
 			Map.entry("streamerMode", "loothub.settings.streamer"),
