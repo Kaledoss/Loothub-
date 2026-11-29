@@ -531,7 +531,7 @@
 	"loothub.settings.villager_trade": "Villagers: max trade",
 	"loothub.settings.villager_trade.tooltip": "The trading window gets a “Max trade” button: it repeats the selected trade as long as payment, stock and inventory space last.",
 	"loothub.villager.max": "⟳ Max trade",
-	"loothub.villager.max.tooltip": "Repeats the selected trade until payment, the villager's stock or inventory space runs out (at most 64 times).",
+	"loothub.villager.max.tooltip": "Repeats the selected trade until payment, the villager's stock or inventory space runs out (at most 256 times).",
 	"loothub.villager.done": "✔ Traded %s times",
 	"loothub.guard.paused": "Loothub: The feature “%s” failed repeatedly and is paused until restart. The error was reported automatically.",
 	"loothub.worker.outdated": "⚠ Worker outdated",

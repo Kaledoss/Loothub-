@@ -531,7 +531,7 @@
 	"loothub.settings.villager_trade": "Dorfbewohner: Max handeln",
 	"loothub.settings.villager_trade.tooltip": "Im Handelsfenster gibt es den Knopf „Max handeln“: Er wiederholt den gewählten Handel so oft, wie Bezahlung, Vorrat und Platz im Inventar reichen.",
 	"loothub.villager.max": "⟳ Max handeln",
-	"loothub.villager.max.tooltip": "Wiederholt den gewählten Handel, bis die Bezahlung, der Vorrat des Dorfbewohners oder der Platz im Inventar ausgeht (höchstens 64-mal).",
+	"loothub.villager.max.tooltip": "Wiederholt den gewählten Handel, bis die Bezahlung, der Vorrat des Dorfbewohners oder der Platz im Inventar ausgeht (höchstens 256-mal).",
 	"loothub.villager.done": "✔ %s-mal gehandelt",
 	"loothub.guard.paused": "Loothub: Die Funktion „%s“ hatte wiederholt einen Fehler und ist bis zum Neustart pausiert. Der Fehler wurde automatisch gemeldet.",
 	"loothub.worker.outdated": "⚠ Worker veraltet",
@@ -1905,5 +1905,5 @@
 	"loothub.villager.star.tooltip": "Gewähltes Angebot als Lieblings-Angebot markieren oder die Markierung entfernen. Gilt bei jedem Dorfbewohner mit genau diesem Tausch.",
 	"loothub.villager.no_favs": "Keine Lieblings-Angebote bei diesem Dorfbewohner – markiere eins mit ★.",
 	"loothub.villager.nothing": "Nichts zu handeln – alles ausverkauft.",
-	"loothub.villager.full": "Inventar voll – %s× gehandelt."
+	"loothub.villager.full": "Inventar voll – %s-mal gehandelt."
 }
