@@ -168,7 +168,7 @@ final class WheelScreen extends Screen {
 		int segNow = (int) Math.floor((((-angle) % 360 + 360) % 360) / (360.0F / n));
 		if (segNow != lastSeg) {
 			if (lastSeg >= 0 && (phase == 1 || phase == 2)) {
-				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.6F, 0.25F));
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.6F, 0.25F));
 			}
 			lastSeg = segNow;
 		}
