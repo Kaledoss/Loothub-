@@ -258,6 +258,11 @@ public class CosmeticsScreen extends LoothubScreen {
 				sections.add(new Section(y, 42, "loothub.cosmetics.holiday", "loothub.cosmetics.holiday.desc"));
 				y += 42 + GAP;
 
+				// Wetter-Reaktionen
+				toggle(lx, y + 20, lw, () -> c.weatherReactions, v -> c.weatherReactions = v);
+				sections.add(new Section(y, 42, "loothub.cosmetics.weather", "loothub.cosmetics.weather.desc"));
+				y += 42 + GAP;
+
 				// Mützen für Mini-Mes und Haustiere (aus dem Loothub-Shop)
 				String[] hatOpts = java.util.stream.Stream.concat(java.util.stream.Stream.of(""),
 						de.loothub.client.cosmetics.Hats.ALL.stream().filter(de.loothub.client.progress.Shop::hatAllowed))

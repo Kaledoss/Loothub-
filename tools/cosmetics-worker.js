@@ -1112,7 +1112,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 21;
+const WORKER_VERSION = 22;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1651,18 +1651,22 @@ async function lhLoss(db, uuid, name, what) {
 	} catch { /* nur Protokoll */ }
 }
 
+const LH_TALER_MIN = 10, LH_TALER_MAX = 10000, LH_TALER_DAY = 20000; // Taler verschenken: je Mal und je Tag
+
 async function lhSave(db, row, d, now, name, resets) {
 	// Schutz: Geheimnisse und Shop-Artikel gehen nie verloren – falls doch, alten Stand behalten und protokollieren
 	try {
 		const old = JSON.parse(row.data || "{}");
 		const lost = (old.secrets || []).filter((x) => !(d.secrets || []).includes(x));
-		const lostOwned = (old.owned || []).filter((x) => x !== "s_freeze" && !(d.owned || []).includes(x));
+		// d._given: in dieser Anfrage bewusst weitergegebener Artikel – kein Verlust
+		const lostOwned = (old.owned || []).filter((x) => x !== "s_freeze" && x !== d._given && !(d.owned || []).includes(x));
 		if (lost.length || lostOwned.length) {
 			d.secrets = [...new Set([...(d.secrets || []), ...lost])];
 			d.owned = [...new Set([...(d.owned || []), ...lostOwned])];
 			await lhLoss(db, row.uuid, name || row.name, `wiederhergestellt: ${[...lost, ...lostOwned].join(", ")}`);
 		}
 	} catch { /* alter Stand unlesbar */ }
+	delete d._given;
 	const tot = d.tot || {};
 	const achCount = Object.values(d.ach || {}).reduce((a, n) => a + n, 0);
 	const bv = lhBoardValues(d, row, achCount, now, resets || await lhResets(db));
@@ -2081,6 +2085,61 @@ async function lhHandle(request, env) {
 						extra = { news: [{ k: "gift_sent", id: p.item, to: p.target }] };
 						d.gifts = (d.gifts || 0) + 1;
 						if (d.gifts >= 3) lhSecret(d, row, "generous", extra.news);
+					}
+				}
+			}
+		} else if (p.op === "give") {
+			// eigenen Artikel weitergeben: man verliert ihn, der andere bekommt ihn (keine Ruhmestitel, nichts doppelt)
+			const item = LH_SHOP_MAP[p.item];
+			if (!item || item.kind === "freeze" || item.extra.ach || item.extra.col || item.extra.secrets) error = "unknown";
+			else if (!d.owned.includes(p.item)) error = "not owned";
+			else if (typeof p.target !== "string" || !NAME.test(p.target)) error = "no player";
+			else {
+				const t = await db.prepare("SELECT uuid, data, updated FROM lh_player WHERE lower(name) = lower(?) ORDER BY updated DESC LIMIT 1").bind(p.target).first();
+				let td = null;
+				try { td = t ? JSON.parse(t.data || "{}") : null; } catch { td = null; }
+				if (!t || !td) error = "no player";
+				else if (t.uuid === uuid) error = "self";
+				else if ((td.owned || []).includes(p.item)) error = "has it";
+				else {
+					(td.owned = td.owned || []).push(p.item);
+					td.inbox = [...(td.inbox || []), { k: "gift", id: p.item, from: name || row.name || "?" }].slice(-20);
+					const w = await db.prepare("UPDATE lh_player SET data = ? WHERE uuid = ? AND updated = ?")
+						.bind(JSON.stringify(td), t.uuid, t.updated).run();
+					if (!w.meta || !w.meta.changes) error = "busy";
+					else {
+						d.owned = d.owned.filter((x) => x !== p.item);
+						d._given = p.item;
+						if (row.title === p.item) row.title = "";
+						if (row.badge === p.item) row.badge = "";
+						if (row.tcolor === p.item) row.tcolor = "";
+						extra = { news: [{ k: "gift_sent", id: p.item, to: p.target }] };
+					}
+				}
+			}
+		} else if (p.op === "taler") {
+			// Taler verschenken: vom eigenen Guthaben, kommt beim anderen ins Guthaben (zählt nicht für Ranglisten)
+			const amount = Math.trunc(Number(p.amount)), day = lhDayId(now);
+			const sent = d.tx && d.tx.day === day ? d.tx.sum : 0;
+			if (!(amount >= LH_TALER_MIN && amount <= LH_TALER_MAX)) error = "amount";
+			else if (sent + amount > LH_TALER_DAY) error = "limit";
+			else if (row.points - row.spent < amount) error = "poor";
+			else if (typeof p.target !== "string" || !NAME.test(p.target)) error = "no player";
+			else {
+				const t = await db.prepare("SELECT uuid, data, updated FROM lh_player WHERE lower(name) = lower(?) ORDER BY updated DESC LIMIT 1").bind(p.target).first();
+				let td = null;
+				try { td = t ? JSON.parse(t.data || "{}") : null; } catch { td = null; }
+				if (!t || !td) error = "no player";
+				else if (t.uuid === uuid) error = "self";
+				else {
+					td.inbox = [...(td.inbox || []), { k: "taler_in", p: amount, from: name || row.name || "?" }].slice(-20);
+					const w = await db.prepare("UPDATE lh_player SET data = ?, spent = spent - ? WHERE uuid = ? AND updated = ?")
+						.bind(JSON.stringify(td), amount, t.uuid, t.updated).run();
+					if (!w.meta || !w.meta.changes) error = "busy";
+					else {
+						row.spent += amount;
+						d.tx = { day, sum: sent + amount };
+						extra = { news: [{ k: "taler_sent", p: amount, to: p.target }] };
 					}
 				}
 			}

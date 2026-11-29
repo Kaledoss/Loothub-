@@ -1174,6 +1174,17 @@ public class ProgressScreen extends LoothubScreen {
 		JsonObject offer = cat.has("offer") ? cat.getAsJsonObject("offer") : null;
 		JsonObject seasons = cat.has("seasons") ? cat.getAsJsonObject("seasons") : new JsonObject();
 
+		// Taler verschenken
+		{
+			long bal = s.get("balance").getAsLong();
+			Component tl = Component.translatable("loothub.lh.taler.button");
+			int tw = font.width(tl) + 12, tx = cr - tw;
+			g.fill(tx, y + 1, cr, y + 15, 0xFF8A6A1E);
+			g.drawString(font, tl, tx + 6, y + 4, TEXT, false);
+			hits.add(new Hit(tx, y + 1, tw, 14, () -> minecraft.setScreen(new GiftScreen(this, GiftScreen.Mode.TALER, "", (int) Math.min(Integer.MAX_VALUE, bal))),
+					Component.translatable("loothub.lh.taler.tip")));
+			y += 20;
+		}
 		// Angebot des Tages
 		if (offer != null) {
 			String oid = offer.get("id").getAsString();
@@ -1313,7 +1324,7 @@ public class ProgressScreen extends LoothubScreen {
 			// (Belohnungen kann man nicht verschenken)
 		} else {
 			String ps = Component.translatable("loothub.lh.shop.cost", Fmt.whole(price)).getString();
-			int px = bx - 28 - font.width(ps); // Platz für den Geschenk-Knopf
+			int px = bx - (owned ? 46 : 28) - font.width(ps); // Platz für den Geschenk- (und Weitergeben-)Knopf
 			g.drawString(font, ps, px, y + 4, owned ? FAINT : 0xFFF2C14E, false);
 			if (price != base && !owned) {
 				// alter Preis durchgestrichen davor
@@ -1359,6 +1370,14 @@ public class ProgressScreen extends LoothubScreen {
 		g.drawString(font, label, bx + (btnW - font.width(label)) / 2, y + 4, TEXT, false);
 		if (action != null || tip != null) {
 			hits.add(new Hit(bx, y + 1, btnW, 14, action, tip));
+		}
+		// Weitergeben: eigenen Artikel an einen anderen verschenken (man verliert ihn)
+		if (!reward && owned) {
+			int gx = bx - 36;
+			g.fill(gx, y + 1, gx + 14, y + 15, 0xFF3A6A8A);
+			g.drawString(font, "↗", gx + 3, y + 4, TEXT, false);
+			hits.add(new Hit(gx, y + 1, 14, 14, () -> minecraft.setScreen(new GiftScreen(this, GiftScreen.Mode.GIVE, id, 0)),
+					Component.translatable("loothub.lh.give.tip")));
 		}
 		// Verschenken (nur kaufbare Artikel)
 		if (!reward) {

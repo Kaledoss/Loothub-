@@ -1996,5 +1996,21 @@
 	"loothub.hat.bunny": "Hasenohren",
 	"loothub.lh.shop.h_bunny": "Hasenohren",
 	"loothub.hat.antlers": "Rentiergeweih",
-	"loothub.lh.shop.h_antlers": "Rentiergeweih"
+	"loothub.lh.shop.h_antlers": "Rentiergeweih",
+	"loothub.lh.error.amount": "Bitte zwischen 10 und 10.000 Taler angeben.",
+	"loothub.lh.error.limit": "Heute kannst du keine weiteren Taler verschenken (höchstens 20.000 am Tag).",
+	"loothub.lh.give.send": "Weitergeben",
+	"loothub.lh.give.what": "%s weitergeben – danach gehört es dem anderen, nicht mehr dir.",
+	"loothub.lh.give.tip": "Weitergeben: an einen anderen Spieler verschenken (du verlierst es)",
+	"loothub.lh.taler.button": "Taler verschenken",
+	"loothub.lh.taler.tip": "Taler aus deinem Guthaben an einen anderen Spieler schicken",
+	"loothub.lh.taler.title": "Taler verschenken",
+	"loothub.lh.taler.amount": "Anzahl Taler",
+	"loothub.lh.taler.send": "Verschicken",
+	"loothub.lh.taler.what": "Guthaben: %s Taler · 10 bis 10.000 je Mal, höchstens 20.000 am Tag",
+	"loothub.lh.taler.n": "%s Taler",
+	"loothub.lh.toast.taler_in": "✦ Taler von %s",
+	"loothub.lh.toast.taler_sent": "✦ Taler an %s verschickt",
+	"loothub.cosmetics.weather": "Wetter-Reaktionen",
+	"loothub.cosmetics.weather.desc": "Bei Regen halten Mini-Mes und Haustiere einen kleinen Regenschirm über sich, bei Gewitter verstecken sie sich hinter dem Spieler – bei dir und bei anderen Loothub-Spielern."
 }

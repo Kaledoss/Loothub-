@@ -162,6 +162,13 @@ public final class Followers {
 	/** Mit {@code ground}: folgt der Bodenhöhe unter sich (klettert Stufen hoch, geht Absätze hinunter). */
 	public static float[] follow(AvatarRenderState s, int slot, float tx, float ty, float tz, float stiffness, float wander,
 			float wanderY, boolean ground) {
+		if (Weather.storm(s)) {
+			// Gewitter: eng hinter den Spieler drängen und kaum herumlaufen
+			tx *= 0.3F;
+			tz = Math.max(tz, 0.55F) + 0.25F;
+			wander *= 0.15F;
+			stiffness = Math.max(stiffness, 9.0F);
+		}
 		long key = ((long) s.id << 5) | slot;
 		F f = MAP.get(key);
 		if (f == null) {

@@ -259,6 +259,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			}
 			poseStack.scale(scale, scale, scale);
 			hatNext = Cosmetics.petHat(state);
+			umbrellaNext = !preview && Weather.rain(state);
 			switch (type) {
 				case "slime" -> {
 					float sx = 1.0F + squish * 0.5F;
@@ -438,6 +439,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			poseStack.scale(scale, scale, scale);
 		}
 		hatNext = Cosmetics.petHat(state);
+		umbrellaNext = false;
 		switch (type) {
 			case "slime" -> {
 				SlimeRenderState s = base(new SlimeRenderState(), t, 0.0F);
@@ -522,25 +524,41 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 
 	/** Mütze für das nächste gezeichnete Haustier (wird beim Zeichnen verbraucht), oder null. */
 	private static String hatNext;
+	/** Regenschirm über dem nächsten gezeichneten Haustier? */
+	private static boolean umbrellaNext;
 
 	private static <S extends LivingEntityRenderState> void submit(SubmitNodeCollector collector, PoseStack poseStack,
 			EntityModel<? super S> model, S state, Identifier texture) {
 		collector.submitModel(model, state, poseStack, RenderTypes.entityTranslucent(texture), 0xF000F0,
 				OverlayTexture.NO_OVERLAY, 0, null);
-		if (hatNext != null) {
+		if (hatNext != null || umbrellaNext) {
 			String hat = hatNext;
+			boolean umb = umbrellaNext;
 			hatNext = null; // Schaf: Wolle wird extra gezeichnet – die Mütze nur einmal
+			umbrellaNext = false;
 			model.setupAnim(state); // Pose jetzt schon ausrechnen, damit die Mütze am Kopf sitzt
-			Hats.onModel(poseStack, collector, 0xF000F0, model, hat);
+			if (hat != null) {
+				Hats.onModel(poseStack, collector, 0xF000F0, model, hat);
+			}
+			if (umb) {
+				Hats.onModel(poseStack, collector, 0xF000F0, model, Hats.UMBRELLA, hat != null);
+			}
 		}
 	}
 
 	private void slimeHat(PoseStack poseStack, SubmitNodeCollector collector, SlimeRenderState s) {
-		if (hatNext != null) {
+		if (hatNext != null || umbrellaNext) {
 			String hat = hatNext;
+			boolean umb = umbrellaNext;
 			hatNext = null;
+			umbrellaNext = false;
 			slimeOuter.setupAnim(s);
-			Hats.onModel(poseStack, collector, 0xF000F0, slimeOuter, hat);
+			if (hat != null) {
+				Hats.onModel(poseStack, collector, 0xF000F0, slimeOuter, hat);
+			}
+			if (umb) {
+				Hats.onModel(poseStack, collector, 0xF000F0, slimeOuter, Hats.UMBRELLA, hat != null);
+			}
 		}
 	}
 

@@ -593,7 +593,8 @@ public final class MiniMeLayer extends RenderLayer<AvatarRenderState, PlayerMode
 					OverlayTexture.NO_OVERLAY, 0, null);
 			// in der Vorschau (Drehteller) immer, damit man sie schon vor Dezember sieht
 			String hat = Cosmetics.miniHat(state);
-			if (hat != null || Season.headwear() || (preview && Season.enabled())) {
+			boolean umbrella = !preview && Weather.rain(state);
+			if (hat != null || umbrella || Season.headwear() || (preview && Season.enabled())) {
 				// Kopfhaltung jetzt schon ausrechnen (das Modell bewegt sich erst beim Zeichnen), Mütze daraufsetzen
 				model.setupAnim(mini);
 				poseStack.pushPose();
@@ -603,6 +604,9 @@ public final class MiniMeLayer extends RenderLayer<AvatarRenderState, PlayerMode
 					Hats.submit(poseStack, collector, light, hat, -4.0F, -8.0F, -4.0F, 4.0F, 0.0F, 4.0F); // eigene Mütze geht vor
 				} else {
 					Season.submitHeadwear(poseStack, collector, light, preview);
+				}
+				if (umbrella) {
+					Hats.umbrella(poseStack, collector, light, -4.0F, -8.0F, -4.0F, 4.0F, 0.0F, 4.0F, hat != null || Season.headwear());
 				}
 				poseStack.popPose();
 			}

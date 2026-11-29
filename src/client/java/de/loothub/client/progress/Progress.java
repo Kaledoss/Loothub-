@@ -291,7 +291,7 @@ public final class Progress {
 
 	/** Ist man laut Server Admin (Taler ändern, Ranglisten zurücksetzen)? */
 	/** Worker-Stand, den diese Mod-Version braucht (muss zu WORKER_VERSION in cosmetics-worker.js passen). */
-	public static final int WORKER_NEEDED = 21;
+	public static final int WORKER_NEEDED = 22;
 
 	/** Admin: Läuft auf dem Server ein älterer Worker, als diese Mod braucht? (unbekannt = nein) */
 	public static boolean workerOutdated() {
@@ -657,6 +657,24 @@ public final class Progress {
 		send(p, done);
 	}
 
+	/** Eigenen Artikel an einen anderen Spieler weitergeben (man verliert ihn). */
+	public static void give(String item, String target, Consumer<String> done) {
+		JsonObject p = new JsonObject();
+		p.addProperty("op", "give");
+		p.addProperty("item", item);
+		p.addProperty("target", target);
+		send(p, done);
+	}
+
+	/** Taler an einen anderen Spieler verschenken. */
+	public static void sendTaler(int amount, String target, Consumer<String> done) {
+		JsonObject p = new JsonObject();
+		p.addProperty("op", "taler");
+		p.addProperty("amount", amount);
+		p.addProperty("target", target);
+		send(p, done);
+	}
+
 	/** Titelfarbe anlegen ("" = Gold). */
 	public static void equipColor(String color, Consumer<String> done) {
 		JsonObject p = new JsonObject();
@@ -978,6 +996,10 @@ public final class Progress {
 						Shop.name(n.get("id").getAsString()).getString(), 0xFF7FB3, true));
 				case "gift_sent" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.gift_sent", n.get("to").getAsString()).getString(),
 						Shop.name(n.get("id").getAsString()).getString(), 0xFF7FB3));
+				case "taler_in" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.taler_in", n.get("from").getAsString()).getString(),
+						plus, 0xF2C14E, true));
+				case "taler_sent" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.taler_sent", n.get("to").getAsString()).getString(),
+						Component.translatable("loothub.lh.taler.n", p).getString(), 0xF2C14E));
 				case "unlock" -> {
 					// Ruhmestitel oder Sammel-Abzeichen freigeschaltet
 					String id = n.get("id").getAsString();

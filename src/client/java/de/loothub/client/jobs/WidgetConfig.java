@@ -158,6 +158,8 @@ public final class WidgetConfig {
 	/** Mütze der Mini-Mes bzw. der Haustiere ("" = keine; Haustiere tragen dann zur Jahreszeit eine passende). */
 	public String miniMeHat = "";
 	public String petHat = "";
+	/** Wetter: Regenschirme bei Regen, bei Gewitter verstecken sich die Begleiter hinter einem. */
+	public boolean weatherReactions = true;
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */
 	public int miniMeLife = 100;
 	/** Charakter je Mini-Me, mit Komma je Platz (playful, shy, brave, lazy, curious; leer = normal). */
@@ -414,6 +416,7 @@ public final class WidgetConfig {
 		afkView = false;
 		cosmetics = false;
 		holidayEffects = false;
+		weatherReactions = false;
 		hideOwnHeadItem = false;
 		hideOwnCape = false;
 		lookInfo = false;

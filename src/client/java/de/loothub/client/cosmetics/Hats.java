@@ -45,7 +45,7 @@ public final class Hats {
 	 * @param fit  breiteste Stelle der Mütze in Kopfbreiten
 	 * @param sink wie weit die Mütze über den Kopf rutscht (Anteil der Kopfhöhe)
 	 */
-	private record Def(String id, Mode mode, float fit, float sink) {
+	private record Def(String id, Mode mode, float fit, float sink, boolean full) {
 	}
 
 	/** Alle Mützen in Menü-Reihenfolge. */
@@ -70,11 +70,15 @@ public final class Hats {
 		def("catears", Mode.FLAT, 1.0F, 0.0F);
 		def("bunny", Mode.FLAT, 1.0F, 0.0F);
 		def("antlers", Mode.FLAT, 1.6F, 0.0F);
+		// Regenschirm (Wetter-Reaktion, nicht im Shop): schwebt über dem Kopf, Stiel nach unten
+		DEFS.put(UMBRELLA, new Def(UMBRELLA, Mode.LATHE, 2.3F, 0.0F, true));
 	}
+
+	public static final String UMBRELLA = "umbrella";
 
 	private static void def(String id, Mode mode, float fit, float sink) {
 		ALL.add(id);
-		DEFS.put(id, new Def(id, mode, fit, sink));
+		DEFS.put(id, new Def(id, mode, fit, sink, false));
 	}
 
 	private Hats() {
@@ -82,7 +86,7 @@ public final class Hats {
 
 	/** Gibt es diese Mütze? */
 	public static boolean known(String id) {
-		return id != null && DEFS.containsKey(id);
+		return id != null && DEFS.containsKey(id) && !UMBRELLA.equals(id);
 	}
 
 	// ------------------------------------------------------------------ Feiertage
@@ -213,7 +217,7 @@ public final class Hats {
 		// Unterkante: unterste Zeile, die breit genug ist (eine herabhängende Quaste zählt nicht)
 		int bottom = h;
 		for (int y = h - 1; y >= 0; y--) {
-			if (rowW[y] >= maxW * 0.25F) {
+			if (def.full() ? rowW[y] > 0 : rowW[y] >= maxW * 0.25F) {
 				bottom = y + 1;
 				break;
 			}
@@ -229,6 +233,17 @@ public final class Hats {
 	 */
 	public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, String id, float minX, float minY,
 			float minZ, float maxX, float maxY, float maxZ) {
+		submit(poseStack, collector, light, id, minX, minY, minZ, maxX, maxY, maxZ, 0.0F);
+	}
+
+	/** Regenschirm über einem Kopf; {@code withHat}: höher, damit er über die Mütze passt. */
+	public static void umbrella(PoseStack poseStack, SubmitNodeCollector collector, int light, float minX, float minY, float minZ,
+			float maxX, float maxY, float maxZ, boolean withHat) {
+		submit(poseStack, collector, light, UMBRELLA, minX, minY, minZ, maxX, maxY, maxZ, withHat ? 1.0F : 0.15F);
+	}
+
+	private static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, String id, float minX, float minY,
+			float minZ, float maxX, float maxY, float maxZ, float lift) {
 		Def def = id == null ? null : DEFS.get(id);
 		Shape s = def == null ? null : shape(id);
 		if (s == null || s.boxes().isEmpty()) {
@@ -237,7 +252,7 @@ public final class Hats {
 		float headW = Math.max(maxX - minX, maxZ - minZ), headH = maxY - minY;
 		float k = headW * def.fit() / s.maxW(); // Modellpixel je Bildpixel
 		float cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
-		float base = minY + headH * def.sink(); // Unterkante der Mütze
+		float base = minY + headH * (def.sink() - lift); // Unterkante der Mütze
 		final float off = s.bottom(), half = s.w() / 2.0F;
 		poseStack.pushPose();
 		poseStack.translate(cx * PX, base * PX, cz * PX);
@@ -291,6 +306,12 @@ public final class Hats {
 
 	/** Mütze auf den Kopf eines Haustier-Modells setzen; das Modell muss schon in Pose sein (setupAnim). */
 	public static void onModel(PoseStack poseStack, SubmitNodeCollector collector, int light, Model<?> model, String id) {
+		onModel(poseStack, collector, light, model, id, false);
+	}
+
+	/** Wie oben; für den Regenschirm sagt {@code withHat}, ob darunter noch eine Mütze sitzt. */
+	public static void onModel(PoseStack poseStack, SubmitNodeCollector collector, int light, Model<?> model, String id,
+			boolean withHat) {
 		if (reflectFailed) {
 			return;
 		}
@@ -311,7 +332,11 @@ public final class Hats {
 			p.translateAndRotate(poseStack);
 		}
 		float[] b = a.bounds();
-		submit(poseStack, collector, light, id, b[0], b[1], b[2], b[3], b[4], b[5]);
+		if (UMBRELLA.equals(id)) {
+			umbrella(poseStack, collector, light, b[0], b[1], b[2], b[3], b[4], b[5], withHat);
+		} else {
+			submit(poseStack, collector, light, id, b[0], b[1], b[2], b[3], b[4], b[5]);
+		}
 		poseStack.popPose();
 	}
 
