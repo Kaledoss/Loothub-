@@ -158,25 +158,25 @@ public final class ShoppingList {
 		int y = (int) Math.round(c.buildListY * Math.max(0, g.guiHeight() - h - 8)) + 4;
 		for (Section s : list) {
 			int sh = 14 + Math.max(1, s.rows().size()) * ROW_H + (s.more() > 0 ? 11 : 0);
-			g.fill(x, y, x + w, y + sh, de.loothub.client.Theme.bg(0xC0120A0C));
-			g.fill(x, y, x + w, y + 1, de.loothub.client.Theme.bg(0xFF3A1F23));
+			g.fill(x, y, x + w, y + sh, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xC0120A0C)));
+			g.fill(x, y, x + w, y + 1, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xFF3A1F23)));
 			String title = Component.translatable("loothub.build.shopping.title", s.title()).getString();
 			g.drawString(font, font.plainSubstrByWidth(title, w - 10), x + 5, y + 4, 0xFFFFD66B, true);
 			int ry = y + 14;
 			if (s.rows().isEmpty()) {
 				Component msg = Component.translatable(s.done() ? "loothub.build.shopping.done" : "loothub.build.counting");
-				g.drawString(font, msg, x + 6, ry + 5, s.done() ? 0xFF7BD88F : 0xFFB9A9AB, true);
+				g.drawString(font, msg, x + 6, ry + 5, s.done() ? 0xFF7BD88F : de.loothub.client.Palette.c(0xFFB9A9AB), true);
 			}
 			for (Entry e : s.rows()) {
 				g.renderItem(e.icon(), x + 4, ry + 1);
 				String amount = Fmt.whole(e.amount());
 				int aw = font.width(amount);
-				g.drawString(font, font.plainSubstrByWidth(e.name(), w - 32 - aw - 6), x + 24, ry + 5, 0xFFE8D8DA, true);
+				g.drawString(font, font.plainSubstrByWidth(e.name(), w - 32 - aw - 6), x + 24, ry + 5, de.loothub.client.Palette.c(0xFFE8D8DA), true);
 				g.drawString(font, amount, x + w - 6 - aw, ry + 5, 0xFFFFFFFF, true);
 				ry += ROW_H;
 			}
 			if (s.more() > 0) {
-				g.drawString(font, Component.translatable("loothub.build.shopping.more", s.more()), x + 6, ry + 1, 0xFFB9A9AB,
+				g.drawString(font, Component.translatable("loothub.build.shopping.more", s.more()), x + 6, ry + 1, de.loothub.client.Palette.c(0xFFB9A9AB),
 						true);
 			}
 			y += sh + 4;

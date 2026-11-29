@@ -142,7 +142,7 @@ public class AdminPlayerScreen extends Screen {
 		super.renderBackground(g, mx, my, d);
 		// deckendes Fenster in der Mitte, damit nichts vom Spiel-HUD durchscheint
 		int bottom = height - 32;
-		g.fill(px - 1, py - 1, px + pw + 1, bottom + 1, 0xFF4A161B);
+		g.fill(px - 1, py - 1, px + pw + 1, bottom + 1, de.loothub.client.Palette.c(0xFF4A161B));
 		g.fill(px, py, px + pw, bottom, 0xF8100A0B);
 	}
 

@@ -251,11 +251,11 @@ public class ProgressScreen extends LoothubScreen {
 	private int drawAdmin(GuiGraphics g, int y) {
 		y = section(g, Component.translatable("loothub.lh.admin.taler"), null, y);
 		y += 22;
-		g.drawString(font, Component.translatable("loothub.lh.admin.taler.hint"), cl, y, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.lh.admin.taler.hint"), cl, y, de.loothub.client.Palette.c(FAINT), false);
 		y += 14;
 		y = section(g, Component.translatable("loothub.lh.admin.reset.title"), null, y);
 		y += 22;
-		g.drawString(font, Component.translatable("loothub.lh.admin.reset.hint"), cl, y, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.lh.admin.reset.hint"), cl, y, de.loothub.client.Palette.c(FAINT), false);
 		return y + 14;
 	}
 
@@ -303,15 +303,15 @@ public class ProgressScreen extends LoothubScreen {
 		hoverY = mouseY;
 		hits.clear();
 		if (!WidgetConfig.get().progress) {
-			centered(g, Component.translatable("loothub.lh.off"), ct + 20, MUTED);
-			centered(g, Component.translatable("loothub.lh.off.hint"), ct + 32, FAINT);
+			centered(g, Component.translatable("loothub.lh.off"), ct + 20, de.loothub.client.Palette.c(MUTED));
+			centered(g, Component.translatable("loothub.lh.off.hint"), ct + 32, de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 		JsonObject s = Progress.state();
 		if (s == null) {
 			String st = Progress.status();
 			centered(g, Component.translatable(st.isEmpty() ? "loothub.lh.loading" : "loothub.lh.status." + st), listTop + 20,
-					st.isEmpty() ? MUTED : RED);
+					st.isEmpty() ? de.loothub.client.Palette.c(MUTED) : RED);
 			return;
 		}
 		if (statsWarnY >= 0) {
@@ -399,15 +399,15 @@ public class ProgressScreen extends LoothubScreen {
 	private int section(GuiGraphics g, Component title, Component right, int y) {
 		g.drawString(font, title, cl, y + 2, RED, false);
 		if (right != null) {
-			g.drawString(font, right, cr - font.width(right), y + 2, FAINT, false);
+			g.drawString(font, right, cr - font.width(right), y + 2, de.loothub.client.Palette.c(FAINT), false);
 		}
-		g.fill(cl, y + 12, cr, y + 13, FRAME_EDGE);
+		g.fill(cl, y + 12, cr, y + 13, de.loothub.client.Palette.c(FRAME_EDGE));
 		return y + 17;
 	}
 
 	private void bar(GuiGraphics g, int x, int y, int w, double f, int color) {
 		f = Math.max(0, Math.min(1, f));
-		g.fill(x, y, x + w, y + 3, 0xFF2A1B1E);
+		g.fill(x, y, x + w, y + 3, de.loothub.client.Palette.c(0xFF2A1B1E));
 		g.fill(x, y, x + (int) Math.round(w * f), y + 3, color);
 	}
 
@@ -428,10 +428,10 @@ public class ProgressScreen extends LoothubScreen {
 			int diff = q.get("diff").getAsInt();
 			g.fill(cl, y + 1, cl + 3, y + 17, DIFF[Math.max(0, Math.min(2, diff))]);
 			Component text = Texts.goal(stat, goal);
-			g.drawString(font, text, cl + 8, y + 2, done ? FAINT : TEXT, false);
+			g.drawString(font, text, cl + 8, y + 2, done ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 			// Wo zählt das? – Hinweis beim Darüberfahren (kleines ⓘ hinter dem Text)
 			int tw = font.width(text);
-			g.drawString(font, "ⓘ", cl + 12 + tw, y + 2, FAINT, false);
+			g.drawString(font, "ⓘ", cl + 12 + tw, y + 2, de.loothub.client.Palette.c(FAINT), false);
 			hits.add(new Hit(cl + 8, y, tw + 14, 12, null, Texts.where(stat)));
 			String right = done ? "✔ " + Component.translatable("loothub.lh.toast.points", q.get("points").getAsInt()).getString()
 					: Component.translatable("loothub.lh.toast.points", q.get("points").getAsInt()).getString();
@@ -452,7 +452,7 @@ public class ProgressScreen extends LoothubScreen {
 			String prog = Texts.value(stat, have) + " / " + Texts.value(stat, goal);
 			int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
 			bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : have / (double) goal, done ? 0xFF55E06A : RED);
-			g.drawString(font, prog, cl + 8 + barW + 8, y + 10, MUTED, false);
+			g.drawString(font, prog, cl + 8 + barW + 8, y + 10, de.loothub.client.Palette.c(MUTED), false);
 			y += 24;
 		}
 		return y;
@@ -485,9 +485,9 @@ public class ProgressScreen extends LoothubScreen {
 						: Component.translatable("loothub.wheel.won.taler", w.get("p").getAsInt()));
 				int bw = 58, bx = cr - bw;
 				String shown = font.plainSubstrByWidth(text.getString(), bx - cl - 14);
-				g.drawString(font, shown, cl + 8, y + 4, done ? MUTED : TEXT, false);
+				g.drawString(font, shown, cl + 8, y + 4, done ? de.loothub.client.Palette.c(MUTED) : TEXT, false);
 				Component label = Component.translatable(done ? "loothub.wheel.look" : "loothub.wheel.spin");
-				g.fill(bx, y + 1, cr, y + 15, done ? 0xFF4A3A3C : 0xFFE23B3B);
+				g.fill(bx, y + 1, cr, y + 15, done ? de.loothub.client.Palette.c(0xFF4A3A3C) : de.loothub.client.Palette.c(0xFFE23B3B));
 				g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, TEXT, false);
 				hits.add(new Hit(bx, y + 1, bw, 14, () -> minecraft.setScreen(new WheelScreen(this)), null));
 				y += 18;
@@ -522,7 +522,7 @@ public class ProgressScreen extends LoothubScreen {
 			int duoTop = y;
 			beginBody(g, "duo");
 			g.fill(cl, y + 1, cl + 3, y + 17, 0xFF6BD5FF);
-			g.drawString(font, Component.translatable("loothub.lh.duo.goal", Texts.goal(dst, goal)), cl + 8, y + 2, paid ? FAINT : TEXT, false);
+			g.drawString(font, Component.translatable("loothub.lh.duo.goal", Texts.goal(dst, goal)), cl + 8, y + 2, paid ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 			Component btn = Component.translatable(partner.isEmpty() ? "loothub.lh.duo.pick" : "loothub.lh.duo.change");
 			if (!paid) {
 				int bw = font.width(btn) + 14;
@@ -543,10 +543,10 @@ public class ProgressScreen extends LoothubScreen {
 				}
 			}
 			if (partner.isEmpty()) {
-				g.drawString(font, Component.translatable("loothub.lh.duo.none"), cl + 8, y + 12, MUTED, false);
+				g.drawString(font, Component.translatable("loothub.lh.duo.none"), cl + 8, y + 12, de.loothub.client.Palette.c(MUTED), false);
 				y += 26;
 			} else if (!paired) {
-				g.drawString(font, Component.translatable("loothub.lh.duo.waiting", partner), cl + 8, y + 12, MUTED, false);
+				g.drawString(font, Component.translatable("loothub.lh.duo.waiting", partner), cl + 8, y + 12, de.loothub.client.Palette.c(MUTED), false);
 				y += 26;
 			} else {
 				long mine = duo.get("mine").getAsLong(), theirs = duo.get("theirs").getAsLong();
@@ -554,9 +554,9 @@ public class ProgressScreen extends LoothubScreen {
 				String prog = Texts.value(dst, have) + " / " + Texts.value(dst, goal);
 				int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
 				bar(g, cl + 8, y + 15, barW, goal == 0 ? 1 : have / (double) goal, paid ? 0xFF55E06A : 0xFF6BD5FF);
-				g.drawString(font, prog, cl + 8 + barW + 8, y + 12, MUTED, false);
+				g.drawString(font, prog, cl + 8 + barW + 8, y + 12, de.loothub.client.Palette.c(MUTED), false);
 				g.drawString(font, Component.translatable("loothub.lh.duo.split", Texts.value(dst, mine), partner, Texts.value(dst, theirs)),
-						cl + 8, y + 21, paid ? 0xFF55E06A : FAINT, false);
+						cl + 8, y + 21, paid ? 0xFF55E06A : de.loothub.client.Palette.c(FAINT), false);
 				y += 34;
 			}
 			y = endBody(g, "duo", duoTop, y) + 6;
@@ -581,7 +581,7 @@ public class ProgressScreen extends LoothubScreen {
 				long goal = cur.get(1).getAsLong(), have = ch.get("have").getAsLong();
 				// Erzähltext des Schritts, darunter Ziel und Fortschritt
 				g.drawString(font, Component.translatable("loothub.lh.chain." + cid + "." + (step + 1)).withStyle(ChatFormatting.ITALIC),
-						cl + 8, y + 2, 0xFFE8D8DA, false);
+						cl + 8, y + 2, de.loothub.client.Palette.c(0xFFE8D8DA), false);
 				y += 13;
 				String reward = Component.translatable("loothub.lh.toast.points", cur.get(2).getAsInt()).getString();
 				g.drawString(font, Texts.goal(st, goal), cl + 8, y + 2, TEXT, false);
@@ -590,7 +590,7 @@ public class ProgressScreen extends LoothubScreen {
 				String prog = Texts.value(st, Math.min(have, goal)) + " / " + Texts.value(st, goal);
 				int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
 				bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : have / (double) goal, 0xFFB07CFF);
-				g.drawString(font, prog, cl + 8 + barW + 8, y + 10, MUTED, false);
+				g.drawString(font, prog, cl + 8 + barW + 8, y + 10, de.loothub.client.Palette.c(MUTED), false);
 				y += 24;
 			}
 			y = endBody(g, "chain", chainTop, y) + 4;
@@ -612,12 +612,12 @@ public class ProgressScreen extends LoothubScreen {
 			String prog = Texts.value(stat, Math.min(sum, goal)) + " / " + Texts.value(stat, goal);
 			int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
 			bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : sum / (double) goal, 0xFF6BD5FF);
-			g.drawString(font, prog, cl + 8 + barW + 8, y + 10, MUTED, false);
+			g.drawString(font, prog, cl + 8 + barW + 8, y + 10, de.loothub.client.Palette.c(MUTED), false);
 			y += 22;
 			Component mineText = c.get("paid").getAsBoolean() ? Component.translatable("loothub.lh.q.comm.paid")
 					: Component.translatable(mine >= need ? "loothub.lh.q.comm.mine_ok" : "loothub.lh.q.comm.mine",
 							Texts.value(stat, mine), Texts.value(stat, need));
-			g.drawString(font, mineText, cl + 8, y, mine >= need ? 0xFF55E06A : MUTED, false);
+			g.drawString(font, mineText, cl + 8, y, mine >= need ? 0xFF55E06A : de.loothub.client.Palette.c(MUTED), false);
 			y += 18;
 			y = endBody(g, "comm", commTop, y);
 		}
@@ -637,8 +637,8 @@ public class ProgressScreen extends LoothubScreen {
 		g.drawString(font, Component.translatable("loothub.lh.q.streak." + kind, cur), cl + 8, y + 2, 0xFFFFD166, false);
 		Component right = Component.empty().append(state).append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY))
 				.append(Component.translatable("loothub.lh.q.streak.best_days", best));
-		g.drawString(font, right, cr - font.width(right), y + 2, kept ? 0xFF55E06A : MUTED, false);
-		g.drawString(font, hint, cl + 8, y + 13, FAINT, false);
+		g.drawString(font, right, cr - font.width(right), y + 2, kept ? 0xFF55E06A : de.loothub.client.Palette.c(MUTED), false);
+		g.drawString(font, hint, cl + 8, y + 13, de.loothub.client.Palette.c(FAINT), false);
 		return y + 26;
 	}
 
@@ -699,7 +699,7 @@ public class ProgressScreen extends LoothubScreen {
 				}
 				int[] a = pos.get(n[3]), b = pos.get(n[0]);
 				int mx = (a[0] + b[0]) / 2;
-				int c = pass == 0 ? 0xFF000000 : (tierOf(mine, n[0]) > 0 ? 0xFFF2C14E : 0xFFB9A9AB);
+				int c = pass == 0 ? 0xFF000000 : (tierOf(mine, n[0]) > 0 ? 0xFFF2C14E : de.loothub.client.Palette.c(0xFFB9A9AB));
 				int w = pass == 0 ? 2 : 1;
 				g.fill(a[0], a[1] - w + 1, mx + w, a[1] + w, c);
 				g.fill(mx - w + 1, Math.min(a[1], b[1]) - w + 1, mx + w, Math.max(a[1], b[1]) + w, c);
@@ -769,7 +769,7 @@ public class ProgressScreen extends LoothubScreen {
 			expanded.add(stat); // Stufen immer zeigen
 			y = achRow(g, stat, Texts.achName(stat), Texts.stat(stat), ItemStack.EMPTY, stat, v, tiers, tierPoints, tier, y);
 		} else {
-			g.drawString(font, Component.translatable("loothub.lh.tree.hint"), cl + 8, y + 2, MUTED, false);
+			g.drawString(font, Component.translatable("loothub.lh.tree.hint"), cl + 8, y + 2, de.loothub.client.Palette.c(MUTED), false);
 			y += 16;
 		}
 		return y;
@@ -834,7 +834,7 @@ public class ProgressScreen extends LoothubScreen {
 			int rec = ArcadeScreen.best(id);
 			String recText = rec == 0 ? "–" : Fmt.whole(rec);
 			g.drawString(font, Component.translatable("loothub.lh.mg.record." + id, recText),
-					cl + 30, y + 11, MUTED, false);
+					cl + 30, y + 11, de.loothub.client.Palette.c(MUTED), false);
 			if (id.equals("snake")) {
 				Component rw = Component.translatable("loothub.lh.mg.weekly");
 				g.drawString(font, rw, cl + 150, y + 6, 0xFF55E06A, false);
@@ -872,7 +872,7 @@ public class ProgressScreen extends LoothubScreen {
 			for (int i = 0; i < 4; i++) {
 				int bx = cl + 8 + (i % 2) * (bw + 8), by2 = y + (i / 2) * 20;
 				int a = q.get("a").getAsInt(), right = q.get("right").getAsInt();
-				int col = !done ? 0xFF3A2A2C : i == right ? 0xFF2E7D3A : i == a ? 0xFF8A2A2A : 0xFF2A2022;
+				int col = !done ? de.loothub.client.Palette.c(0xFF3A2A2C) : i == right ? 0xFF2E7D3A : i == a ? 0xFF8A2A2A : 0xFF2A2022;
 				g.fill(bx, by2, bx + bw, by2 + 16, col);
 				Component opt = Component.translatable("loothub.lh.quiz." + qi + "." + i);
 				g.drawString(font, opt, bx + 6, by2 + 4, TEXT, false);
@@ -885,7 +885,7 @@ public class ProgressScreen extends LoothubScreen {
 			y += 44;
 			if (done) {
 				g.drawString(font, Component.translatable(q.get("ok").getAsBoolean() ? "loothub.lh.games.right" : "loothub.lh.games.wrong"),
-						cl + 8, y, q.get("ok").getAsBoolean() ? 0xFF55E06A : 0xFFE23B3B, false);
+						cl + 8, y, q.get("ok").getAsBoolean() ? 0xFF55E06A : de.loothub.client.Palette.c(0xFFE23B3B), false);
 				y += 14;
 			}
 			y = streakLine(g, q, "quiz", y) + 6;
@@ -922,9 +922,9 @@ public class ProgressScreen extends LoothubScreen {
 				String o = opts.get(i).getAsString();
 				boolean tried = picked.contains(opts.get(i));
 				boolean isAnswer = done && o.equals(answer);
-				int col = isAnswer ? 0xFF2E7D3A : tried ? 0xFF4A2A2A : 0xFF3A2A2C;
+				int col = isAnswer ? 0xFF2E7D3A : tried ? 0xFF4A2A2A : de.loothub.client.Palette.c(0xFF3A2A2C);
 				g.fill(ox, oy + i * 18, ox + ow, oy + i * 18 + 15, col);
-				g.drawString(font, Component.translatable("block.minecraft." + o), ox + 6, oy + i * 18 + 4, tried && !isAnswer ? FAINT : TEXT, false);
+				g.drawString(font, Component.translatable("block.minecraft." + o), ox + 6, oy + i * 18 + 4, tried && !isAnswer ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 				if (!done && !tried) {
 					hits.add(new Hit(ox, oy + i * 18, ow, 15, () -> Progress.guess(o, err -> message = err == null ? ""
 							: Component.translatable("loothub.lh.error." + err).getString()), null));
@@ -938,7 +938,7 @@ public class ProgressScreen extends LoothubScreen {
 
 	/** Knopf im Minispiel-Reiter (gezeichnet, Klick über die Trefferliste). */
 	private void gameButton(GuiGraphics g, int x, int y, int w, Component label, Runnable action) {
-		g.fill(x, y, x + w, y + 16, 0xFF3A2A2C);
+		g.fill(x, y, x + w, y + 16, de.loothub.client.Palette.c(0xFF3A2A2C));
 		g.fill(x, y + 15, x + w, y + 16, RED);
 		if (label.getString().isEmpty()) {
 			// leerer Text = Ranglisten-Knopf mit Pokal
@@ -997,9 +997,9 @@ public class ProgressScreen extends LoothubScreen {
 			boolean found = got.contains(e);
 			g.drawString(font, found ? "✔" : "?", cl + 8, y + 2, found ? 0xFF55E06A : 0xFFB07CFF, false);
 			g.drawString(font, found ? Component.translatable("loothub.lh.secret." + id) : Component.literal("???"), cl + 22, y + 2,
-					found ? TEXT : MUTED, false);
+					found ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 			Component hint = Component.translatable("loothub.lh.secret." + id + ".hint").withStyle(ChatFormatting.ITALIC);
-			g.drawString(font, hint, cl + 130, y + 2, found ? FAINT : 0xFFD8C8CA, false);
+			g.drawString(font, hint, cl + 130, y + 2, found ? de.loothub.client.Palette.c(FAINT) : 0xFFD8C8CA, false);
 			y += 13;
 		}
 		return y + 6;
@@ -1009,7 +1009,7 @@ public class ProgressScreen extends LoothubScreen {
 	private int drawCollection(GuiGraphics g, JsonObject s, String kind, int y) {
 		JsonObject cat = s.getAsJsonObject("cat");
 		if (!cat.has("colTiers")) {
-			g.drawString(font, Component.translatable("loothub.lh.ach.col.old"), cl + 8, y + 4, MUTED, false);
+			g.drawString(font, Component.translatable("loothub.lh.ach.col.old"), cl + 8, y + 4, de.loothub.client.Palette.c(MUTED), false);
 			return y + 20;
 		}
 		JsonArray tiers = cat.getAsJsonObject("colTiers").getAsJsonArray(kind);
@@ -1034,7 +1034,7 @@ public class ProgressScreen extends LoothubScreen {
 		// Begonnene nach oben (meiste zuerst), danach die noch unberührten alphabetisch
 		list.sort((a, b) -> Long.compare(count.applyAsLong(b), count.applyAsLong(a)));
 		if (list.isEmpty()) {
-			g.drawString(font, Component.translatable("loothub.lh.ach.col.none"), cl + 8, y + 4, MUTED, false);
+			g.drawString(font, Component.translatable("loothub.lh.ach.col.none"), cl + 8, y + 4, de.loothub.client.Palette.c(MUTED), false);
 			return y + 20;
 		}
 		for (Collection.Entry e : list) {
@@ -1061,7 +1061,7 @@ public class ProgressScreen extends LoothubScreen {
 				g.fill(cl, y, cr, y + h - 2, 0x22F2C14E); // legendär: goldener Schimmer
 			}
 			int x = cl + 2;
-			g.drawString(font, isOpen ? "▾" : "▸", x, y + 2, MUTED, false);
+			g.drawString(font, isOpen ? "▾" : "▸", x, y + 2, de.loothub.client.Palette.c(MUTED), false);
 			x += 10;
 			if (!icon.isEmpty()) {
 				g.renderItem(icon, x, y + (h - 2 - 16) / 2 - 1);
@@ -1069,14 +1069,14 @@ public class ProgressScreen extends LoothubScreen {
 			}
 			// Medaille in der Farbe des Rangs
 			g.drawString(font, tier > 0 ? "✦" : "✧", x, y + 2, rc, false);
-			g.drawString(font, name, x + 10, y + 2, tier > 0 ? TEXT : MUTED, false);
+			g.drawString(font, name, x + 10, y + 2, tier > 0 ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 			if (desc != null) {
-				g.drawString(font, desc, x + 10, y + 12, FAINT, false);
+				g.drawString(font, desc, x + 10, y + 12, de.loothub.client.Palette.c(FAINT), false);
 			}
 			Component rank = Texts.rank(tier, max);
 			int rx = cl + Math.min(240, cw / 3);
 			g.drawString(font, rank, rx, y + 2, rc, false);
-			g.drawString(font, Component.translatable("loothub.lh.ach.tier", tier, max), rx, desc != null ? y + 12 : y + 11, FAINT,
+			g.drawString(font, Component.translatable("loothub.lh.ach.tier", tier, max), rx, desc != null ? y + 12 : y + 11, de.loothub.client.Palette.c(FAINT),
 					false);
 			String right;
 			double f;
@@ -1091,10 +1091,10 @@ public class ProgressScreen extends LoothubScreen {
 						+ Component.translatable("loothub.lh.toast.points", p).getString();
 				f = (v - prev) / (double) Math.max(1, next - prev);
 			}
-			g.drawString(font, right, cr - font.width(right), y + 2, MUTED, false);
+			g.drawString(font, right, cr - font.width(right), y + 2, de.loothub.client.Palette.c(MUTED), false);
 			if (tier < max) {
 				Component nextRank = Component.translatable("loothub.lh.ach.next", Texts.rank(tier + 1, max));
-				g.drawString(font, nextRank, cr - font.width(nextRank), desc != null ? y + 12 : y + 11, FAINT, false);
+				g.drawString(font, nextRank, cr - font.width(nextRank), desc != null ? y + 12 : y + 11, de.loothub.client.Palette.c(FAINT), false);
 			}
 			bar(g, cl + 2, y + h - 6, cw - 4, f, tier >= max ? rc : 0xFFF2C14E);
 			hits.add(new Hit(cl, y, cw, h - 2, () -> {
@@ -1132,12 +1132,12 @@ public class ProgressScreen extends LoothubScreen {
 			int p = tierPoints.get(Math.min(k, tierPoints.size() - 1)).getAsInt();
 			String mark = done ? "✔" : next ? "★" : "·";
 			int rc = Texts.rankColor(k + 1, max);
-			g.drawString(font, mark, x, cy, done ? 0xFF55E06A : next ? 0xFFF2C14E : FAINT, false);
+			g.drawString(font, mark, x, cy, done ? 0xFF55E06A : next ? 0xFFF2C14E : de.loothub.client.Palette.c(FAINT), false);
 			Component rank = Texts.rank(k + 1, max);
-			g.drawString(font, rank, x + 10, cy, done || next ? rc : FAINT, false);
-			g.drawString(font, Texts.value(unit, tiers.get(k).getAsLong()), x + 10 + rankW + 8, cy, done ? TEXT : next ? MUTED : FAINT, false);
+			g.drawString(font, rank, x + 10, cy, done || next ? rc : de.loothub.client.Palette.c(FAINT), false);
+			g.drawString(font, Texts.value(unit, tiers.get(k).getAsLong()), x + 10 + rankW + 8, cy, done ? TEXT : next ? de.loothub.client.Palette.c(MUTED) : de.loothub.client.Palette.c(FAINT), false);
 			String pts = Component.translatable("loothub.lh.toast.points", p).getString();
-			g.drawString(font, pts, x + cellW - 16 - font.width(pts), cy, done ? 0xFF55E06A : next ? MUTED : FAINT, false);
+			g.drawString(font, pts, x + cellW - 16 - font.width(pts), cy, done ? 0xFF55E06A : next ? de.loothub.client.Palette.c(MUTED) : de.loothub.client.Palette.c(FAINT), false);
 		}
 		return y + rows * cellH + 8;
 	}
@@ -1150,12 +1150,12 @@ public class ProgressScreen extends LoothubScreen {
 		y = section(g, Component.translatable("loothub.lh.board." + board).append(" · ")
 				.append(Component.translatable("loothub.lh.period." + period)), hint, y);
 		if (b == null) {
-			g.drawString(font, Component.translatable("loothub.lh.loading"), cl + 8, y + 4, MUTED, false);
+			g.drawString(font, Component.translatable("loothub.lh.loading"), cl + 8, y + 4, de.loothub.client.Palette.c(MUTED), false);
 			return y + 20;
 		}
 		JsonArray list = b.getAsJsonArray("list");
 		if (list.isEmpty()) {
-			g.drawString(font, Component.translatable("loothub.lh.board.empty"), cl + 8, y + 4, MUTED, false);
+			g.drawString(font, Component.translatable("loothub.lh.board.empty"), cl + 8, y + 4, de.loothub.client.Palette.c(MUTED), false);
 			return y + 20;
 		}
 		String self = net.minecraft.client.Minecraft.getInstance().getUser().getProfileId().toString();
@@ -1168,20 +1168,20 @@ public class ProgressScreen extends LoothubScreen {
 			boolean me = r.get(0).getAsString().equalsIgnoreCase(self);
 			meShown |= me;
 			if (me) {
-				g.fill(cl, y - 1, cr, y + 11, 0x30E23B3B);
+				g.fill(cl, y - 1, cr, y + 11, de.loothub.client.Palette.c(0x30E23B3B));
 			}
-			int rc = rank == 1 ? 0xFFF2C14E : rank == 2 ? 0xFFD0D0D0 : rank == 3 ? 0xFFCD8B4E : MUTED;
+			int rc = rank == 1 ? 0xFFF2C14E : rank == 2 ? 0xFFD0D0D0 : rank == 3 ? 0xFFCD8B4E : de.loothub.client.Palette.c(MUTED);
 			g.drawString(font, "#" + rank, cl + 4, y + 1, rc, false);
 			Component name = Component.literal(r.get(1).getAsString());
 			Component badge = Shop.badge(r.get(2).getAsString());
 			Component line = badge == null ? name : Component.empty().append(badge).append(" ").append(name);
-			g.drawString(font, line, cl + 34, y + 1, me ? TEXT : 0xFFE8D8DA, false);
+			g.drawString(font, line, cl + 34, y + 1, me ? TEXT : de.loothub.client.Palette.c(0xFFE8D8DA), false);
 			String cardUuid = r.get(0).getAsString(), cardName = r.get(1).getAsString();
 			hits.add(new Hit(cl + 30, y - 1, font.width(line) + 8, 12,
 					() -> minecraft.setScreen(new PlayerCardScreen(this, cardUuid, cardName)),
 					Component.translatable("loothub.lh.card.open")));
 			String v = boardValue(board, r.get(3).getAsLong());
-			g.drawString(font, v, cr - 4 - font.width(v), y + 1, me ? TEXT : MUTED, false);
+			g.drawString(font, v, cr - 4 - font.width(v), y + 1, me ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 			y += 13;
 		}
 		// eigene Position, wenn man nicht unter den gezeigten Plätzen ist
@@ -1189,15 +1189,15 @@ public class ProgressScreen extends LoothubScreen {
 			JsonObject me = b.getAsJsonObject("me");
 			y += 4;
 			g.fill(cl + 4, y - 3, cr - 4, y - 2, 0x40FFFFFF);
-			g.fill(cl, y - 1, cr, y + 11, 0x30E23B3B);
-			g.drawString(font, "#" + Fmt.whole(me.get("rank").getAsLong()), cl + 4, y + 1, MUTED, false);
+			g.fill(cl, y - 1, cr, y + 11, de.loothub.client.Palette.c(0x30E23B3B));
+			g.drawString(font, "#" + Fmt.whole(me.get("rank").getAsLong()), cl + 4, y + 1, de.loothub.client.Palette.c(MUTED), false);
 			g.drawString(font, Component.translatable("loothub.lh.board.you"), cl + 34, y + 1, TEXT, false);
 			String v = boardValue(board, me.get("v").getAsLong());
 			g.drawString(font, v, cr - 4 - font.width(v), y + 1, TEXT, false);
 			y += 13;
 		} else if (!meShown) {
 			y += 4;
-			g.drawString(font, Component.translatable("loothub.lh.board.notyet"), cl + 8, y + 1, FAINT, false);
+			g.drawString(font, Component.translatable("loothub.lh.board.notyet"), cl + 8, y + 1, de.loothub.client.Palette.c(FAINT), false);
 			y += 13;
 		}
 		return y;
@@ -1224,7 +1224,7 @@ public class ProgressScreen extends LoothubScreen {
 			int ry = y + i * 12;
 			boolean hover = mx >= x && mx < x + w && my >= ry && my < ry + 12;
 			if (hover) {
-				g.fill(x, ry, x + w, ry + 12, 0x40E23B3B);
+				g.fill(x, ry, x + w, ry + 12, de.loothub.client.Palette.c(0x40E23B3B));
 			}
 			boolean sel = open == 1 ? o.equals(board) : o.equals(period);
 			g.drawString(font, Component.translatable((open == 1 ? "loothub.lh.board." : "loothub.lh.period.") + o), x + 4, ry + 2,
@@ -1356,7 +1356,7 @@ public class ProgressScreen extends LoothubScreen {
 			g.drawString(font, ps, bx2 - 10 - font.width(ps), y + 4, 0xFFF2C14E, false);
 			boolean can = balance >= price;
 			Component label = Component.translatable("loothub.lh.shop.buy");
-			g.fill(bx2, y + 1, cr, y + 15, can ? 0xFFE23B3B : 0xFF4A3A3C);
+			g.fill(bx2, y + 1, cr, y + 15, can ? de.loothub.client.Palette.c(0xFFE23B3B) : de.loothub.client.Palette.c(0xFF4A3A3C));
 			g.drawString(font, label, bx2 + (bw - font.width(label)) / 2, y + 4, TEXT, false);
 			hits.add(new Hit(bx2, y + 1, bw, 14, can ? () -> confirmBuy(id, price) : null,
 					can ? Component.translatable("loothub.lh.freeze.tip") : Component.translatable("loothub.lh.shop.poor", Fmt.whole(price - balance))));
@@ -1388,18 +1388,18 @@ public class ProgressScreen extends LoothubScreen {
 				need = Component.translatable("loothub.lh.shop.need.col." + c, pr == null ? 0 : pr.get(0).getAsInt(), pr == null ? 0 : pr.get(1).getAsInt());
 			}
 			String ns = owned ? Component.translatable("loothub.lh.shop.unlocked").getString() : need.getString();
-			g.drawString(font, ns, bx - 10 - font.width(ns), y + 4, owned ? FAINT : MUTED, false);
+			g.drawString(font, ns, bx - 10 - font.width(ns), y + 4, owned ? de.loothub.client.Palette.c(FAINT) : de.loothub.client.Palette.c(MUTED), false);
 			// (Belohnungen kann man nicht verschenken)
 		} else {
 			String ps = Component.translatable("loothub.lh.shop.cost", Fmt.whole(price)).getString();
 			int px = bx - (owned ? 46 : 28) - font.width(ps); // Platz für den Geschenk- (und Weitergeben-)Knopf
-			g.drawString(font, ps, px, y + 4, owned ? FAINT : 0xFFF2C14E, false);
+			g.drawString(font, ps, px, y + 4, owned ? de.loothub.client.Palette.c(FAINT) : 0xFFF2C14E, false);
 			if (price != base && !owned) {
 				// alter Preis durchgestrichen davor
 				String old = Fmt.whole(base);
 				int ox = px - 6 - font.width(old);
-				g.drawString(font, old, ox, y + 4, FAINT, false);
-				g.fill(ox - 1, y + 7, ox + font.width(old) + 1, y + 8, FAINT);
+				g.drawString(font, old, ox, y + 4, de.loothub.client.Palette.c(FAINT), false);
+				g.fill(ox - 1, y + 7, ox + font.width(old) + 1, y + 8, de.loothub.client.Palette.c(FAINT));
 			}
 		}
 		boolean worn = kind.equals("title") ? id.equals(title) : kind.equals("tcolor")
@@ -1416,7 +1416,7 @@ public class ProgressScreen extends LoothubScreen {
 		} else if (!owned) {
 			boolean can = balance >= price;
 			label = Component.translatable("loothub.lh.shop.buy");
-			color = can ? 0xFFE23B3B : 0xFF4A3A3C;
+			color = can ? de.loothub.client.Palette.c(0xFFE23B3B) : de.loothub.client.Palette.c(0xFF4A3A3C);
 			action = can ? () -> confirmBuy(id, price) : null;
 			tip = can ? null : Component.translatable("loothub.lh.shop.poor", Fmt.whole(price - balance));
 		} else if (cosmetic) {
@@ -1450,7 +1450,7 @@ public class ProgressScreen extends LoothubScreen {
 		// Verschenken (nur kaufbare Artikel)
 		if (!reward) {
 			int gx = bx - 18;
-			g.fill(gx, y + 1, gx + 14, y + 15, balance >= price ? 0xFF8A3A68 : 0xFF4A3A3C);
+			g.fill(gx, y + 1, gx + 14, y + 15, balance >= price ? 0xFF8A3A68 : de.loothub.client.Palette.c(0xFF4A3A3C));
 			g.drawString(font, "✉", gx + 3, y + 4, TEXT, false);
 			hits.add(new Hit(gx, y + 1, 14, 14, balance >= price ? () -> minecraft.setScreen(new GiftScreen(this, id, price)) : null,
 					Component.translatable("loothub.lh.gift.tip", Fmt.whole(price))));

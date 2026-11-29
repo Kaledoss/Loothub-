@@ -75,7 +75,7 @@ final class MgBoardScreen extends Screen {
 		} else {
 			sub = Component.translatable("loothub.lh.mg.board.last").getString();
 		}
-		g.drawCenteredString(font, sub, cx, top + 12, 0xFFB9A9AB);
+		g.drawCenteredString(font, sub, cx, top + 12, de.loothub.client.Palette.c(0xFFB9A9AB));
 		JsonArray reward = data != null && data.has("reward") ? data.getAsJsonArray("reward") : null;
 		if (reward != null && reward.size() >= 3) {
 			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.board.reward", reward.get(0).getAsInt(), reward.get(1).getAsInt(),
@@ -83,16 +83,16 @@ final class MgBoardScreen extends Screen {
 		}
 		int y = top + 40;
 		if (loading) {
-			g.drawCenteredString(font, Component.translatable("loothub.lh.loading"), cx, y + 20, 0xFFB9A9AB);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.loading"), cx, y + 20, de.loothub.client.Palette.c(0xFFB9A9AB));
 			return;
 		}
 		if (data == null) {
-			g.drawCenteredString(font, Component.translatable("loothub.lh.status.offline"), cx, y + 20, 0xFFE23B3B);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.status.offline"), cx, y + 20, de.loothub.client.Palette.c(0xFFE23B3B));
 			return;
 		}
 		JsonArray list = data.getAsJsonArray("list");
 		if (list.isEmpty()) {
-			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.board.empty"), cx, y + 20, 0xFF7A6A6C);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.board.empty"), cx, y + 20, de.loothub.client.Palette.c(0xFF7A6A6C));
 		}
 		String self = minecraft.getUser().getName();
 		for (int i = 0; i < list.size(); i++) {
@@ -112,7 +112,7 @@ final class MgBoardScreen extends Screen {
 		if (data.has("me")) {
 			JsonObject me = data.getAsJsonObject("me");
 			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.board.me", me.get("rank").getAsInt(), Fmt.whole(me.get("v").getAsInt())),
-					cx, height / 2 + 94, 0xFFB9A9AB);
+					cx, height / 2 + 94, de.loothub.client.Palette.c(0xFFB9A9AB));
 		}
 	}
 

@@ -617,17 +617,17 @@ public class CosmeticsScreen extends LoothubScreen {
 		int x = b.getX(), y = b.getY() + b.getHeight() + 1, w = b.getWidth();
 		int n = d.options.length;
 		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, RED);
-		g.fill(x, y, x + w, y + n * DD_ROW, 0xF0140B0D);
+		g.fill(x, y, x + w, y + n * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 		int hover = optionAt(mx, my);
 		String current = d.get.get();
 		for (int i = 0; i < n; i++) {
 			int ry = y + i * DD_ROW;
 			if (i == hover) {
-				g.fill(x, ry, x + w, ry + DD_ROW, 0x40E23B3B);
+				g.fill(x, ry, x + w, ry + DD_ROW, de.loothub.client.Palette.c(0x40E23B3B));
 			}
 			boolean selected = d.options[i].equals(current);
 			g.drawString(font, (selected ? "✔ " : "   ") + d.name(d.options[i]).getString(), x + 4, ry + 3,
-					selected ? TEXT : MUTED, false);
+					selected ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 		}
 	}
 
@@ -742,7 +742,7 @@ public class CosmeticsScreen extends LoothubScreen {
 			}
 			int ty = s.y() + 6;
 			for (FormattedCharSequence line : font.split(Component.translatable(s.desc()), cr - 8 - descX)) {
-				g.drawString(font, line, descX, ty, MUTED, false);
+				g.drawString(font, line, descX, ty, de.loothub.client.Palette.c(MUTED), false);
 				ty += 10;
 				if (ty > s.y() + 24) {
 					break; // Platz für die Bedienelemente darunter
@@ -756,7 +756,7 @@ public class CosmeticsScreen extends LoothubScreen {
 				int y = petLevelY + slot * 22;
 				String type = de.loothub.client.cosmetics.PetLevels.type(slot);
 				if (type.isEmpty()) {
-					g.drawString(font, Component.translatable("loothub.petlevel.none"), descX, y + 2, FAINT, false);
+					g.drawString(font, Component.translatable("loothub.petlevel.none"), descX, y + 2, de.loothub.client.Palette.c(FAINT), false);
 					continue;
 				}
 				int xp = de.loothub.client.cosmetics.PetLevels.xp(type);
@@ -768,7 +768,7 @@ public class CosmeticsScreen extends LoothubScreen {
 				int bx = descX + font.width(head) + 8, bw = Math.max(40, Math.min(120, w - font.width(head) - 8));
 				g.fill(bx, y + 1, bx + bw, y + 7, 0xFF2A2A2A);
 				g.fill(bx, y + 1, bx + Math.round(bw * pr), y + 7, lv >= de.loothub.client.cosmetics.PetLevels.MAX ? 0xFFFFD66B : GREEN);
-				g.drawString(font, de.loothub.client.cosmetics.PetLevels.nextReward(lv), descX, y + 11, MUTED, false);
+				g.drawString(font, de.loothub.client.cosmetics.PetLevels.nextReward(lv), descX, y + 11, de.loothub.client.Palette.c(MUTED), false);
 			}
 		}
 		// Status je Mini-Me
@@ -778,7 +778,7 @@ public class CosmeticsScreen extends LoothubScreen {
 			}
 			SkinLookup.State st = SkinLookup.state(c.miniMes.get(i));
 			String mark = st == SkinLookup.State.READY ? "✔" : st == SkinLookup.State.NOT_FOUND ? "✖" : "…";
-			int color = st == SkinLookup.State.READY ? GREEN : st == SkinLookup.State.NOT_FOUND ? RED : FAINT;
+			int color = st == SkinLookup.State.READY ? GREEN : st == SkinLookup.State.NOT_FOUND ? RED : de.loothub.client.Palette.c(FAINT);
 			g.drawString(font, mark, skinStatus[i][0], skinStatus[i][1], color, false);
 		}
 		// Farbfelder
@@ -791,7 +791,7 @@ public class CosmeticsScreen extends LoothubScreen {
 			if (sw.label()) {
 				g.drawString(font, String.format(Locale.ROOT, "#%06X", rgb)
 						+ (on ? "" : " · " + Component.translatable("loothub.settings.off").getString()), sw.x() + 16, sw.y() + 1,
-						on ? TEXT : FAINT, false);
+						on ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 			} else if (!on) {
 				// Originalfarben: Feld durchgestrichen
 				g.fill(sw.x(), sw.y() + 4, sw.x() + 10, sw.y() + 6, 0xFF000000);

@@ -54,7 +54,7 @@ public class MerchantScreen extends LoothubScreen {
 			String key = MerchantRates.isLoading() || MerchantRates.lastFetch() == 0 ? "loothub.merchant.loading"
 					: MerchantRates.failed() ? "loothub.merchant.error" : "loothub.merchant.empty";
 			Component msg = Component.translatable(key);
-			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, FAINT, false);
+			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 
@@ -63,10 +63,10 @@ public class MerchantScreen extends LoothubScreen {
 		int colBase = cr - 120;
 		int colChange = cr - 200;
 		int hy = listTop + 2;
-		g.drawString(font, Component.translatable("loothub.merchant.col.item"), cl + 28, hy, FAINT, false);
-		rightText(g, Component.translatable("loothub.merchant.col.change").getString(), colChange, hy, FAINT);
-		rightText(g, Component.translatable("loothub.merchant.col.base").getString(), colBase, hy, FAINT);
-		rightText(g, Component.translatable("loothub.merchant.col.rate").getString(), colRate, hy, FAINT);
+		g.drawString(font, Component.translatable("loothub.merchant.col.item"), cl + 28, hy, de.loothub.client.Palette.c(FAINT), false);
+		rightText(g, Component.translatable("loothub.merchant.col.change").getString(), colChange, hy, de.loothub.client.Palette.c(FAINT));
+		rightText(g, Component.translatable("loothub.merchant.col.base").getString(), colBase, hy, de.loothub.client.Palette.c(FAINT));
+		rightText(g, Component.translatable("loothub.merchant.col.rate").getString(), colRate, hy, de.loothub.client.Palette.c(FAINT));
 		g.fill(cl, listTop + 12, cr, listTop + 13, RED_DARK);
 
 		int top = listTop + 15;
@@ -77,15 +77,15 @@ public class MerchantScreen extends LoothubScreen {
 			MerchantRates.Rate r = list.get(i + scroll);
 			int y = top + i * ROW_H;
 			boolean hover = mouseX >= cl && mouseX < cr && mouseY >= y && mouseY < y + ROW_H - 2 && mouseY < cb;
-			g.fill(cl, y, cr, y + ROW_H - 2, hover ? 0x30E23B3B : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
+			g.fill(cl, y, cr, y + ROW_H - 2, hover ? de.loothub.client.Palette.c(0x30E23B3B) : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
 			g.renderItem(icon(r.itemId()), cl + 5, y + 2);
 			String name = r.name() != null ? r.name() : itemName(r.itemId());
 			g.drawString(font, name, cl + 28, y + 7, r.name() != null ? GOLD : TEXT, false);
 
 			double change = r.changePercent();
-			int changeColor = change > 0.05 ? GREEN : change < -0.05 ? RED : FAINT;
+			int changeColor = change > 0.05 ? GREEN : change < -0.05 ? RED : de.loothub.client.Palette.c(FAINT);
 			rightText(g, Fmt.percent(change), colChange, y + 7, changeColor);
-			rightText(g, Fmt.compactPlain(r.base()), colBase, y + 7, MUTED);
+			rightText(g, Fmt.compactPlain(r.base()), colBase, y + 7, de.loothub.client.Palette.c(MUTED));
 			rightText(g, Fmt.exact(r.rate()) + " " + r.targetLabel(), colRate, y + 7, TEXT);
 		}
 		g.disableScissor();
@@ -98,22 +98,22 @@ public class MerchantScreen extends LoothubScreen {
 		int y = ct;
 		boolean today = DailyMerchantItem.isToday();
 		g.fill(cl, y, cr, y + h, today ? 0x401F5A2C : 0x20FFFFFF);
-		g.fill(cl, y, cl + 2, y + h, today ? GREEN : FAINT);
+		g.fill(cl, y, cl + 2, y + h, today ? GREEN : de.loothub.client.Palette.c(FAINT));
 		String tag = Component.translatable("loothub.merchant.daily").getString();
 		if (!DailyMerchantItem.known()) {
 			g.drawString(font, tag, cl + 8, y + 5, GREEN, false);
-			g.drawString(font, Component.translatable("loothub.merchant.daily.unknown"), cl + 8, y + 18, FAINT, false);
+			g.drawString(font, Component.translatable("loothub.merchant.daily.unknown"), cl + 8, y + 18, de.loothub.client.Palette.c(FAINT), false);
 			return h;
 		}
 		g.renderItem(icon(c.dailyItemId), cl + 8, y + 8);
-		g.drawString(font, tag, cl + 30, y + 5, today ? GREEN : FAINT, false);
-		g.drawString(font, c.dailyItemName, cl + 30, y + 18, today ? GOLD : MUTED, false);
+		g.drawString(font, tag, cl + 30, y + 5, today ? GREEN : de.loothub.client.Palette.c(FAINT), false);
+		g.drawString(font, c.dailyItemName, cl + 30, y + 18, today ? GOLD : de.loothub.client.Palette.c(MUTED), false);
 		if (c.dailyItemRate > 0) {
 			rightText(g, Fmt.exact(c.dailyItemRate) + " " + DailyMerchantItem.currencyLabel(c.dailyItemCurrency), cr - 8, y + 5,
-					today ? TEXT : MUTED);
+					today ? TEXT : de.loothub.client.Palette.c(MUTED));
 		}
 		if (!today) {
-			rightText(g, Component.translatable("loothub.merchant.daily.old").getString(), cr - 8, y + 18, FAINT);
+			rightText(g, Component.translatable("loothub.merchant.daily.old").getString(), cr - 8, y + 18, de.loothub.client.Palette.c(FAINT));
 		}
 		return h;
 	}

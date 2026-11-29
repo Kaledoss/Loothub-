@@ -295,7 +295,7 @@ public final class QuickCommandPanel {
 			g.drawString(font, grip, x + PAD, y + 2, headerHover || mode == Mode.MOVE ? 0xFFFFFFFF : LoothubScreen.FAINT, false);
 			int lx = lockX();
 			g.fill(lx, y + 2, lx + 8, y + 10, onLock(mx, my) ? 0xFFFFFFFF : de.loothub.client.Theme.bg(BTN_EDGE));
-			g.fill(lx + 1, y + 3, lx + 7, y + 9, 0xFF0F0A0B);
+			g.fill(lx + 1, y + 3, lx + 7, y + 9, de.loothub.client.Palette.c(0xFF0F0A0B));
 			if (locked) {
 				g.fill(lx + 2, y + 4, lx + 6, y + 8, LoothubScreen.RED);
 			}

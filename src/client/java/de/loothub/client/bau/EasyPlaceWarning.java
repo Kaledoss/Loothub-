@@ -112,7 +112,7 @@ public final class EasyPlaceWarning {
 		float a = age < 200 ? age / 200F : until - now < 400 ? (until - now) / 400F : 1F;
 		a = Math.max(0F, Math.min(1F, a));
 		int y = p[1] + (int) ((1 - Math.min(1F, age / 200F)) * -12);
-		de.loothub.client.streamer.Alerts.drawBox(g, mc.font, title, sub, 0xFFE23B3B, p[0], y, a, missing);
+		de.loothub.client.streamer.Alerts.drawBox(g, mc.font, title, sub, de.loothub.client.Palette.c(0xFFE23B3B), p[0], y, a, missing);
 	}
 
 	/** Größe der Einblendung (mit Item-Rahmen links). */

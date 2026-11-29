@@ -51,7 +51,7 @@ public class ConfirmScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
-		g.fill(px, py, px + pw, py + ph, Theme.bg(0xF0140B0D));
+		g.fill(px, py, px + pw, py + ph, Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 		Pulse.outline(g, px, py, pw, ph);
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 		g.drawString(font, Component.literal("⚠ ").append(getTitle()), px + 10, py + 9, LoothubScreen.RED, false);

@@ -375,7 +375,7 @@ public class ChangelogScreen extends LoothubScreen {
 			} else {
 				msg = Component.translatable("loothub.changelog.loading");
 			}
-			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, FAINT, false);
+			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 		int visible = Math.max(1, (cb - listTop) / LINE_H);

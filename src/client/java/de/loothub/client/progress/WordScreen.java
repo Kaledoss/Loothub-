@@ -216,7 +216,7 @@ final class WordScreen extends ArcadeScreen {
 		}
 		if (selX >= 0) {
 			int x = fx + selX * cell, y = fy + selY * cell;
-			g.fill(x, y, x + cell, y + cell, 0x80E23B3B);
+			g.fill(x, y, x + cell, y + cell, de.loothub.client.Palette.c(0x80E23B3B));
 		}
 		for (int y = 0; y < N; y++) {
 			for (int x = 0; x < N; x++) {

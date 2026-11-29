@@ -160,7 +160,7 @@ public final class JobWidget {
 				BackpackValue.Value bv = BackpackValue.value();
 				if (!bv.seen()) {
 					v = tr("loothub.job.backpack.open");
-					col = MUTED;
+					col = de.loothub.client.Palette.c(MUTED);
 				} else {
 					v = Fmt.exact(bv.money()) + " $" + (bv.shards() > 0 ? " · " + Fmt.exact(bv.shards()) + " OPShards" : "")
 							+ (bv.unknown() > 0
@@ -262,7 +262,7 @@ public final class JobWidget {
 			g.renderItem(l.icon(), vx, cy - 1);
 			g.drawString(font, l.job(), vx + ICON_W, cy + 4, JOB, true);
 			if (!l.state().isEmpty()) {
-				g.drawString(font, l.state(), vx + ICON_W + font.width(l.job()), cy + 4, MUTED, true);
+				g.drawString(font, l.state(), vx + ICON_W + font.width(l.job()), cy + 4, de.loothub.client.Palette.c(MUTED), true);
 			}
 			cy += JOB_ROW_H;
 		}

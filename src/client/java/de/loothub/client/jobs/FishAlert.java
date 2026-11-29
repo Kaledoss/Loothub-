@@ -241,7 +241,7 @@ public final class FishAlert {
 			Alerts.drawBox(g, font, "≋ Orakelfisch", "EPISCH · Mittel", 0x55FF55, p[0], p[1], 0.5f);
 		}
 		boolean over = mx >= p[0] && mx < p[0] + size[0] && my >= p[1] && my < p[1] + size[1];
-		int c = dragging || over ? 0xFFFFFFFF : 0x80E23B3B;
+		int c = dragging || over ? 0xFFFFFFFF : de.loothub.client.Palette.c(0x80E23B3B);
 		g.fill(p[0] - 1, p[1] - 1, p[0] + size[0] + 1, p[1], c);
 		g.fill(p[0] - 1, p[1] + size[1], p[0] + size[0] + 1, p[1] + size[1] + 1, c);
 		g.fill(p[0] - 1, p[1], p[0], p[1] + size[1], c);

@@ -197,7 +197,7 @@ public class ItemdexScreen extends LoothubScreen {
 		if (rows.isEmpty()) {
 			boolean filtered = !search.isBlank() || category != null || favOnly || showHidden;
 			Component msg = Component.translatable(filtered ? "loothub.screen.no_results" : "loothub.itemdex.empty");
-			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, FAINT, false);
+			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, de.loothub.client.Palette.c(FAINT), false);
 			drawDropdown(g, mouseX, mouseY);
 			return;
 		}
@@ -208,12 +208,12 @@ public class ItemdexScreen extends LoothubScreen {
 		for (int i = 0; i <= visible && i + scroll < rows.size(); i++) {
 			Entry e = rows.get(i + scroll);
 			int y = listTop + i * ROW_H;
-			g.fill(cl, y, cr, y + ROW_H - 1, e == hovered ? 0x30E23B3B : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
+			g.fill(cl, y, cr, y + ROW_H - 1, e == hovered ? de.loothub.client.Palette.c(0x30E23B3B) : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
 			Integer number = numbers.get(e);
 			// Stern: Favorit an/aus
 			boolean starHover = mouseX >= cl && mouseX < cl + STAR_W && mouseY >= y && mouseY < y + ROW_H - 1 && !dropdownOpen;
 			g.drawString(font, "★", cl + 3, y + 6, e.favorite ? 0xFFFFC93B : (starHover ? 0xFFB08A3A : 0x40FFFFFF), false);
-			g.drawString(font, number == null ? "  –" : String.format(Locale.ROOT, "#%04d", number), cl + STAR_W + 2, y + 6, MUTED, false);
+			g.drawString(font, number == null ? "  –" : String.format(Locale.ROOT, "#%04d", number), cl + STAR_W + 2, y + 6, de.loothub.client.Palette.c(MUTED), false);
 			ItemStack stack = e.stack();
 			// Manche Server-Items sind riesige Menü-Bilder – Symbol auf 16×16 begrenzen
 			g.enableScissor(cl + STAR_W + 38, Math.max(y + 2, listTop), cl + STAR_W + 54, Math.min(y + 18, cb));
@@ -235,15 +235,15 @@ public class ItemdexScreen extends LoothubScreen {
 					all == null ? "–" : String.valueOf(all.count()), all == null ? "–" : Fmt.compact(all.avg())};
 			for (int c = 0; c < ah.length; c++) {
 				int colRight = ahX + (c + 1) * AH_COL;
-				g.drawString(font, ah[c], colRight - 4 - font.width(ah[c]), y + 6, ah[c].equals("–") ? FAINT : (c == 0 ? 0xFF7CE08A : (c % 2 == 0 ? 0xFFD98CFF : TEXT)), false);
+				g.drawString(font, ah[c], colRight - 4 - font.width(ah[c]), y + 6, ah[c].equals("–") ? de.loothub.client.Palette.c(FAINT) : (c == 0 ? 0xFF7CE08A : (c % 2 == 0 ? 0xFFD98CFF : TEXT)), false);
 			}
 			int catX = Math.min(cr - 6 - rightW - 12 - font.width(cat), ahX - 8 - font.width(cat));
 			int maxName = Math.max(30, catX - nameX - 8);
 			FormattedCharSequence clipped = font.split(name, maxName).isEmpty() ? FormattedCharSequence.EMPTY
 					: font.split(name, maxName).get(0);
-			g.drawString(font, clipped, nameX, y + 6, e.hidden ? FAINT : TEXT, false);
-			g.drawString(font, cat, catX, y + 6, FAINT, false);
-			g.drawString(font, right, cr - 6 - rightW, y + 6, FAINT, false);
+			g.drawString(font, clipped, nameX, y + 6, e.hidden ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
+			g.drawString(font, cat, catX, y + 6, de.loothub.client.Palette.c(FAINT), false);
+			g.drawString(font, right, cr - 6 - rightW, y + 6, de.loothub.client.Palette.c(FAINT), false);
 		}
 		g.disableScissor();
 		drawAhHeaders(g, mouseX, mouseY);
@@ -293,7 +293,7 @@ public class ItemdexScreen extends LoothubScreen {
 		for (int c = 0; c < AH_HEADS.length; c++) {
 			String h = Component.translatable(AH_HEADS[c]).getString();
 			int colRight = x + (c + 1) * AH_COL;
-			g.drawString(font, h, colRight - 4 - font.width(h), y, MUTED, false);
+			g.drawString(font, h, colRight - 4 - font.width(h), y, de.loothub.client.Palette.c(MUTED), false);
 			if (mx >= colRight - AH_COL && mx < colRight && my >= y - 1 && my < y + 10) {
 				tipKey = AH_HEADS[c] + ".tooltip";
 			}
@@ -345,20 +345,20 @@ public class ItemdexScreen extends LoothubScreen {
 			counts[e.category.ordinal()]++;
 		}
 		g.fill(x - 1, y - 1, x + w + 1, y + n * DD_ROW + 1, RED);
-		g.fill(x, y, x + w, y + n * DD_ROW, 0xF0140B0D);
+		g.fill(x, y, x + w, y + n * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 		int hover = dropdownIndexAt(mx, my);
 		for (int i = 0; i < n; i++) {
 			Category cat = i <= 1 ? null : cats[i - 2];
 			int ry = y + i * DD_ROW;
 			boolean selected = i == 1 ? favOnly : !favOnly && cat == category;
 			if (i == hover) {
-				g.fill(x, ry, x + w, ry + DD_ROW, 0x40E23B3B);
+				g.fill(x, ry, x + w, ry + DD_ROW, de.loothub.client.Palette.c(0x40E23B3B));
 			}
 			String label = Component.translatable(i == 0 ? "loothub.itemdex.cat.all" : i == 1 ? "loothub.itemdex.cat.fav" : cat.key).getString();
 			int count = i == 0 ? all : i == 1 ? favs : counts[cat.ordinal()];
-			g.drawString(font, (selected ? "✔ " : "   ") + label, x + 4, ry + 3, selected ? TEXT : (count > 0 ? MUTED : FAINT), false);
+			g.drawString(font, (selected ? "✔ " : "   ") + label, x + 4, ry + 3, selected ? TEXT : (count > 0 ? de.loothub.client.Palette.c(MUTED) : de.loothub.client.Palette.c(FAINT)), false);
 			String c = String.valueOf(count);
-			g.drawString(font, c, x + w - 4 - font.width(c), ry + 3, FAINT, false);
+			g.drawString(font, c, x + w - 4 - font.width(c), ry + 3, de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 

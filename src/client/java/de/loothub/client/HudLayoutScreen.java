@@ -178,7 +178,7 @@ public class HudLayoutScreen extends Screen {
 			boolean sel = h == selected;
 			boolean hover = mouseX >= r[0] && mouseX < r[0] + r[2] && mouseY >= r[1] && mouseY < r[1] + r[3];
 			g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], on ? 0x90301A1E : 0x50202020);
-			int edge = sel ? 0xFFFFFFFF : hover ? 0xFFE0A040 : on ? 0xFFE23B3B : 0xFF606060;
+			int edge = sel ? 0xFFFFFFFF : hover ? 0xFFE0A040 : on ? de.loothub.client.Palette.c(0xFFE23B3B) : 0xFF606060;
 			g.fill(r[0], r[1], r[0] + r[2], r[1] + 1, edge);
 			g.fill(r[0], r[1] + r[3] - 1, r[0] + r[2], r[1] + r[3], edge);
 			g.fill(r[0], r[1], r[0] + 1, r[1] + r[3], edge);

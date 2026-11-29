@@ -82,14 +82,14 @@ final class DuoScreen extends Screen {
 		g.drawCenteredString(font, getTitle(), cx, cy - 50, 0xFFF2C14E);
 		int y = cy - 36;
 		for (var line : font.split(Component.translatable("loothub.lh.duo.pick.hint"), 280)) {
-			g.drawCenteredString(font, line, cx, y, 0xFFB9A9AB);
+			g.drawCenteredString(font, line, cx, y, de.loothub.client.Palette.c(0xFFB9A9AB));
 			y += 10;
 		}
 		if (!message.isEmpty()) {
-			g.drawCenteredString(font, message, cx, cy + 66, 0xFFE23B3B);
+			g.drawCenteredString(font, message, cx, cy + 66, de.loothub.client.Palette.c(0xFFE23B3B));
 		}
 		if (!de.loothub.client.friends.Friends.friends().isEmpty()) {
-			g.drawCenteredString(font, Component.translatable("loothub.lh.duo.friends"), cx, cy + 80, 0xFFB9A9AB);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.duo.friends"), cx, cy + 80, de.loothub.client.Palette.c(0xFFB9A9AB));
 		}
 	}
 

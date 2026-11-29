@@ -130,9 +130,9 @@ final class GiftScreen extends Screen {
 			case GIVE -> Component.translatable("loothub.lh.give.what", Shop.name(id));
 			case TALER -> Component.translatable("loothub.lh.taler.what", Fmt.whole(cost));
 		};
-		g.drawCenteredString(font, what, cx, top + 16, 0xFFE8D8DA);
+		g.drawCenteredString(font, what, cx, top + 16, de.loothub.client.Palette.c(0xFFE8D8DA));
 		if (!message.isEmpty()) {
-			g.drawCenteredString(font, message, cx, cy + 44, 0xFFE23B3B);
+			g.drawCenteredString(font, message, cx, cy + 44, de.loothub.client.Palette.c(0xFFE23B3B));
 		}
 	}
 

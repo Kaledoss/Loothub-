@@ -254,10 +254,10 @@ public final class Progress {
 			g.drawString(font, label, x + 6, ry + 1, done ? 0xFF55E06A : 0xFFFFFFFF, true);
 			int bw = PIN_W - 12;
 			double f = goal == 0 ? 1 : have / (double) goal;
-			g.fill(x + 6, ry + 12, x + 6 + bw, ry + 15, 0xFF2A1B1E);
-			g.fill(x + 6, ry + 12, x + 6 + (int) Math.round(bw * Math.min(1, f)), ry + 15, done ? 0xFF55E06A : 0xFFE23B3B);
+			g.fill(x + 6, ry + 12, x + 6 + bw, ry + 15, de.loothub.client.Palette.c(0xFF2A1B1E));
+			g.fill(x + 6, ry + 12, x + 6 + (int) Math.round(bw * Math.min(1, f)), ry + 15, done ? 0xFF55E06A : de.loothub.client.Palette.c(0xFFE23B3B));
 			String prog = done ? "✔" : Texts.value(stat, have) + " / " + Texts.value(stat, goal);
-			g.drawString(font, prog, x + PIN_W - 6 - font.width(prog), ry + 16, 0xFFB9A9AB, false);
+			g.drawString(font, prog, x + PIN_W - 6 - font.width(prog), ry + 16, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 			ry += 24;
 		}
 	}

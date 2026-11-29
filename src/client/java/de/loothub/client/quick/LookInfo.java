@@ -103,7 +103,7 @@ public final class LookInfo {
 		}
 		draw(g, mc, info, s.width, s.height);
 		boolean hover = mx >= lastX && mx < lastX + lastW && my >= lastY && my < lastY + lastH;
-		int c = dragging || hover ? 0xFFFFFFFF : 0x80E23B3B;
+		int c = dragging || hover ? 0xFFFFFFFF : de.loothub.client.Palette.c(0x80E23B3B);
 		g.fill(lastX - 1, lastY - 1, lastX + lastW + 1, lastY, c);
 		g.fill(lastX - 1, lastY + lastH, lastX + lastW + 1, lastY + lastH + 1, c);
 		g.fill(lastX - 1, lastY, lastX, lastY + lastH, c);
@@ -214,7 +214,7 @@ public final class LookInfo {
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
 		g.fill(0, 0, w, h, Theme.bg(0xD0140B0D));
-		g.fill(0, 0, w, 1, Theme.bg(0xFFE23B3B));
+		g.fill(0, 0, w, 1, Theme.bg(de.loothub.client.Palette.c(0xFFE23B3B)));
 		int tx = PAD;
 		if (hasIcon) {
 			g.renderItem(info.icon(), PAD, ((line3 ? h - 18 : h) - 16) / 2);
@@ -230,7 +230,7 @@ public final class LookInfo {
 				g.pose().scale(0.75F, 0.75F);
 				g.renderItem(info.tool(), 0, 0);
 				g.pose().popMatrix();
-				g.drawString(font, info.ok() ? "✔" : "✖", tx + 14, ly, info.ok() ? 0xFF5BD68A : 0xFFE23B3B, true);
+				g.drawString(font, info.ok() ? "✔" : "✖", tx + 14, ly, info.ok() ? 0xFF5BD68A : de.loothub.client.Palette.c(0xFFE23B3B), true);
 				tx += 14 + font.width("✔") + 8;
 			}
 			if (info.price() != null) {

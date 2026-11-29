@@ -37,7 +37,7 @@ import de.loothub.client.mixin.SlotAccessor;
 public final class MarketOverlay {
 	private static final int PAD = 8, HEAD = 22, INV_GAP = 16;
 	private static final int FRAME_BG = 0xF60F0A0B, FRAME_EDGE = 0xFF4A161B, TITLE_BG = 0xFF170C0E, GOLD = 0xFFF2C14E,
-			MUTED = 0xFFB9A9AB, RED = 0xFFE23B3B;
+			de.loothub.client.Palette.c(MUTED) = de.loothub.client.Palette.c(0xFFB9A9AB), RED = de.loothub.client.Palette.c(0xFFE23B3B);
 	private static final Pattern PRICE = Pattern.compile(
 			"(Kaufpreis|Verkaufspreis|Preis pro Item|Preis|Sofortkaufpreis|Aktuelles Gebot|Startgebot|Mindestgebot)\\s*:\\s*([\\d.,]+)\\s*\\$");
 
@@ -241,9 +241,9 @@ public final class MarketOverlay {
 		}
 		AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) cs;
 		int l = acc.loothub$leftPos(), t = acc.loothub$topPos(), w = acc.loothub$imageWidth(), h = acc.loothub$imageHeight();
-		g.fill(l - 1, t - 1, l + w + 1, t + h + 1, FRAME_EDGE);
-		g.fill(l, t, l + w, t + h, FRAME_BG);
-		g.fill(l, t, l + w, t + HEAD - 4, TITLE_BG);
+		g.fill(l - 1, t - 1, l + w + 1, t + h + 1, de.loothub.client.Palette.c(FRAME_EDGE));
+		g.fill(l, t, l + w, t + h, de.loothub.client.Palette.c(FRAME_BG));
+		g.fill(l, t, l + w, t + HEAD - 4, de.loothub.client.Palette.c(TITLE_BG));
 		g.fill(l, t + HEAD - 5, l + w, t + HEAD - 4, RED);
 		List<Slot> slots = cs.getMenu().slots;
 		int container = lay.rows() * 9;
@@ -267,8 +267,8 @@ public final class MarketOverlay {
 					g.fill(x + 1, y + lay.ch() - 3, x + lay.cw() - 1, y + lay.ch() - 2, GOLD);
 				}
 			} else {
-				g.fill(l + s.x - 1, t + s.y - 1, l + s.x + 17, t + s.y + 17, 0xFF1C1214);
-				g.fill(l + s.x, t + s.y, l + s.x + 16, t + s.y + 16, 0xFF2A1C1E);
+				g.fill(l + s.x - 1, t + s.y - 1, l + s.x + 17, t + s.y + 17, de.loothub.client.Palette.c(0xFF1C1214));
+				g.fill(l + s.x, t + s.y, l + s.x + 16, t + s.y + 16, de.loothub.client.Palette.c(0xFF2A1C1E));
 			}
 		}
 		return true;
@@ -282,7 +282,7 @@ public final class MarketOverlay {
 			return 0xFF1C2433;
 		}
 		if (prices(st).isEmpty()) {
-			return 0xFF2A1619;
+			return de.loothub.client.Palette.c(0xFF2A1619);
 		}
 		return 0xFF231A12;
 	}
@@ -313,7 +313,7 @@ public final class MarketOverlay {
 			if (lay.names() && pr.size() < 2) {
 				boolean dropHere = i == searchSlotCached;
 				String label = dropHere ? Component.translatable("loothub.market.search.drop").getString() : st.getHoverName().getString();
-				small(g, font, fit(font, label, lay.cw() - 2), x + lay.cw() / 2, y, dropHere ? GOLD : 0xFFE8D8DA);
+				small(g, font, fit(font, label, lay.cw() - 2), x + lay.cw() / 2, y, dropHere ? GOLD : de.loothub.client.Palette.c(0xFFE8D8DA));
 				y += 6;
 			}
 			for (int k = 0; k < pr.size() && k < 2; k++) {
@@ -325,7 +325,7 @@ public final class MarketOverlay {
 		}
 		int iw = ((AbstractContainerScreenAccessor) cs).loothub$imageWidth();
 		g.drawString(font, Component.translatable("loothub.market.inventory"), (iw - 9 * 18) / 2, HEAD + lay.rows() * lay.ch() + 5,
-				MUTED, false);
+				de.loothub.client.Palette.c(MUTED), false);
 		return true;
 	}
 

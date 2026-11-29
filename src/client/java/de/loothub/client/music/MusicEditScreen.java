@@ -42,7 +42,7 @@ public class MusicEditScreen extends Screen {
 		g.drawString(font, hint, (width - font.width(hint)) / 2, 24, 0xFFAAAAAA, true);
 		int[] p = MusicWidget.pos(width, height);
 		MusicWidget.draw(g, font, sample(), p[0], p[1]);
-		int c = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : 0xFFE23B3B;
+		int c = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : de.loothub.client.Palette.c(0xFFE23B3B);
 		int l = MusicWidget.left(font, sample(), p[0]);
 		g.fill(l - 1, p[1] - 1, p[0] + MusicWidget.W + 1, p[1], c);
 		g.fill(l - 1, p[1] + MusicWidget.H, p[0] + MusicWidget.W + 1, p[1] + MusicWidget.H + 1, c);

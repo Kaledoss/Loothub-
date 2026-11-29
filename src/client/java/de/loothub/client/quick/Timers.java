@@ -339,7 +339,7 @@ public final class Timers {
 		int[] b = box(lines, sw, sh);
 		Font f = Minecraft.getInstance().font;
 		g.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], 0x90000000);
-		g.fill(b[0], b[1], b[0] + 1, b[1] + b[3], 0xFFE23B3B);
+		g.fill(b[0], b[1], b[0] + 1, b[1] + b[3], de.loothub.client.Palette.c(0xFFE23B3B));
 		for (int i = 0; i < lines.size(); i++) {
 			Line l = lines.get(i);
 			g.drawString(f, "⏰", b[0] + 3, b[1] + 3 + i * 10, l.color() == 0xFFFFFFFF ? 0xFFF2C14E : l.color(), false);

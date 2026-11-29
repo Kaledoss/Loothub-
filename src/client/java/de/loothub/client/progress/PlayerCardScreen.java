@@ -58,7 +58,7 @@ public class PlayerCardScreen extends Screen {
 		if (MenuSkin.on()) {
 			MenuSkin.card(g, x, y, w, h);
 		} else {
-			g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF4A161B);
+			g.fill(x - 1, y - 1, x + w + 1, y + h + 1, de.loothub.client.Palette.c(0xFF4A161B));
 			g.fill(x, y, x + w, y + h, 0xF0110B0C);
 		}
 		// Skin von vorn
@@ -102,7 +102,7 @@ public class PlayerCardScreen extends Screen {
 			Component bestLine = best == null ? Component.literal("–")
 					: Component.empty().append(Texts.achName(best)).append(" · ")
 							.append(Texts.rank(bt, 30).copy().withStyle(st -> st.withColor(Texts.rankColor(bt, 30) & 0xFFFFFF)));
-			g.drawString(font, Component.translatable("loothub.lh.card.best"), tx, ry, 0xFFB9A9AB, false);
+			g.drawString(font, Component.translatable("loothub.lh.card.best"), tx, ry, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 			g.drawString(font, bestLine, tx + w - 110 - font.width(bestLine), ry, 0xFFFFFFFF, false);
 			ry += 11;
 			ry = row(g, tx, ry, w - 110, "loothub.lh.card.legendary", Fmt.whole(data.get("legendary").getAsLong()));
@@ -125,7 +125,7 @@ public class PlayerCardScreen extends Screen {
 	}
 
 	private int row(GuiGraphics g, int x, int y, int w, String key, String value) {
-		g.drawString(font, Component.translatable(key), x, y, 0xFFB9A9AB, false);
+		g.drawString(font, Component.translatable(key), x, y, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		g.drawString(font, value, x + w - font.width(value), y, 0xFFFFFFFF, false);
 		return y + 11;
 	}

@@ -82,8 +82,8 @@ public final class BuildHud {
 				font.width(p.name) + 30 + pw);
 		int w = width = Math.max(W, Math.min(300, need));
 
-		g.fill(x, y, x + w, y + H, de.loothub.client.Theme.bg(0xC0120A0C));
-		g.fill(x, y, x + w, y + 1, de.loothub.client.Theme.bg(0xFF3A1F23));
+		g.fill(x, y, x + w, y + H, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xC0120A0C)));
+		g.fill(x, y, x + w, y + 1, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xFF3A1F23)));
 		g.drawString(font, "⛏", x + 5, y + 4, 0xFFE07A7A, true);
 		g.drawString(font, fit(font, p.name, w - 30 - pw), x + 16, y + 4, 0xFFFFD66B, true);
 		g.drawString(font, pct, x + w - 5 - pw, y + 4, 0xFFFFFFFF, true);
@@ -91,8 +91,8 @@ public final class BuildHud {
 		int bx = x + 5, bw = w - 10, by = y + 15;
 		g.fill(bx, by, bx + bw, by + 2, 0x40FFFFFF);
 		g.fill(bx, by, bx + (int) Math.round(bw * frac), by + 2, 0xFF7BD88F);
-		g.drawString(font, fit(font, line.toString(), w - 10), x + 5, y + 20, 0xFFE8D8DA, true);
-		g.drawString(font, fit(font, line2.toString(), w - 10), x + 5, y + 30, 0xFFB9A9AB, true);
+		g.drawString(font, fit(font, line.toString(), w - 10), x + 5, y + 20, de.loothub.client.Palette.c(0xFFE8D8DA), true);
+		g.drawString(font, fit(font, line2.toString(), w - 10), x + 5, y + 30, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 	}
 
 	private static String fit(Font font, String s, int max) {

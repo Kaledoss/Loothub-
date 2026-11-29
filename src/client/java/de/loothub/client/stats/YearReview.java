@@ -248,7 +248,7 @@ public final class YearReview {
 			int cols = 3, tw = Math.min(170, (width - 40) / cols);
 			int pw = cols * tw + 20, px = width / 2 - pw / 2, py = 4, ph = height - 34 - py;
 			g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, de.loothub.client.Theme.bg(de.loothub.client.LoothubScreen.RED_DARK));
-			g.fill(px, py, px + pw, py + ph, de.loothub.client.Theme.bg(0xF0140B0D));
+			g.fill(px, py, px + pw, py + ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 			g.fill(px + 4, py + 2, px + pw - 4, py + 3, de.loothub.client.LoothubScreen.RED);
 		}
 

@@ -1204,7 +1204,7 @@ public class SettingsScreen extends LoothubScreen {
 		g.nextStratum();
 		int x = pickButton.getX(), y = pickButton.getY() + pickButton.getHeight(), w = pickButton.getWidth();
 		g.fill(x, y, x + w, y + pickOptions.length * PICK_ROW + 2, 0xF0120A0C);
-		g.fill(x, y, x + w, y + 1, 0xFFE23B3B);
+		g.fill(x, y, x + w, y + 1, de.loothub.client.Palette.c(0xFFE23B3B));
 		for (int i = 0; i < pickOptions.length; i++) {
 			int ry = y + 1 + i * PICK_ROW;
 			boolean hover = mx >= x && mx < x + w && my >= ry && my < ry + PICK_ROW;
@@ -1318,12 +1318,12 @@ public class SettingsScreen extends LoothubScreen {
 					on += b.getAsBoolean() ? 1 : 0;
 				}
 				Component cnt = Component.translatable("loothub.settings.group.count", on, gr.toggles().size());
-				g.drawString(font, cnt, cr - 8 - font.width(cnt), gr.y() + 5, on > 0 ? MUTED : FAINT, false);
+				g.drawString(font, cnt, cr - 8 - font.width(cnt), gr.y() + 5, on > 0 ? de.loothub.client.Palette.c(MUTED) : de.loothub.client.Palette.c(FAINT), false);
 			}
 		}
 		if (searching() && cards.isEmpty()) {
 			Component none = Component.translatable("loothub.settings.search.none");
-			g.drawString(font, none, cl + (cw - font.width(none)) / 2, top + 20, FAINT, false);
+			g.drawString(font, none, cl + (cw - font.width(none)) / 2, top + 20, de.loothub.client.Palette.c(FAINT), false);
 		}
 		List<FormattedCharSequence> rowTip = null;
 		for (Card card : cards) {
@@ -1338,7 +1338,7 @@ public class SettingsScreen extends LoothubScreen {
 				}
 				int descX = cl + labelW + 12;
 				String desc = Component.translatable(card.descKey()).getString();
-				g.drawString(font, ellipsize(desc, card.toggle().x() - 22 - descX), descX, card.y() + 7, MUTED, false);
+				g.drawString(font, ellipsize(desc, card.toggle().x() - 22 - descX), descX, card.y() + 7, de.loothub.client.Palette.c(MUTED), false);
 				star(g, card, mouseX, mouseY);
 				drawToggle(g, card.toggle(), mouseX, mouseY, false);
 				if (mouseX >= cl && mouseX < card.toggle().x() - 4 && mouseY >= card.y() && mouseY < card.y() + card.h()
@@ -1372,7 +1372,7 @@ public class SettingsScreen extends LoothubScreen {
 			int descX = cl + labelW + 12;
 			int y = card.y() + 6;
 			for (FormattedCharSequence line : font.split(Component.translatable(card.descKey()), cr - 20 - descX)) { // Platz für ☆
-				g.drawString(font, line, descX, y, MUTED, false);
+				g.drawString(font, line, descX, y, de.loothub.client.Palette.c(MUTED), false);
 				y += 10;
 			}
 		}
@@ -1390,7 +1390,7 @@ public class SettingsScreen extends LoothubScreen {
 			if (on) {
 				g.fill(ch.x() + 3, ch.y() + 3, ch.x() + 6, ch.y() + 6, 0xFFE8E0E0);
 			}
-			g.drawString(font, ch.label(), ch.x() + 12, ch.y() + 1, on ? TEXT : FAINT, false);
+			g.drawString(font, ch.label(), ch.x() + 12, ch.y() + 1, on ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 		}
 		// Farbfelder auf den Farbknöpfen
 		int[] cols = {Theme.inner(), Theme.outer(), Theme.pulse()};
@@ -1422,7 +1422,7 @@ public class SettingsScreen extends LoothubScreen {
 			musicStatus = Component.translatable("loothub.settings.music.status."
 					+ de.loothub.client.music.YtMusic.status().name().toLowerCase(java.util.Locale.ROOT));
 		}
-		g.drawString(font, musicStatus, cl + 8 + (labelW - font.width(musicStatus)) / 2, musicCardY + 35, FAINT, false);
+		g.drawString(font, musicStatus, cl + 8 + (labelW - font.width(musicStatus)) / 2, musicCardY + 35, de.loothub.client.Palette.c(FAINT), false);
 
 		}
 		g.disableScissor();
@@ -1448,7 +1448,7 @@ public class SettingsScreen extends LoothubScreen {
 				.append(Component.literal(Updater.currentVersion()).withStyle(ChatFormatting.BOLD))
 				.withStyle(s -> s.withColor(RED & 0xFFFFFF));
 		g.drawString(font, name, cl + 10, versionY + 8, TEXT, true);
-		g.drawString(font, Component.translatable("loothub.settings.version.sub"), cl + 10, versionY + 22, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.settings.version.sub"), cl + 10, versionY + 22, de.loothub.client.Palette.c(FAINT), false);
 
 		// Status-Kästchen oben rechts
 		Component status;
@@ -1456,7 +1456,7 @@ public class SettingsScreen extends LoothubScreen {
 		switch (Updater.state()) {
 			case CHECKING -> {
 				status = Component.translatable("loothub.settings.status.checking");
-				color = MUTED;
+				color = de.loothub.client.Palette.c(MUTED);
 			}
 			case UP_TO_DATE -> {
 				status = Component.translatable("loothub.settings.status.up_to_date");
@@ -1476,7 +1476,7 @@ public class SettingsScreen extends LoothubScreen {
 			}
 			default -> {
 				status = Component.translatable("loothub.settings.status.idle");
-				color = MUTED;
+				color = de.loothub.client.Palette.c(MUTED);
 			}
 		}
 		int sw = font.width(status) + 10;
@@ -1484,7 +1484,7 @@ public class SettingsScreen extends LoothubScreen {
 		int sy = versionY + 5;
 		int w = Math.max(sw, 100);
 		g.fill(sx, sy, sx + w, sy + 15, color);
-		g.fill(sx + 1, sy + 1, sx + w - 1, sy + 14, 0xFF0F0A0B);
+		g.fill(sx + 1, sy + 1, sx + w - 1, sy + 14, de.loothub.client.Palette.c(0xFF0F0A0B));
 		g.drawString(font, status, sx + (w - font.width(status)) / 2, sy + 4, color, false);
 	}
 
@@ -1523,7 +1523,7 @@ public class SettingsScreen extends LoothubScreen {
 		g.fill(knobX, t.y() + 1, knobX + 10, t.y() + Toggle.H - 1, 0xFFE8E0E0);
 		if (stateText) {
 			Component state = Component.translatable(on ? "loothub.settings.on" : "loothub.settings.off");
-			g.drawString(font, state, t.x() + Toggle.W + 5, t.y() + 2, on ? TEXT : FAINT, false);
+			g.drawString(font, state, t.x() + Toggle.W + 5, t.y() + 2, on ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 
@@ -1534,7 +1534,7 @@ public class SettingsScreen extends LoothubScreen {
 		}
 		g.fill(x, y, x + w, y + h, de.loothub.client.Theme.bg(CARD));
 		g.fill(x, y + h - 1, x + w, y + h, de.loothub.client.Theme.bg(CARD_EDGE));
-		g.fill(x, y, x + w, y + 1, 0xFF2A171A);
+		g.fill(x, y, x + w, y + 1, de.loothub.client.Palette.c(0xFF2A171A));
 	}
 
 	// ------------------------------------------------------------------ Eingabe
@@ -1549,7 +1549,7 @@ public class SettingsScreen extends LoothubScreen {
 		boolean on = fav(card.titleKey());
 		boolean hover = mx >= p[0] - 2 && mx < p[0] + 10 && my >= p[1] - 2 && my < p[1] + 10;
 		if (on || hover) {
-			g.drawString(font, on ? "★" : "☆", p[0], p[1], on ? 0xFFF2C14E : 0xFFB9A9AB, false);
+			g.drawString(font, on ? "★" : "☆", p[0], p[1], on ? 0xFFF2C14E : de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		} else {
 			g.drawString(font, "☆", p[0], p[1], 0x40FFFFFF, false);
 		}
@@ -1558,7 +1558,7 @@ public class SettingsScreen extends LoothubScreen {
 	private void newBadge(GuiGraphics g, int x, int y) {
 		Component t = Component.translatable("loothub.settings.new");
 		int w = font.width(t) + 4;
-		g.fill(x, y, x + w, y + 10, 0xFFE23B3B);
+		g.fill(x, y, x + w, y + 10, de.loothub.client.Palette.c(0xFFE23B3B));
 		g.drawString(font, t, x + 2, y + 1, 0xFFFFFFFF, false);
 	}
 

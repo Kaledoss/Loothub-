@@ -95,16 +95,16 @@ public final class ContainerValue {
 		}
 		g.fill(x, y, x + w, y + h, Theme.bg(0xE0140B0D));
 		Pulse.outline(g, x, y, w, h);
-		g.drawString(font, buyTitle, x + PAD, y + PAD, 0xFFB9A9AB, false);
+		g.drawString(font, buyTitle, x + PAD, y + PAD, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		g.drawString(font, buy, x + PAD, y + PAD + 10, 0xFFF2C14E, false);
 		int ly = y + PAD + 25;
 		g.fill(x + PAD, ly - 3, x + w - PAD, ly - 2, 0x40FFFFFF);
-		g.drawString(font, title, x + PAD, ly, 0xFFB9A9AB, false);
+		g.drawString(font, title, x + PAD, ly, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		g.drawString(font, market, x + PAD, ly + 10, 0xFF55E06A, false);
 		if (hasShards) {
 			int sy = ly + 23;
 			g.fill(x + PAD, sy - 3, x + w - PAD, sy - 2, 0x40FFFFFF);
-			g.drawString(font, shardTitle, x + PAD, sy, 0xFFB9A9AB, false);
+			g.drawString(font, shardTitle, x + PAD, sy, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 			g.drawString(font, shards, x + PAD, sy + 10, 0xFF55D5E0, false);
 		}
 	}

@@ -201,7 +201,7 @@ final class SnakeScreen extends ArcadeScreen {
 		for (int[] s : snake) {
 			int px = fx + s[0] * cell, py = fy + s[1] * cell;
 			float t = n <= 1 ? 0 : i / (float) (n - 1);
-			int col = i == 0 ? 0xFFFF6B6B : lerp(0xFFE23B3B, 0xFF7A1E24, t);
+			int col = i == 0 ? 0xFFFF6B6B : lerp(de.loothub.client.Palette.c(0xFFE23B3B), 0xFF7A1E24, t);
 			g.fill(px + 1, py + 1, px + cell - 1, py + cell - 1, col);
 			if (i == 0) {
 				int q = Math.max(1, cell / 5);

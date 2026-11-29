@@ -176,7 +176,7 @@ final class WheelScreen extends Screen {
 		g.drawCenteredString(font, Component.translatable("loothub.wheel.title"), width / 2, 10, 0xFFF2C14E);
 		JsonObject w = wheel();
 		if (w == null) {
-			g.drawCenteredString(font, Component.translatable("loothub.lh.off"), width / 2, height / 2, 0xFFB9A9AB);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.off"), width / 2, height / 2, de.loothub.client.Palette.c(0xFFB9A9AB));
 			return;
 		}
 		int cx = width / 2, cy = 26 + (height - 26 - 70) / 2;
@@ -207,12 +207,12 @@ final class WheelScreen extends Screen {
 					: Component.translatable("loothub.wheel.won.taler", w.get("p").getAsInt());
 			g.drawCenteredString(font, won, cx, ty, 0xFFF2C14E);
 			if (!item.isEmpty()) {
-				g.drawCenteredString(font, Component.translatable("loothub.wheel.hat.hint"), cx, ty + 11, 0xFFB9A9AB);
+				g.drawCenteredString(font, Component.translatable("loothub.wheel.hat.hint"), cx, ty + 11, de.loothub.client.Palette.c(0xFFB9A9AB));
 			}
 		} else if (!message.isEmpty()) {
-			g.drawCenteredString(font, message, cx, ty, 0xFFE23B3B);
+			g.drawCenteredString(font, message, cx, ty, de.loothub.client.Palette.c(0xFFE23B3B));
 		} else if (!w.get("open").getAsBoolean()) {
-			g.drawCenteredString(font, Component.translatable("loothub.wheel.closed"), cx, ty, 0xFFB9A9AB);
+			g.drawCenteredString(font, Component.translatable("loothub.wheel.closed"), cx, ty, de.loothub.client.Palette.c(0xFFB9A9AB));
 		} else if (phase == 0) {
 			g.drawCenteredString(font, Component.translatable("loothub.wheel.ready"), cx, ty, 0xFFFFFFFF);
 		}

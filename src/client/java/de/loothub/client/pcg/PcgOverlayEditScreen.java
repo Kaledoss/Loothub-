@@ -52,7 +52,7 @@ public class PcgOverlayEditScreen extends Screen {
 		wx = pos[0];
 		wy = pos[1];
 		PcgOverlay.draw(g, font, s, wx, wy);
-		int color = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : 0xFFE23B3B;
+		int color = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : de.loothub.client.Palette.c(0xFFE23B3B);
 		g.fill(wx - 1, wy - 1, wx + ww + 1, wy, color);
 		g.fill(wx - 1, wy + wh, wx + ww + 1, wy + wh + 1, color);
 		g.fill(wx - 1, wy, wx, wy + wh, color);

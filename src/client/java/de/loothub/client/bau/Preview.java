@@ -367,7 +367,7 @@ public final class Preview extends Screen {
 		g.nextStratum(); // Modell über dem Hintergrund (sonst kann die Fläche es verdecken)
 		if (blocks == null) {
 			Component c = Component.translatable("loothub.build.counting");
-			g.drawString(font, c, (width - font.width(c)) / 2, height / 2, 0xFFB9A9AB, false);
+			g.drawString(font, c, (width - font.width(c)) / 2, height / 2, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		} else if (faces > 0 && atlas != null) {
 			try {
 				var tex = Minecraft.getInstance().getTextureManager().getTexture(atlas);
@@ -390,13 +390,13 @@ public final class Preview extends Screen {
 		if (blocks != null && !blocks.isEmpty()) {
 			String info = Component.translatable(layerOnly ? "loothub.build.preview.info_layer" : "loothub.build.preview.info",
 					Fmt.whole(shownBlocks), layer - minY + 1, maxY - minY + 1).getString();
-			g.drawString(font, info, 8, 20, 0xFFB9A9AB, true);
+			g.drawString(font, info, 8, 20, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 		}
 		if (truncated || drawCut) {
 			g.drawString(font, Component.translatable("loothub.build.preview.truncated"), 8, 32, 0xFFFF8A8A, true);
 		}
 		Component hint = Component.translatable("loothub.build.preview.hint");
-		g.drawString(font, hint, width - 8 - font.width(hint), 8, 0xFF7A6A6C, true);
+		g.drawString(font, hint, width - 8 - font.width(hint), 8, de.loothub.client.Palette.c(0xFF7A6A6C), true);
 	}
 
 	@Override

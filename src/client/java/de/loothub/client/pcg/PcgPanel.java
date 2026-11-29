@@ -163,7 +163,7 @@ public final class PcgPanel {
 		PcgState.Spawn spawn = PcgState.current();
 		boolean active = spawn != null && spawn.result() == null;
 		String head = (locked ? "" : "⠿ ") + headText();
-		g.drawString(font, head, x + PAD, y + 3, active ? 0xFFFFD66B : 0xFFB9A9AB, false);
+		g.drawString(font, head, x + PAD, y + 3, active ? 0xFFFFD66B : de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		if (active) {
 			int tx = x + PAD + font.width(head) + 5;
 			String tag = dexTag(spawn.name());
@@ -177,7 +177,7 @@ public final class PcgPanel {
 		int lx = x + w - PAD - 9;
 		boolean lockHover = onLock(x, y, w, font, mx, my);
 		g.fill(lx, y + 3, lx + 8, y + 11, lockHover ? 0xFFFFFFFF : de.loothub.client.Theme.bg(BTN_EDGE));
-		g.fill(lx + 1, y + 4, lx + 7, y + 10, 0xFF0F0A0B);
+		g.fill(lx + 1, y + 4, lx + 7, y + 10, de.loothub.client.Palette.c(0xFF0F0A0B));
 		if (locked) {
 			g.fill(lx + 2, y + 5, lx + 6, y + 9, LoothubScreen.RED);
 		}
@@ -256,7 +256,7 @@ public final class PcgPanel {
 		int x = o[0];
 		int y = Math.max(0, o[1] - 14);
 		int w = font.width(feedback) + 2 * PAD;
-		g.fill(x, y, x + w, y + 12, 0xF0140B0D);
+		g.fill(x, y, x + w, y + 12, de.loothub.client.Palette.c(0xF0140B0D));
 		g.fill(x, y + 11, x + w, y + 12, feedbackColor);
 		g.drawString(font, feedback, x + PAD, y + 2, feedbackColor, false);
 	}
@@ -389,7 +389,7 @@ public final class PcgPanel {
 	/** Antwort des Bots auf den letzten eigenen Befehl (rot, wenn es nach einem Fehler klingt). */
 	static void showBotReply(String text, boolean problem) {
 		feedback = (problem ? "Bot: " : "Bot: ") + text;
-		feedbackColor = problem ? 0xFFFF5050 : 0xFFB9A9AB;
+		feedbackColor = problem ? 0xFFFF5050 : de.loothub.client.Palette.c(0xFFB9A9AB);
 		feedbackUntil = System.currentTimeMillis() + 6000;
 	}
 

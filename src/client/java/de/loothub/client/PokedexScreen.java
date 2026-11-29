@@ -139,17 +139,17 @@ public class PokedexScreen extends LoothubScreen {
 		super.render(g, mouseX, mouseY, delta);
 		// Kopfleiste: Rahmen, Beschriftungen, Verbindungsstatus
 		g.fill(cl, headTop, cr, headBottom, 0x18FFFFFF);
-		g.fill(cl, headBottom, cr, headBottom + 1, 0x40E23B3B);
-		g.drawString(font, Component.translatable("loothub.settings.pcg.channel"), cl + 6, headTop + 5, MUTED, false);
-		g.drawString(font, Component.translatable("loothub.settings.pcg.user"), cl + 6 + fieldW + 4, headTop + 5, MUTED, false);
+		g.fill(cl, headBottom, cr, headBottom + 1, de.loothub.client.Palette.c(0x40E23B3B));
+		g.drawString(font, Component.translatable("loothub.settings.pcg.channel"), cl + 6, headTop + 5, de.loothub.client.Palette.c(MUTED), false);
+		g.drawString(font, Component.translatable("loothub.settings.pcg.user"), cl + 6 + fieldW + 4, headTop + 5, de.loothub.client.Palette.c(MUTED), false);
 		WidgetConfig cfg = WidgetConfig.get();
 		Component status = cfg.pcgEnabled ? Component.translatable("loothub.settings.pcg.status."
 				+ de.loothub.client.pcg.TwitchChat.status().name().toLowerCase(Locale.ROOT))
 				: Component.translatable("loothub.pokedex.pcg_off");
-		g.drawString(font, status, cr - 6 - font.width(status), headTop + 5, cfg.pcgEnabled ? GREEN : FAINT, false);
+		g.drawString(font, status, cr - 6 - font.width(status), headTop + 5, cfg.pcgEnabled ? GREEN : de.loothub.client.Palette.c(FAINT), false);
 		if (rows.isEmpty()) {
 			Component msg = Component.translatable(search.isBlank() ? "loothub.pokedex.empty" : "loothub.screen.no_results");
-			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, FAINT, false);
+			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, listTop + 20, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 		int visible = Math.max(1, (cb - listTop) / ROW_H);
@@ -159,17 +159,17 @@ public class PokedexScreen extends LoothubScreen {
 			Row r = rows.get(i + scroll);
 			int y = listTop + i * ROW_H;
 			boolean hover = mouseX >= cl && mouseX < cr && mouseY >= y && mouseY < y + ROW_H - 1 && mouseY < cb;
-			g.fill(cl, y, cr, y + ROW_H - 1, hover ? 0x30E23B3B : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
+			g.fill(cl, y, cr, y + ROW_H - 1, hover ? de.loothub.client.Palette.c(0x30E23B3B) : (i % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF));
 			g.drawString(font, "✔", cl + 4, y + 4, GREEN, false);
 			String num = r.number() == Integer.MAX_VALUE ? "#????" : String.format(Locale.ROOT, "#%04d", r.number());
-			g.drawString(font, num, cl + 16, y + 4, MUTED, false);
+			g.drawString(font, num, cl + 16, y + 4, de.loothub.client.Palette.c(MUTED), false);
 			g.drawString(font, r.german(), cl + 54, y + 4, TEXT, false);
 			if (!r.german().equalsIgnoreCase(r.english())) {
-				g.drawString(font, r.english(), cl + 54 + font.width(r.german()) + 8, y + 4, FAINT, false);
+				g.drawString(font, r.english(), cl + 54 + font.width(r.german()) + 8, y + 4, de.loothub.client.Palette.c(FAINT), false);
 			}
 			String when = r.caughtAt() > 0 ? Component.translatable("loothub.pokedex.caught_at",
 					Fmt.date(r.caughtAt(), true)).getString() : "";
-			g.drawString(font, when, cr - 6 - font.width(when), y + 4, FAINT, false);
+			g.drawString(font, when, cr - 6 - font.width(when), y + 4, de.loothub.client.Palette.c(FAINT), false);
 		}
 		g.disableScissor();
 	}

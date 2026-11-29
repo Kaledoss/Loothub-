@@ -40,7 +40,7 @@ public class TimerHudEditScreen extends Screen {
 		g.drawString(font, hint, (width - font.width(hint)) / 2, height / 2 - 8, 0xFFAAAAAA, true);
 		Timers.drawPreview(g, width, height);
 		int[] b = Timers.bounds(width, height);
-		int c = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : 0xFFE23B3B;
+		int c = dragging || over(mouseX, mouseY) ? 0xFFFFFFFF : de.loothub.client.Palette.c(0xFFE23B3B);
 		g.fill(b[0] - 1, b[1] - 1, b[0] + b[2] + 1, b[1], c);
 		g.fill(b[0] - 1, b[1] + b[3], b[0] + b[2] + 1, b[1] + b[3] + 1, c);
 		g.fill(b[0] - 1, b[1], b[0], b[1] + b[3], c);

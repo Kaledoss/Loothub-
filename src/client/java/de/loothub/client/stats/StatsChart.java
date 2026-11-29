@@ -43,7 +43,7 @@ final class StatsChart {
 	private static int back;
 
 	private static final int GOLD = 0xFFFFD66B, RED = 0xFFE23B3B, BAR = 0xFF7A2A31, TEXT = 0xFFE8D8DA, MUTED = 0xFFB9A9AB,
-			FAINT = 0xFF7A6A6C, GRID = 0xFF2E2124, TILE = 0xFF241A1C;
+			de.loothub.client.Palette.c(FAINT) = de.loothub.client.Palette.c(0xFF7A6A6C), GRID = 0xFF2E2124, TILE = 0xFF241A1C;
 
 	/** Gerechnete Werte (je Balken) und wofür sie gelten. */
 	private static double[] values = new double[0];
@@ -249,7 +249,7 @@ final class StatsChart {
 				format(counted == 0 ? 0 : sum / counted), TEXT);
 		String range = longLabel(0) + " – " + (period == Period.WEEKS12 ? starts[n - 1].plusDays(6).format(
 				DateTimeFormatter.ofPattern("dd.MM.yyyy")) : longLabel(n - 1));
-		g.drawString(font, range, x + w - 10 - font.width(range), y + 8, FAINT, false);
+		g.drawString(font, range, x + w - 10 - font.width(range), y + 8, de.loothub.client.Palette.c(FAINT), false);
 
 		int[] a = chartArea(x, y, w, h);
 		double max = Math.max(best, 1);
@@ -261,7 +261,7 @@ final class StatsChart {
 			int ly = a[3] - (int) Math.round((a[3] - a[1]) * v / top);
 			g.fill(a[0], ly, a[2], ly + 1, k == 0 ? 0xFF3A2A2D : GRID);
 			String s = axis(v);
-			g.drawString(font, s, a[0] - 4 - font.width(s), ly - 4, FAINT, false);
+			g.drawString(font, s, a[0] - 4 - font.width(s), ly - 4, de.loothub.client.Palette.c(FAINT), false);
 		}
 		double slot = (a[2] - a[0]) / (double) n;
 		int barW = (int) Math.max(2, Math.min(24, slot * 0.7));
@@ -288,7 +288,7 @@ final class StatsChart {
 			// Beschriftung unten: bei vielen Balken nur jede fünfte
 			if (n <= 12 || i % 5 == (n - 1) % 5) {
 				String l = label(i);
-				g.drawString(font, l, cx - font.width(l) / 2, a[3] + 4, i == todayIdx ? GOLD : MUTED, false);
+				g.drawString(font, l, cx - font.width(l) / 2, a[3] + 4, i == todayIdx ? GOLD : de.loothub.client.Palette.c(MUTED), false);
 			}
 		}
 		if (hover >= 0) {
@@ -298,14 +298,14 @@ final class StatsChart {
 		}
 		if (best <= 0) {
 			Component c = Component.translatable("loothub.stats.chart.empty");
-			g.drawString(font, c, x + (w - font.width(c)) / 2, (a[1] + a[3]) / 2, FAINT, false);
+			g.drawString(font, c, x + (w - font.width(c)) / 2, (a[1] + a[3]) / 2, de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 
 	private static int tile(GuiGraphics g, Font font, int x, int y, String label, String value, int color) {
 		int w = Math.max(font.width(label), font.width(value)) + 12;
 		g.fill(x, y, x + w, y + 30, TILE);
-		g.drawString(font, label, x + 6, y + 4, MUTED, false);
+		g.drawString(font, label, x + 6, y + 4, de.loothub.client.Palette.c(MUTED), false);
 		g.drawString(font, value, x + 6, y + 17, color, false);
 		return x + w + 6;
 	}

@@ -298,7 +298,7 @@ public class AlltagScreen extends LoothubScreen {
 		List<Timers.Timer> list = Timers.list();
 		if (list.isEmpty()) {
 			Component m = Component.translatable("loothub.alltag.empty");
-			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 12, FAINT, false);
+			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 12, de.loothub.client.Palette.c(FAINT), false);
 		}
 		long now = System.currentTimeMillis();
 		int visible = Math.max(1, (cb - listTop) / ROW_H);
@@ -306,7 +306,7 @@ public class AlltagScreen extends LoothubScreen {
 			Timers.Timer t = list.get(i + scroll);
 			int ry = listTop + i * ROW_H;
 			g.fill(cl, ry, cr, ry + ROW_H - 2, 0x18FFFFFF);
-			g.fill(cl, ry, cl + 2, ry + ROW_H - 2, t.isAuction() ? GOLD : t.enabled ? GREEN : FAINT);
+			g.fill(cl, ry, cl + 2, ry + ROW_H - 2, t.isAuction() ? GOLD : t.enabled ? GREEN : de.loothub.client.Palette.c(FAINT));
 			int nx = cl + 26;
 			String title = font.plainSubstrByWidth(t.name, Math.max(40, cr - (t.isAuction() ? 150 : 190) - nx));
 			g.drawString(font, title, nx, ry + 2, TEXT, false);
@@ -314,41 +314,41 @@ public class AlltagScreen extends LoothubScreen {
 				String info = Component.translatable("loothub.alltag.info.auction").getString()
 						+ (t.seller == null || t.seller.isEmpty() ? "" : " · " + t.seller)
 						+ (t.price == null || t.price.isEmpty() ? "" : " · " + t.price);
-				g.drawString(font, font.plainSubstrByWidth(info, Math.max(40, cr - 150 - nx)), nx, ry + 11, FAINT, false);
+				g.drawString(font, font.plainSubstrByWidth(info, Math.max(40, cr - 150 - nx)), nx, ry + 11, de.loothub.client.Palette.c(FAINT), false);
 				long l = t.nextAt - now;
 				String left = l <= 0 ? Component.translatable("loothub.alltag.auction.ended").getString()
 						: (t.approx ? "≥ " : "") + Timers.format(l);
-				g.drawString(font, left, cr - 28 - font.width(left), ry + 6, l <= 0 ? FAINT : GOLD, false);
+				g.drawString(font, left, cr - 28 - font.width(left), ry + 6, l <= 0 ? de.loothub.client.Palette.c(FAINT) : GOLD, false);
 				continue;
 			}
 			String info = t.daily() ? Component.translatable("loothub.alltag.info.daily", t.time).getString()
 					: Component.translatable(t.repeat ? "loothub.alltag.info.repeat" : "loothub.alltag.info.once", t.minutes).getString();
-			g.drawString(font, info, nx, ry + 11, FAINT, false);
+			g.drawString(font, info, nx, ry + 11, de.loothub.client.Palette.c(FAINT), false);
 			String left = t.enabled && t.nextAt > 0 ? Timers.format(Timers.left(t)) + (t.paused() ? " ⏸" : "") : "–";
-			g.drawString(font, left, cr - 136 - font.width(left), ry + 6, t.enabled && !t.paused() ? GOLD : FAINT, false);
+			g.drawString(font, left, cr - 136 - font.width(left), ry + 6, t.enabled && !t.paused() ? GOLD : de.loothub.client.Palette.c(FAINT), false);
 		}
 		if (System.currentTimeMillis() < limitUntil) {
 			Component m = Component.translatable("loothub.alltag.shown.limit", Timers.MAX_SHOWN);
 			g.drawString(font, m, cr - font.width(m), listTop - 11, 0xFFFF6B6B, false);
 		} else {
 			Component m = Component.translatable("loothub.alltag.shown.count", Timers.shownCount(), Timers.MAX_SHOWN);
-			g.drawString(font, m, cr - font.width(m), listTop - 11, FAINT, false);
+			g.drawString(font, m, cr - font.width(m), listTop - 11, de.loothub.client.Palette.c(FAINT), false);
 		}
 		if (soundOpen && soundButton != null) {
 			g.nextStratum();
 			int x = soundButton.getX(), y = soundButton.getY() + 17, w = soundButton.getWidth();
 			String[] opts = de.loothub.client.Sounds.TIMER_SOUNDS;
 			g.fill(x - 1, y - 1, x + w + 1, y + opts.length * DD_ROW + 1, RED);
-			g.fill(x, y, x + w, y + opts.length * DD_ROW, 0xF0140B0D);
+			g.fill(x, y, x + w, y + opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 			for (int i = 0; i < opts.length; i++) {
 				int ry = y + i * DD_ROW;
 				boolean hover = mouseX >= x && mouseX < x + w && mouseY >= ry && mouseY < ry + DD_ROW;
 				if (hover) {
-					g.fill(x, ry, x + w, ry + DD_ROW, 0x40E23B3B);
+					g.fill(x, ry, x + w, ry + DD_ROW, de.loothub.client.Palette.c(0x40E23B3B));
 				}
 				boolean sel = opts[i].equals(WidgetConfig.get().timerSoundType);
 				g.drawString(font, (sel ? "✔ " : "   ") + Component.translatable("loothub.sound.timer." + opts[i]).getString(),
-						x + 4, ry + 3, sel ? TEXT : MUTED, false);
+						x + 4, ry + 3, sel ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 			}
 		}
 		if (modeOpen) {
@@ -356,33 +356,33 @@ public class AlltagScreen extends LoothubScreen {
 			int x = modeButton.getX(), y = modeButton.getY() + 17, w = modeButton.getWidth();
 			String[] opts = {"interval", "daily"};
 			g.fill(x - 1, y - 1, x + w + 1, y + opts.length * DD_ROW + 1, RED);
-			g.fill(x, y, x + w, y + opts.length * DD_ROW, 0xF0140B0D);
+			g.fill(x, y, x + w, y + opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 			for (int i = 0; i < opts.length; i++) {
 				int ry = y + i * DD_ROW;
 				boolean hover = mouseX >= x && mouseX < x + w && mouseY >= ry && mouseY < ry + DD_ROW;
 				if (hover) {
-					g.fill(x, ry, x + w, ry + DD_ROW, 0x40E23B3B);
+					g.fill(x, ry, x + w, ry + DD_ROW, de.loothub.client.Palette.c(0x40E23B3B));
 				}
 				boolean sel = opts[i].equals(mode);
 				g.drawString(font, (sel ? "✔ " : "   ") + Component.translatable("loothub.alltag.mode." + opts[i]).getString(),
-						x + 4, ry + 3, sel ? TEXT : MUTED, false);
+						x + 4, ry + 3, sel ? TEXT : de.loothub.client.Palette.c(MUTED), false);
 			}
 		}
 	}
 
 	private void renderJobs(GuiGraphics g) {
 		int y = ct + 24;
-		g.drawString(font, Component.translatable("loothub.alltag.jobs.hint"), cl, y, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.alltag.jobs.hint"), cl, y, de.loothub.client.Palette.c(FAINT), false);
 		if (jobRows.isEmpty()) {
 			Component m = Component.translatable("loothub.alltag.jobs.empty");
-			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 12, FAINT, false);
+			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 12, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 		int cJob = cl + 22, cMoney = cl + Math.max(130, cw * 40 / 100), cXp = cl + Math.max(220, cw * 62 / 100), cTime = cl + Math.max(300, cw * 82 / 100);
-		g.drawString(font, Component.translatable("loothub.history.col.job"), cJob, listTop - 12, FAINT, false);
-		g.drawString(font, Component.translatable("loothub.alltag.jobs.money_h"), cMoney, listTop - 12, FAINT, false);
-		g.drawString(font, Component.translatable("loothub.alltag.jobs.xp_h"), cXp, listTop - 12, FAINT, false);
-		g.drawString(font, Component.translatable("loothub.alltag.jobs.time"), cTime, listTop - 12, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.history.col.job"), cJob, listTop - 12, de.loothub.client.Palette.c(FAINT), false);
+		g.drawString(font, Component.translatable("loothub.alltag.jobs.money_h"), cMoney, listTop - 12, de.loothub.client.Palette.c(FAINT), false);
+		g.drawString(font, Component.translatable("loothub.alltag.jobs.xp_h"), cXp, listTop - 12, de.loothub.client.Palette.c(FAINT), false);
+		g.drawString(font, Component.translatable("loothub.alltag.jobs.time"), cTime, listTop - 12, de.loothub.client.Palette.c(FAINT), false);
 		double best = jobRows.get(0).moneyH();
 		double bestXp = 0;
 		for (JobRow r : jobRows) {
@@ -405,7 +405,7 @@ public class AlltagScreen extends LoothubScreen {
 			int barX = Math.max(1, cTime - cXp - 10);
 			g.fill(cXp, ry + 14, cXp + (int) (barX * (bestXp <= 0 ? 0 : r.xpH() / bestXp)), ry + 16, GOLD);
 			g.drawString(font, Fmt.compact(r.xpH()), cXp, ry + 3, r.xpH() >= bestXp ? GOLD : TEXT, false);
-			g.drawString(font, Fmt.duration(r.ms()), cTime, ry + 5, MUTED, false);
+			g.drawString(font, Fmt.duration(r.ms()), cTime, ry + 5, de.loothub.client.Palette.c(MUTED), false);
 		}
 	}
 

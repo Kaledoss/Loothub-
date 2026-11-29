@@ -229,15 +229,15 @@ public abstract class LoothubScreen extends Screen {
 
 		// Rahmen (doppelt: außen dunkelrot, innen schwarz)
 		g.fill(frameX - 1, frameY - 1, frameX + frameW + 1, frameY + frameH + 1, de.loothub.client.Theme.bg(RED_DARK));
-		g.fill(frameX, frameY, frameX + frameW, frameY + frameH, de.loothub.client.Theme.bg(FRAME_BG));
+		g.fill(frameX, frameY, frameX + frameW, frameY + frameH, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(FRAME_BG)));
 
 		// Titelleiste
-		g.fill(frameX, frameY, frameX + frameW, frameY + TITLE_H, de.loothub.client.Theme.bg(TITLE_BG));
+		g.fill(frameX, frameY, frameX + frameW, frameY + TITLE_H, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(TITLE_BG)));
 		g.fill(frameX, frameY + TITLE_H - 1, frameX + frameW, frameY + TITLE_H, RED);
 		Component title = Component.literal("LOOTHUB").withStyle(ChatFormatting.BOLD)
 				.append(Component.literal("+").withStyle(ChatFormatting.BOLD))
 				.withStyle(s -> s.withColor(RED & 0xFFFFFF))
-				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor(FAINT & 0xFFFFFF).withBold(false)));
+				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor(de.loothub.client.Palette.c(FAINT) & 0xFFFFFF).withBold(false)));
 		int titleW = 16 + font.width(title);
 		int tx = frameX + (frameW - titleW) / 2;
 		g.blit(RenderPipelines.GUI_TEXTURED, ICON, tx, frameY + 3, 0f, 0f, 13, 13, 128, 128, 128, 128);
@@ -247,8 +247,8 @@ public abstract class LoothubScreen extends Screen {
 		int sx = frameX + 4;
 		int sy = frameY + TITLE_H + 4;
 		int sh = frameH - TITLE_H - 8;
-		g.fill(sx, sy, sx + sidebarW, sy + sh, de.loothub.client.Theme.bg(SIDEBAR_BG));
-		g.fill(sx + sidebarW, sy, sx + sidebarW + 1, sy + sh, FRAME_EDGE);
+		g.fill(sx, sy, sx + sidebarW, sy + sh, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(SIDEBAR_BG)));
+		g.fill(sx + sidebarW, sy, sx + sidebarW + 1, sy + sh, de.loothub.client.Palette.c(FRAME_EDGE));
 		boolean compact = sidebarW < 60;
 		int ey = sy + 6;
 		if (!compact) {
@@ -267,7 +267,7 @@ public abstract class LoothubScreen extends Screen {
 				hoveredPage = p;
 			}
 			if (selected) {
-				g.fill(sx, ey, sx + sidebarW, ey + ENTRY_H, 0x40E23B3B);
+				g.fill(sx, ey, sx + sidebarW, ey + ENTRY_H, de.loothub.client.Palette.c(0x40E23B3B));
 				g.fill(sx, ey, sx + 2, ey + ENTRY_H, RED);
 			} else if (hover) {
 				g.fill(sx, ey, sx + sidebarW, ey + ENTRY_H, 0x18FFFFFF);
@@ -275,7 +275,7 @@ public abstract class LoothubScreen extends Screen {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, p.sprite, sx + 7, ey + 3, 16, 16);
 			if (!compact) {
 				g.drawString(font, Component.translatable(p.translationKey), sx + 28, ey + 7,
-						selected ? TEXT : hover ? 0xFFE8D8DA : MUTED, false);
+						selected ? TEXT : hover ? de.loothub.client.Palette.c(0xFFE8D8DA) : de.loothub.client.Palette.c(MUTED), false);
 			}
 			ey += ENTRY_H + 2;
 		}
@@ -285,14 +285,14 @@ public abstract class LoothubScreen extends Screen {
 
 		// Kopfzeile der Seite
 		int hx = cl - 4;
-		g.fill(hx, frameY + TITLE_H + 4, cr + 4, cb + 4, de.loothub.client.Theme.bg(CONTENT_BG));
+		g.fill(hx, frameY + TITLE_H + 4, cr + 4, cb + 4, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(CONTENT_BG)));
 		Component pageTitle = Component.translatable(page.translationKey + ".header");
 		// Überschrift oben, Trennlinie darunter (nicht durch die Schrift)
 		g.drawString(font, pageTitle, cl, frameY + TITLE_H + 5, TEXT, false);
-		g.fill(cl, ct - 3, cr, ct - 2, FRAME_EDGE);
+		g.fill(cl, ct - 3, cr, ct - 2, de.loothub.client.Palette.c(FRAME_EDGE));
 		Component right = headerRight();
 		if (right != null) {
-			g.drawString(font, right, cr - font.width(right), frameY + TITLE_H + 5, FAINT, false);
+			g.drawString(font, right, cr - font.width(right), frameY + TITLE_H + 5, de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 
@@ -306,7 +306,7 @@ public abstract class LoothubScreen extends Screen {
 		Component title = Component.literal("LOOTHUB").withStyle(ChatFormatting.BOLD)
 				.append(Component.literal("+").withStyle(s -> s.withBold(true).withColor((modern ? MenuSkin.M_ACCENT : MenuSkin.GOLD) & 0xFFFFFF)))
 				.withStyle(s -> s.withColor(head & 0xFFFFFF))
-				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor((modern ? MenuSkin.M_MUTED : MUTED) & 0xFFFFFF).withBold(false)));
+				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor((modern ? MenuSkin.M_MUTED : de.loothub.client.Palette.c(MUTED)) & 0xFFFFFF).withBold(false)));
 		int titleW = 16 + font.width(title);
 		int tx = frameX + (frameW - titleW) / 2;
 		g.blit(RenderPipelines.GUI_TEXTURED, ICON, tx, frameY + 2, 0f, 0f, 13, 13, 128, 128, 128, 128);
@@ -369,7 +369,7 @@ public abstract class LoothubScreen extends Screen {
 		g.fill(cl, ct - 3, cr, ct - 2, modern ? MenuSkin.M_EDGE : 0xFF6B4A22);
 		Component right = headerRight();
 		if (right != null) {
-			g.drawString(font, right, cr - font.width(right), frameY + TITLE_H + 6, FAINT, false);
+			g.drawString(font, right, cr - font.width(right), frameY + TITLE_H + 6, de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 

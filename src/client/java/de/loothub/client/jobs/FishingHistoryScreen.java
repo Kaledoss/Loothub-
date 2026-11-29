@@ -259,15 +259,15 @@ public class FishingHistoryScreen extends LoothubScreen {
 		int x1 = cl, x2 = cl + w + gap, x3 = cl + 2 * (w + gap), x4 = cl + 3 * (w + gap), x5 = cl + 4 * (w + gap);
 		// Fänge
 		card(g, x1, kpiY, w, h);
-		g.drawString(font, Component.translatable("loothub.fishing.kpi.catches"), x1 + 6, kpiY + 5, MUTED, false);
+		g.drawString(font, Component.translatable("loothub.fishing.kpi.catches"), x1 + 6, kpiY + 5, de.loothub.client.Palette.c(MUTED), false);
 		g.drawString(font, String.valueOf(shown.size()), x1 + 6, kpiY + 17, GOLD, false);
 		// Arten
 		card(g, x2, kpiY, w, h);
-		g.drawString(font, ellipsize(Component.translatable("loothub.fishing.kpi.kinds").getString(), w - 12), x2 + 6, kpiY + 5, MUTED, false);
+		g.drawString(font, ellipsize(Component.translatable("loothub.fishing.kpi.kinds").getString(), w - 12), x2 + 6, kpiY + 5, de.loothub.client.Palette.c(MUTED), false);
 		g.drawString(font, String.valueOf(groups.size()), x2 + 6, kpiY + 17, GOLD, false);
 		// Am meisten gefangen in
 		card(g, x3, kpiY, w, h);
-		g.drawString(font, ellipsize(Component.translatable("loothub.fishing.kpi.biome").getString(), w - 12), x3 + 6, kpiY + 5, MUTED, false);
+		g.drawString(font, ellipsize(Component.translatable("loothub.fishing.kpi.biome").getString(), w - 12), x3 + 6, kpiY + 5, de.loothub.client.Palette.c(MUTED), false);
 		Map<String, Integer> biomes = new LinkedHashMap<>();
 		for (FishingLog.Catch c : shown) {
 			if (c.biome != null && !c.biome.isBlank()) {
@@ -283,7 +283,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 			}
 		}
 		if (topBiome == null) {
-			g.drawString(font, "–", x3 + 6, kpiY + 17, FAINT, false);
+			g.drawString(font, "–", x3 + 6, kpiY + 17, de.loothub.client.Palette.c(FAINT), false);
 		} else {
 			String count = " " + topCount + "×";
 			String name = ellipsize(FishingLog.biomeName(topBiome), w - 12 - font.width(count));
@@ -292,7 +292,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 		}
 		// Seltenster Fang
 		card(g, x4, kpiY, w, h);
-		g.drawString(font, Component.translatable("loothub.fishing.kpi.best"), x4 + 6, kpiY + 5, MUTED, false);
+		g.drawString(font, Component.translatable("loothub.fishing.kpi.best"), x4 + 6, kpiY + 5, de.loothub.client.Palette.c(MUTED), false);
 		FishingLog.Catch best = null;
 		for (FishingLog.Catch c : shown) {
 			if (best == null || FishingLog.rank(c.rarity) > FishingLog.rank(best.rarity)) {
@@ -300,7 +300,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 			}
 		}
 		if (best == null) {
-			g.drawString(font, "–", x4 + 6, kpiY + 17, FAINT, false);
+			g.drawString(font, "–", x4 + 6, kpiY + 17, de.loothub.client.Palette.c(FAINT), false);
 		} else {
 			String r = best.rarity + " ";
 			g.drawString(font, r, x4 + 6, kpiY + 17, argb(best.rarityColor, GOLD), false);
@@ -310,12 +310,12 @@ public class FishingHistoryScreen extends LoothubScreen {
 		// Erlös aus Rucksack-Verkäufen im Zeitraum
 		card(g, x5, kpiY, cr - x5, h);
 		g.drawString(font, ellipsize(Component.translatable("loothub.fishing.kpi.sales").getString(), cr - x5 - 12), x5 + 6, kpiY + 5,
-				MUTED, false);
+				de.loothub.client.Palette.c(MUTED), false);
 		long[] rg = range();
 		double[] sold = BackpackValue.salesBetween(rg[0], rg[1]);
 		String money = sold[0] > 0 || sold[1] <= 0 ? de.loothub.client.Fmt.exact(sold[0]) + " $" : "";
 		String shards = sold[1] > 0 ? (money.isEmpty() ? "" : " · ") + de.loothub.client.Fmt.exact(sold[1]) + " Shards" : "";
-		g.drawString(font, ellipsize(money + shards, cr - x5 - 12), x5 + 6, kpiY + 17, sold[0] > 0 || sold[1] > 0 ? 0xFF55E06A : FAINT,
+		g.drawString(font, ellipsize(money + shards, cr - x5 - 12), x5 + 6, kpiY + 17, sold[0] > 0 || sold[1] > 0 ? 0xFF55E06A : de.loothub.client.Palette.c(FAINT),
 				false);
 	}
 
@@ -338,7 +338,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 		for (int i = 0; i < list.size(); i++) {
 			Map.Entry<String, int[]> e = list.get(i);
 			int w = i == list.size() - 1 ? cr - x : Math.round((float) e.getValue()[0] / shown.size() * cw);
-			int col = argb(e.getValue()[1], 0xFFB9A9AB);
+			int col = argb(e.getValue()[1], de.loothub.client.Palette.c(0xFFB9A9AB));
 			g.fill(x, barY, x + w, barY + 8, col);
 			x += w;
 			String label = e.getKey() + " " + e.getValue()[0];
@@ -380,7 +380,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 		}
 		if (total == 0) {
 			Component m = Component.translatable("loothub.fishing.empty");
-			g.drawString(font, m, cl + (cw - font.width(m)) / 2, top + 14, FAINT, false);
+			g.drawString(font, m, cl + (cw - font.width(m)) / 2, top + 14, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 		ZoneId zone = ZoneId.systemDefault();
@@ -395,17 +395,17 @@ public class FishingHistoryScreen extends LoothubScreen {
 				Group gr = groups.get(scroll + i);
 				g.drawString(font, ellipsize(gr.fish, c2 - c1 - 6), c1, y + 2, argb(gr.fishColor, TEXT), false);
 				g.drawString(font, gr.count + "×", c2, y + 2, GOLD, false);
-				g.drawString(font, ellipsize(gr.best, c4 - c3 - 6), c3, y + 2, argb(gr.bestColor, MUTED), false);
-				g.drawString(font, ellipsize(gr.biomes.isEmpty() ? "–" : gr.topBiome(), c5 - c4 - 6), c4, y + 2, MUTED, false);
-				g.drawString(font, ellipsize(TIME.format(Instant.ofEpochMilli(gr.last).atZone(zone)), cr - c5 - 4), c5, y + 2, FAINT, false);
+				g.drawString(font, ellipsize(gr.best, c4 - c3 - 6), c3, y + 2, argb(gr.bestColor, de.loothub.client.Palette.c(MUTED)), false);
+				g.drawString(font, ellipsize(gr.biomes.isEmpty() ? "–" : gr.topBiome(), c5 - c4 - 6), c4, y + 2, de.loothub.client.Palette.c(MUTED), false);
+				g.drawString(font, ellipsize(TIME.format(Instant.ofEpochMilli(gr.last).atZone(zone)), cr - c5 - 4), c5, y + 2, de.loothub.client.Palette.c(FAINT), false);
 			} else {
 				FishingLog.Catch c = shown.get(scroll + i);
-				g.drawString(font, TIME.format(Instant.ofEpochMilli(c.t).atZone(zone)), c1, y + 2, FAINT, false);
+				g.drawString(font, TIME.format(Instant.ofEpochMilli(c.t).atZone(zone)), c1, y + 2, de.loothub.client.Palette.c(FAINT), false);
 				g.drawString(font, ellipsize(c.fish, c3 - c2 - 6), c2, y + 2, argb(c.fishColor, TEXT), false);
 				g.drawString(font, ellipsize(c.size.isEmpty() ? "–" : c.size, c4 - c3 - 6), c3, y + 2,
-						argb(c.sizeColor, MUTED), false);
-				g.drawString(font, ellipsize(c.rarity, c5 - c4 - 6), c4, y + 2, argb(c.rarityColor, MUTED), false);
-				g.drawString(font, ellipsize(FishingLog.biomeName(c.biome), cr - c5 - 4), c5, y + 2, MUTED, false);
+						argb(c.sizeColor, de.loothub.client.Palette.c(MUTED)), false);
+				g.drawString(font, ellipsize(c.rarity, c5 - c4 - 6), c4, y + 2, argb(c.rarityColor, de.loothub.client.Palette.c(MUTED)), false);
+				g.drawString(font, ellipsize(FishingLog.biomeName(c.biome), cr - c5 - 4), c5, y + 2, de.loothub.client.Palette.c(MUTED), false);
 			}
 		}
 		if (total > visible) {
@@ -418,7 +418,7 @@ public class FishingHistoryScreen extends LoothubScreen {
 	}
 
 	private void head(GuiGraphics g, String key, int x) {
-		g.drawString(font, Component.translatable(key), x, listY + 2, MUTED, false);
+		g.drawString(font, Component.translatable(key), x, listY + 2, de.loothub.client.Palette.c(MUTED), false);
 	}
 
 	private String ellipsize(String s, int max) {

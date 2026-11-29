@@ -229,7 +229,7 @@ public class FriendsScreen extends LoothubScreen {
 		if (feed.isEmpty()) {
 			int y = listTop + 6;
 			for (var line : font.split(Component.translatable("loothub.friends.feed.empty"), cw)) {
-				g.drawString(font, line, cl, y, MUTED);
+				g.drawString(font, line, cl, y, de.loothub.client.Palette.c(MUTED));
 				y += 11;
 			}
 			return;
@@ -243,7 +243,7 @@ public class FriendsScreen extends LoothubScreen {
 			String ago = Fmt.longDuration(Math.max(60_000, now - n.t()));
 			int aw = font.width(ago);
 			g.drawString(font, font.plainSubstrByWidth(n.text().getString(), cw - aw - 10), cl + 4, y, TEXT);
-			g.drawString(font, ago, cr - aw - 2, y, FAINT);
+			g.drawString(font, ago, cr - aw - 2, y, de.loothub.client.Palette.c(FAINT));
 		}
 	}
 
@@ -266,7 +266,7 @@ public class FriendsScreen extends LoothubScreen {
 		if (!c.friendsOn) {
 			int y = ct + 30;
 			for (var line : font.split(Component.translatable("loothub.friends.off_info"), cw)) {
-				g.drawString(font, line, cl, y, MUTED);
+				g.drawString(font, line, cl, y, de.loothub.client.Palette.c(MUTED));
 				y += 11;
 			}
 			return;
@@ -278,7 +278,7 @@ public class FriendsScreen extends LoothubScreen {
 		}
 		if (rows.isEmpty()) {
 			Component m = Component.translatable(Friends.loaded() ? "loothub.friends.empty" : "loothub.friends.loading");
-			g.drawString(font, m, cl, listTop + 6, MUTED);
+			g.drawString(font, m, cl, listTop + 6, de.loothub.client.Palette.c(MUTED));
 			return;
 		}
 		int visible = visibleRows();
@@ -298,7 +298,7 @@ public class FriendsScreen extends LoothubScreen {
 				case 1 -> {
 					Friends.Friend f = row.friend();
 					g.fill(cl + 6, ty + 1, cl + 13, ty + 8, f.online() ? GREEN : 0xFF6A6A6A);
-					g.drawString(font, f.name(), cl + 20, ty, f.online() ? TEXT : MUTED);
+					g.drawString(font, f.name(), cl + 20, ty, f.online() ? TEXT : de.loothub.client.Palette.c(MUTED));
 					String info;
 					if (f.online()) {
 						info = f.act().isEmpty() ? Component.translatable("loothub.friends.online").getString() : f.act();
@@ -312,12 +312,12 @@ public class FriendsScreen extends LoothubScreen {
 						info = Component.translatable("loothub.friends.never").getString();
 					}
 					int maxW = cr - 238 - (cl + 140);
-					g.drawString(font, font.plainSubstrByWidth(info, Math.max(20, maxW)), cl + 140, ty, f.online() ? GREEN : FAINT);
+					g.drawString(font, font.plainSubstrByWidth(info, Math.max(20, maxW)), cl + 140, ty, f.online() ? GREEN : de.loothub.client.Palette.c(FAINT));
 				}
 				default -> {
-					g.drawString(font, "…", cl + 6, ty, FAINT);
-					g.drawString(font, row.person().name(), cl + 20, ty, MUTED);
-					g.drawString(font, Component.translatable("loothub.friends.outgoing"), cl + 140, ty, FAINT);
+					g.drawString(font, "…", cl + 6, ty, de.loothub.client.Palette.c(FAINT));
+					g.drawString(font, row.person().name(), cl + 20, ty, de.loothub.client.Palette.c(MUTED));
+					g.drawString(font, Component.translatable("loothub.friends.outgoing"), cl + 140, ty, de.loothub.client.Palette.c(FAINT));
 				}
 			}
 		}

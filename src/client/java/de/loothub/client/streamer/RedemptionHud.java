@@ -118,12 +118,12 @@ public final class RedemptionHud {
 		int h = height(open, rows);
 		int[] p = pos(sw, sh, h);
 		int x = p[0], y = p[1];
-		g.fill(x, y, x + W, y + h, de.loothub.client.Theme.bg(0xC0120A0C));
+		g.fill(x, y, x + W, y + h, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xC0120A0C)));
 		g.fill(x, y, x + 1, y + h, 0xFF000000 | StreamerChat.PURPLE);
 		String title = "Streamereignisse";
 		g.drawString(font, title, x + 6, y + 3, 0xFFC9B3FF, true);
 		String count = open.size() + " offen";
-		g.drawString(font, count, x + W - 5 - font.width(count), y + 3, 0xFFB9A9AB, true);
+		g.drawString(font, count, x + W - 5 - font.width(count), y + 3, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 		if (open.isEmpty()) {
 			g.drawString(font, "Keine offenen Ereignisse", x + 6, y + HEAD + 1, 0xFF9A9A9A, false);
 			return p;
@@ -138,14 +138,14 @@ public final class RedemptionHud {
 			}
 			// Kästchen
 			g.fill(x + 5, ry + 1, x + 13, ry + 9, hover ? 0xFFFFFFFF : 0xFF6A5A8A);
-			g.fill(x + 6, ry + 2, x + 12, ry + 8, 0xFF0F0A0B);
+			g.fill(x + 6, ry + 2, x + 12, ry + 8, de.loothub.client.Palette.c(0xFF0F0A0B));
 			String time = TIME.format(Instant.ofEpochMilli(e.time).atZone(ZoneId.systemDefault()));
-			g.drawString(font, time, x + 16, ry + 1, 0xFFB9A9AB, true);
+			g.drawString(font, time, x + 16, ry + 1, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 			int tx = x + 18 + font.width(time);
 			String text = e.user + ": " + e.reward;
 			g.drawString(font, fit(font, text, x + W - 4 - tx), tx, ry + 1, 0xFFFFFFFF, true);
 			if (e.input != null && !e.input.isBlank()) {
-				g.drawString(font, fit(font, "„" + e.input + "“", x + W - 4 - tx), tx, ry + ROW, 0xFFB9A9AB, true);
+				g.drawString(font, fit(font, "„" + e.input + "“", x + W - 4 - tx), tx, ry + ROW, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 			}
 			ry += rh;
 		}
@@ -175,7 +175,7 @@ public final class RedemptionHud {
 		int lx = x + W - 10;
 		int ly = y - 11;
 		g.fill(lx, ly, lx + 8, ly + 8, 0xFF4A2A2F);
-		g.fill(lx + 1, ly + 1, lx + 7, ly + 7, 0xFF0F0A0B);
+		g.fill(lx + 1, ly + 1, lx + 7, ly + 7, de.loothub.client.Palette.c(0xFF0F0A0B));
 		if (locked) {
 			g.fill(lx + 2, ly + 2, lx + 6, ly + 6, LoothubScreen.RED);
 		}
@@ -183,7 +183,7 @@ public final class RedemptionHud {
 		g.drawString(font, lock, lx - 3 - font.width(lock), ly, locked ? 0xFFFFFFFF : LoothubScreen.FAINT, true);
 		if (!locked) {
 			boolean overHead = mx >= x && mx < x + W && my >= y && my < y + HEAD;
-			int c = dragging || overHead ? 0xFFFFFFFF : 0x80E23B3B;
+			int c = dragging || overHead ? 0xFFFFFFFF : de.loothub.client.Palette.c(0x80E23B3B);
 			g.fill(x - 1, y - 1, x + W + 1, y, c);
 			g.fill(x - 1, y + h, x + W + 1, y + h + 1, c);
 			g.fill(x - 1, y, x, y + h, c);

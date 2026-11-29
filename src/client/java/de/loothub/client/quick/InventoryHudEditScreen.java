@@ -38,7 +38,7 @@ public class InventoryHudEditScreen extends Screen {
 		g.drawString(font, hint, (width - font.width(hint)) / 2, 24, 0xFFAAAAAA, true);
 		int[] p = InventoryHud.position(width, height);
 		InventoryHud.draw(g, p[0], p[1]);
-		int c = dragging || over(mx, my) ? 0xFFFFFFFF : 0xFFE23B3B;
+		int c = dragging || over(mx, my) ? 0xFFFFFFFF : de.loothub.client.Palette.c(0xFFE23B3B);
 		g.fill(p[0] - 1, p[1] - 1, p[0] + InventoryHud.W + 1, p[1], c);
 		g.fill(p[0] - 1, p[1] + InventoryHud.H, p[0] + InventoryHud.W + 1, p[1] + InventoryHud.H + 1, c);
 		g.fill(p[0] - 1, p[1], p[0], p[1] + InventoryHud.H, c);

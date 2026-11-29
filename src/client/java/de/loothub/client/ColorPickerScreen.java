@@ -137,7 +137,7 @@ public class ColorPickerScreen extends Screen {
 
 		// Vorschau alt/neu
 		int rx = hx + HUE_W + 12;
-		g.drawString(font, Component.translatable("loothub.color.preview"), rx, y0, 0xFFB9A9AB, false);
+		g.drawString(font, Component.translatable("loothub.color.preview"), rx, y0, de.loothub.client.Palette.c(0xFFB9A9AB), false);
 		g.fill(rx, y0 + 12, rx + 40, y0 + 40, 0xFF000000 | original);
 		g.fill(rx + 40, y0 + 12, rx + 80, y0 + 40, 0xFF000000 | color());
 		if (preview != null) {

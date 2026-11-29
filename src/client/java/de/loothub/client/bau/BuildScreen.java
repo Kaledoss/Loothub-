@@ -328,13 +328,13 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 		super.render(g, mx, my, delta);
 		if (!Build.present()) {
 			Component msg = Component.translatable("loothub.build.no_litematica");
-			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, ct + 30, MUTED, false);
+			g.drawString(font, msg, cl + (cw - font.width(msg)) / 2, ct + 30, de.loothub.client.Palette.c(MUTED), false);
 			return;
 		}
 		renderList(g, mx, my);
 		if (selected == null) {
 			Component msg = Component.translatable("loothub.build.none");
-			g.drawString(font, msg, detailX + 8, listY + 10, MUTED, false);
+			g.drawString(font, msg, detailX + 8, listY + 10, de.loothub.client.Palette.c(MUTED), false);
 			return;
 		}
 		renderDetail(g, mx, my);
@@ -351,19 +351,19 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 			boolean sel = selected != null && p.id.equals(selected.id);
 			boolean hover = mx >= listX && mx < listX + listW && my >= y && my < y + PLAN_H;
 			if (sel) {
-				g.fill(listX + 1, y, listX + listW - 1, y + PLAN_H, 0x40E23B3B);
+				g.fill(listX + 1, y, listX + listW - 1, y + PLAN_H, de.loothub.client.Palette.c(0x40E23B3B));
 				g.fill(listX + 1, y, listX + 3, y + PLAN_H, RED);
 			} else if (hover) {
 				g.fill(listX + 1, y, listX + listW - 1, y + PLAN_H, 0x18FFFFFF);
 			}
-			g.drawString(font, fit(p.name, listW - 16), listX + 8, y + 3, p.enabled ? TEXT : FAINT, false);
+			g.drawString(font, fit(p.name, listW - 16), listX + 8, y + 3, p.enabled ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 			// gleiche Schematic mehrfach gesetzt: Lage dazuschreiben, damit man sie unterscheiden kann
 			String file = p.file;
 			if (Build.plans().stream().filter(o -> o.name.equals(p.name)).count() > 1) {
 				file = p.minX + ", " + p.minY + ", " + p.minZ + " · " + file;
 			}
 			String sub = fit(file, listW - 60);
-			g.drawString(font, sub, listX + 8, y + 14, FAINT, false);
+			g.drawString(font, sub, listX + 8, y + 14, de.loothub.client.Palette.c(FAINT), false);
 			long total = p.totalBlocks();
 			if (total > 0 && p.counted > 0) {
 				String pct = Math.min(100, Math.round(100.0 * p.correct / total)) + " %";
@@ -383,7 +383,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 				}
 				g.drawString(font, fit(s.name(), listW - 50), listX + 8, y, TEXT, false);
 				g.drawString(font, fit(Component.translatable("loothub.build.inbox.from", s.from()).getString(), listW - 50),
-						listX + 8, y + 10, FAINT, false);
+						listX + 8, y + 10, de.loothub.client.Palette.c(FAINT), false);
 				int bx = listX + listW - 40;
 				if (!s.accepted()) {
 					miniButton(g, bx, y + 2, "✔", GREEN, mx, my);
@@ -409,7 +409,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 		List<String> with = Share.sharedWith(selected);
 		if (!with.isEmpty()) {
 			String label = Component.translatable("loothub.build.shared_with").getString() + " ";
-			g.drawString(font, label, nx, sy, FAINT, false);
+			g.drawString(font, label, nx, sy, de.loothub.client.Palette.c(FAINT), false);
 			nx += font.width(label);
 			for (String n : with) {
 				g.drawString(font, n, nx, sy, TEXT, false);
@@ -421,7 +421,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 		}
 		String status = Share.status();
 		if (!status.isEmpty()) {
-			g.drawString(font, fit(status, detailW - 12), x + 6, listY + 58, MUTED, false);
+			g.drawString(font, fit(status, detailW - 12), x + 6, listY + 58, de.loothub.client.Palette.c(MUTED), false);
 		}
 
 		// Kosten und Lager
@@ -452,7 +452,7 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 			info.append(Component.translatable("loothub.build.storage", barrels,
 					Fmt.duration(System.currentTimeMillis() - oldest)).getString());
 		}
-		g.drawString(font, fit(info.toString(), detailW - 12), x + 6, y, FAINT, false);
+		g.drawString(font, fit(info.toString(), detailW - 12), x + 6, y, de.loothub.client.Palette.c(FAINT), false);
 		y += 14;
 
 		// Tabelle
@@ -462,10 +462,10 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 		headerY = y;
 		headColW = colW;
 		String mat = Component.translatable("loothub.build.col.material").getString() + arrow(0);
-		g.drawString(font, mat, x + 26, y, sortColumn == 0 ? GOLD : FAINT, false);
+		g.drawString(font, mat, x + 26, y, sortColumn == 0 ? GOLD : de.loothub.client.Palette.c(FAINT), false);
 		for (int i = 0; i < heads.length; i++) {
 			String h = Component.translatable(heads[i]).getString() + arrow(i + 1);
-			g.drawString(font, h, colRight(i, heads.length, colW) - font.width(h), y, sortColumn == i + 1 ? GOLD : FAINT, false);
+			g.drawString(font, h, colRight(i, heads.length, colW) - font.width(h), y, sortColumn == i + 1 ? GOLD : de.loothub.client.Palette.c(FAINT), false);
 		}
 		g.fill(x + 1, y + 10, x + detailW - 1, y + 11, BORDER);
 		tableY = y + 12;
@@ -482,13 +482,13 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 					g.fill(x + 14, ry, x + 15, ry + ROW_H, BORDER);
 					ItemStack icon = new ItemStack(part.item());
 					g.renderItem(icon, x + 20, ry + 1);
-					g.drawString(font, fit(icon.getHoverName().getString(), nameMax - 16), x + 40, ry + 5, MUTED, false);
+					g.drawString(font, fit(icon.getHoverName().getString(), nameMax - 16), x + 40, ry + 5, de.loothub.client.Palette.c(MUTED), false);
 					String amount = Fmt.whole((long) Math.ceil(part.amount() - 1e-6));
-					g.drawString(font, amount, colRight(4, heads.length, colW) - font.width(amount), ry + 5, MUTED, false);
+					g.drawString(font, amount, colRight(4, heads.length, colW) - font.width(amount), ry + 5, de.loothub.client.Palette.c(MUTED), false);
 					String c = Double.isNaN(part.cost()) ? Component.translatable("loothub.build.no_price").getString()
 							: Fmt.compact(part.cost()) + " $";
 					g.drawString(font, c, colRight(5, heads.length, colW) - font.width(c), ry + 5,
-							Double.isNaN(part.cost()) ? FAINT : MUTED, false);
+							Double.isNaN(part.cost()) ? de.loothub.client.Palette.c(FAINT) : de.loothub.client.Palette.c(MUTED), false);
 				}
 				ry += ROW_H;
 				continue;
@@ -496,32 +496,32 @@ public final class BuildScreen extends de.loothub.client.LoothubScreen {
 			if (ry + ROW_H >= tableY && ry < tableY + tableH) {
 				boolean craftable = Recipes.craftable(r.id());
 				if (craftable) {
-					g.drawString(font, EXPANDED.contains(r.id()) ? "▾" : "▸", x + 3, ry + 5, FAINT, false);
+					g.drawString(font, EXPANDED.contains(r.id()) ? "▾" : "▸", x + 3, ry + 5, de.loothub.client.Palette.c(FAINT), false);
 				}
 				g.renderItem(r.icon(), x + 8, ry + 1);
 				g.drawString(font, fit(r.name(), nameMax), x + 26, ry + 5, r.buy() > 0 ? TEXT : GREEN, false);
 				long[] vals = {r.total(), r.need(), r.inv(), r.stock(), r.buy()};
 				for (int i = 0; i < vals.length; i++) {
 					String v = Fmt.whole(vals[i]);
-					int color = i == 4 ? (r.buy() > 0 ? GOLD : GREEN) : MUTED;
+					int color = i == 4 ? (r.buy() > 0 ? GOLD : GREEN) : de.loothub.client.Palette.c(MUTED);
 					g.drawString(font, v, colRight(i, heads.length, colW) - font.width(v), ry + 5, color, false);
 				}
 				String p = Double.isNaN(r.price()) ? Component.translatable("loothub.build.no_price").getString()
 						: Fmt.compact(r.buy() * r.price()) + " $";
 				g.drawString(font, p, colRight(5, heads.length, colW) - font.width(p), ry + 5,
-						Double.isNaN(r.price()) ? FAINT : TEXT, false);
+						Double.isNaN(r.price()) ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 				// nach Rezept: grün, wenn Herstellen billiger ist als Kaufen
 				String rc = Double.isNaN(r.recipe()) ? "–" : Fmt.compact(Math.max(1, r.buy()) * r.recipe()) + " $";
 				boolean cheaper = !Double.isNaN(r.recipe()) && (Double.isNaN(r.price()) || r.recipe() < r.price());
 				g.drawString(font, rc, colRight(6, heads.length, colW) - font.width(rc), ry + 5,
-						Double.isNaN(r.recipe()) ? FAINT : cheaper ? GREEN : MUTED, false);
+						Double.isNaN(r.recipe()) ? de.loothub.client.Palette.c(FAINT) : cheaper ? GREEN : de.loothub.client.Palette.c(MUTED), false);
 			}
 			ry += ROW_H;
 		}
 		g.disableScissor();
 		if (rows.isEmpty()) {
 			Component msg = Component.translatable("loothub.build.counting");
-			g.drawString(font, msg, x + (detailW - font.width(msg)) / 2, tableY + 10, FAINT, false);
+			g.drawString(font, msg, x + (detailW - font.width(msg)) / 2, tableY + 10, de.loothub.client.Palette.c(FAINT), false);
 		}
 		// Hinweise zu den Preisspalten
 		if (my >= y && my < y + 10) {

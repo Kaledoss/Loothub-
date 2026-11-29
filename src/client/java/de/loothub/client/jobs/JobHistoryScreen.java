@@ -576,7 +576,7 @@ public class JobHistoryScreen extends LoothubScreen {
 					best.info.name(), Fmt.compact(bestValue) + metricSuffix + (share.isEmpty() ? "" : " · " + share),
 					best.info.color());
 		} else {
-			kpi(g, cl + 3 * (kw + GAP), kw, FAINT, Items.BOOK, "loothub.history.kpi.best", "–", "", MUTED);
+			kpi(g, cl + 3 * (kw + GAP), kw, de.loothub.client.Palette.c(FAINT), Items.BOOK, "loothub.history.kpi.best", "–", "", de.loothub.client.Palette.c(MUTED));
 		}
 	}
 
@@ -585,11 +585,11 @@ public class JobHistoryScreen extends LoothubScreen {
 		g.renderItem(new ItemStack(icon), x + 6, kpiY + 7);
 		int tx = x + 26;
 		int maxW = w - 30;
-		g.drawString(font, ellipsize(Component.translatable(labelKey).getString(), maxW), tx, kpiY + 4, MUTED, false);
+		g.drawString(font, ellipsize(Component.translatable(labelKey).getString(), maxW), tx, kpiY + 4, de.loothub.client.Palette.c(MUTED), false);
 		g.drawString(font, ellipsize(value, maxW), tx, kpiY + 14, valueColor, false);
 		if (!sub.isEmpty()) {
 			String s = ellipsize(sub, maxW - font.width(value) - 6);
-			g.drawString(font, s, x + w - 5 - font.width(s), kpiY + 14, FAINT, false);
+			g.drawString(font, s, x + w - 5 - font.width(s), kpiY + 14, de.loothub.client.Palette.c(FAINT), false);
 		}
 	}
 
@@ -599,7 +599,7 @@ public class JobHistoryScreen extends LoothubScreen {
 		if (jobFilter != null) {
 			title += " · " + jobFilter;
 		}
-		g.drawString(font, title, chartX + 8, chartY + 4, MUTED, false);
+		g.drawString(font, title, chartX + 8, chartY + 4, de.loothub.client.Palette.c(MUTED), false);
 
 		int n = buckets.size();
 		if (n == 0) {
@@ -611,7 +611,7 @@ public class JobHistoryScreen extends LoothubScreen {
 		}
 		if (max > 0) {
 			String maxLabel = "max " + Fmt.compact(max) + (showXp ? " XP" : " $");
-			g.drawString(font, maxLabel, chartX + chartW - 6 - font.width(maxLabel), chartY + 4, FAINT, false);
+			g.drawString(font, maxLabel, chartX + chartW - 6 - font.width(maxLabel), chartY + 4, de.loothub.client.Palette.c(FAINT), false);
 		}
 
 		int left = chartX + 8;
@@ -691,7 +691,7 @@ public class JobHistoryScreen extends LoothubScreen {
 				String label = buckets.get(i).label();
 				int lw = font.width(label);
 				g.drawString(font, label, Mth.clamp(cx - lw / 2, left, right - lw), bottom + 3,
-						selected ? TEXT : FAINT, false);
+						selected ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 			}
 		}
 
@@ -734,10 +734,10 @@ public class JobHistoryScreen extends LoothubScreen {
 			}
 
 			g.renderItem(new ItemStack(j.icon()), x + 6, y + 4);
-			g.drawString(font, j.name(), x + 26, y + 4, dimmed ? FAINT : j.color(), false);
+			g.drawString(font, j.name(), x + 26, y + 4, dimmed ? de.loothub.client.Palette.c(FAINT) : j.color(), false);
 			boolean market = j.name().equals(MarketSales.JOB);
 			String level = market ? "Verkäufe" : s.level >= 0 ? "Lv. " + s.level : "Lv. –";
-			g.drawString(font, level, x + tileW - 6 - font.width(level), y + 4, dimmed || market ? FAINT : TEXT, false);
+			g.drawString(font, level, x + tileW - 6 - font.width(level), y + 4, dimmed || market ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 
 			// Level-Fortschritt (nicht beim Markt)
 			int barX = x + 26;
@@ -749,14 +749,14 @@ public class JobHistoryScreen extends LoothubScreen {
 			if (!market && s.progress >= 0) {
 				g.fill(barX, barY, barX + (int) Math.round(barW * Math.min(100, s.progress) / 100.0), barY + 3, j.color());
 				String pct = Fmt.compactPlain(s.progress) + " %";
-				g.drawString(font, pct, x + tileW - 6 - font.width(pct), barY - 2, FAINT, false);
+				g.drawString(font, pct, x + tileW - 6 - font.width(pct), barY - 2, de.loothub.client.Palette.c(FAINT), false);
 			}
 
 			// Wert im Zeitraum + Anteil am stärksten Job
 			String value = s.metric() > 0 ? Fmt.compact(s.metric()) + (showXp ? " XP" : " $") : "–";
 			String rate = s.activeMs >= MIN_ACTIVE_FOR_RATE_MS && !showXp
 					? " · " + Fmt.compact(s.money / (s.activeMs / 3_600_000.0)) + " $/h" : "";
-			g.drawString(font, ellipsize(value + rate, tileW - 32), x + 26, y + 22, s.metric() > 0 ? TEXT : FAINT, false);
+			g.drawString(font, ellipsize(value + rate, tileW - 32), x + 26, y + 22, s.metric() > 0 ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 			if (max > 0 && s.metric() > 0) {
 				int w = (int) Math.round((tileW - 2) * s.metric() / max);
 				g.fill(x + 2, y + tileH - 2, x + 2 + w, y + tileH - 1, j.color());
@@ -780,14 +780,14 @@ public class JobHistoryScreen extends LoothubScreen {
 		int jobW = colTimeR - 72 - colJob;
 
 		int hy = listY + 4;
-		g.drawString(font, Component.translatable("loothub.history.col.date"), colDate, hy, FAINT, false);
-		g.drawString(font, Component.translatable("loothub.history.col.job"), colJob, hy, FAINT, false);
-		right(g, Component.translatable("loothub.history.col.time").getString(), colTimeR, hy, FAINT);
-		right(g, "XP", colXpR, hy, FAINT);
-		right(g, "$", colMoneyR, hy, FAINT);
-		right(g, "$/h", colRateR, hy, FAINT);
+		g.drawString(font, Component.translatable("loothub.history.col.date"), colDate, hy, de.loothub.client.Palette.c(FAINT), false);
+		g.drawString(font, Component.translatable("loothub.history.col.job"), colJob, hy, de.loothub.client.Palette.c(FAINT), false);
+		right(g, Component.translatable("loothub.history.col.time").getString(), colTimeR, hy, de.loothub.client.Palette.c(FAINT));
+		right(g, "XP", colXpR, hy, de.loothub.client.Palette.c(FAINT));
+		right(g, "$", colMoneyR, hy, de.loothub.client.Palette.c(FAINT));
+		right(g, "$/h", colRateR, hy, de.loothub.client.Palette.c(FAINT));
 		if (showLevel) {
-			right(g, "Level", colLevelR, hy, FAINT);
+			right(g, "Level", colLevelR, hy, de.loothub.client.Palette.c(FAINT));
 		}
 		g.fill(listX + 2, listY + 14, listX + listW, listY + 15, de.loothub.client.Theme.bg(CARD_EDGE));
 
@@ -796,7 +796,7 @@ public class JobHistoryScreen extends LoothubScreen {
 		if (unitSessions.isEmpty()) {
 			Component msg = Component.translatable(JobHistory.all().isEmpty() && JobTracker.liveSession() == null
 					? "loothub.history.empty" : "loothub.history.empty.period");
-			g.drawString(font, msg, listX + (listW - font.width(msg)) / 2, top + 6, FAINT, false);
+			g.drawString(font, msg, listX + (listW - font.width(msg)) / 2, top + 6, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 
@@ -841,12 +841,12 @@ public class JobHistoryScreen extends LoothubScreen {
 			}
 			int jobColor = s.live ? GREEN : (main == null ? TEXT : info(main.job).color());
 			g.drawString(font, ellipsize(job, jobW), colJob, ty, jobColor, false);
-			right(g, Fmt.duration(active), colTimeR, ty, MUTED);
+			right(g, Fmt.duration(active), colTimeR, ty, de.loothub.client.Palette.c(MUTED));
 			right(g, Fmt.compact(xp), colXpR, ty, BLUE);
 			right(g, Fmt.compact(money), colMoneyR, ty, GOLD);
-			right(g, active >= MIN_ACTIVE_FOR_RATE_MS ? Fmt.compact(money / (active / 3_600_000.0)) : "–", colRateR, ty, MUTED);
+			right(g, active >= MIN_ACTIVE_FOR_RATE_MS ? Fmt.compact(money / (active / 3_600_000.0)) : "–", colRateR, ty, de.loothub.client.Palette.c(MUTED));
 			if (showLevel && main != null) {
-				right(g, levelText(main), colLevelR, ty, MUTED);
+				right(g, levelText(main), colLevelR, ty, de.loothub.client.Palette.c(MUTED));
 			}
 		}
 		g.disableScissor();

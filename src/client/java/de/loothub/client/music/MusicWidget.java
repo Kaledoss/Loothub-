@@ -132,7 +132,7 @@ public final class MusicWidget {
 		g.drawString(font, icon, x + 6, y + 7, s.paused() ? 0xFF9A9A9A : 0xFFE07A7A, true);
 		g.drawString(font, fit(font, s.title(), W - 24), x + 17, y + 7, 0xFFFFD66B, true);
 		int timeW = s.duration() > 0 ? font.width("00:00 / 00:00") + 10 : 0;
-		g.drawString(font, fit(font, s.artist(), W - 24 - timeW), x + 17, y + 17, 0xFFB9A9AB, true);
+		g.drawString(font, fit(font, s.artist(), W - 24 - timeW), x + 17, y + 17, de.loothub.client.Palette.c(0xFFB9A9AB), true);
 
 		// Fortschritt (bei Quellen ohne Länge weglassen)
 		if (s.duration() <= 0) {
@@ -144,9 +144,9 @@ public final class MusicWidget {
 		int bw = W - 12;
 		int filled = (int) Math.round(bw * Math.min(1, pos / dur));
 		g.fill(bx, y + H - 5, bx + bw, y + H - 4, 0x40FFFFFF);
-		g.fill(bx, y + H - 5, bx + filled, y + H - 4, 0xFFE23B3B);
+		g.fill(bx, y + H - 5, bx + filled, y + H - 4, de.loothub.client.Palette.c(0xFFE23B3B));
 		String time = Fmt.clock((long) (pos * 1000)) + " / " + Fmt.clock((long) (dur * 1000));
-		g.drawString(font, time, x + W - 6 - font.width(time), y + 17, 0xFFE8D8DA, true);
+		g.drawString(font, time, x + W - 6 - font.width(time), y + 17, de.loothub.client.Palette.c(0xFFE8D8DA), true);
 	}
 
 	// ------------------------------------------------------------------ Verschieben im Chat
@@ -169,7 +169,7 @@ public final class MusicWidget {
 		int lx = lockX(x);
 		int ly = y - 11;
 		g.fill(lx, ly, lx + 8, ly + 8, 0xFF4A2A2F);
-		g.fill(lx + 1, ly + 1, lx + 7, ly + 7, 0xFF0F0A0B);
+		g.fill(lx + 1, ly + 1, lx + 7, ly + 7, de.loothub.client.Palette.c(0xFF0F0A0B));
 		if (locked) {
 			g.fill(lx + 2, ly + 2, lx + 6, ly + 6, LoothubScreen.RED);
 		}
@@ -177,7 +177,7 @@ public final class MusicWidget {
 		g.drawString(font, lock, lx - 3 - font.width(lock), ly, locked ? 0xFFFFFFFF : LoothubScreen.FAINT, true);
 		if (!locked) {
 			int lx0 = left(font, s, x);
-			int c = dragging || (mx >= lx0 && mx < x + W && my >= y && my < y + H) ? 0xFFFFFFFF : 0x80E23B3B;
+			int c = dragging || (mx >= lx0 && mx < x + W && my >= y && my < y + H) ? 0xFFFFFFFF : de.loothub.client.Palette.c(0x80E23B3B);
 			g.fill(lx0 - 1, y - 1, x + W + 1, y, c);
 			g.fill(lx0 - 1, y + H, x + W + 1, y + H + 1, c);
 			g.fill(lx0 - 1, y, lx0, y + H, c);

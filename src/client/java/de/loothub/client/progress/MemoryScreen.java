@@ -141,7 +141,7 @@ final class MemoryScreen extends ArcadeScreen {
 		g.fill(fx, fy, fx + fw, fy + fh, 0xFF1A1214);
 		for (int i = 0; i < cards.size(); i++) {
 			int x = fx + (i % COLS) * cell, y = fy + (i / COLS) * cell;
-			int c0 = found[i] ? 0xFF2E5A34 : open[i] ? 0xFF3A2A2C : 0xFF6E1A22;
+			int c0 = found[i] ? 0xFF2E5A34 : open[i] ? de.loothub.client.Palette.c(0xFF3A2A2C) : 0xFF6E1A22;
 			g.fill(x + 1, y + 1, x + cell - 1, y + cell - 1, c0);
 			if (open[i] || found[i]) {
 				g.renderItem(cards.get(i), x + (cell - 16) / 2, y + (cell - 16) / 2);

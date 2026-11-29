@@ -85,7 +85,7 @@ public class QuickButtonsScreen extends Screen {
 
 	private void drawSmall(GuiGraphics g, String s, int x, int y, int mx, int my) {
 		boolean hover = mx >= x && mx < x + 16 && my >= y && my < y + 14;
-		g.fill(x, y, x + 16, y + 14, hover ? LoothubScreen.RED : 0xFF3A2A2C);
+		g.fill(x, y, x + 16, y + 14, hover ? LoothubScreen.RED : de.loothub.client.Palette.c(0xFF3A2A2C));
 		g.drawString(font, s, x + (16 - font.width(s)) / 2, y + 3, 0xFFFFFFFF, false);
 	}
 

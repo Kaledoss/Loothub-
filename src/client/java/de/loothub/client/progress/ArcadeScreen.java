@@ -203,9 +203,9 @@ abstract class ArcadeScreen extends Screen {
 			boolean best = newBest();
 			g.drawCenteredString(font, Component.translatable((best ? "loothub.lh.mg.best." : "loothub.lh.mg.over.") + game, Fmt.whole(score)),
 					width / 2, cy - 12, best ? 0xFFF2C14E : 0xFFFF6B6B);
-			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.again"), width / 2, cy + 2, 0xFFB9A9AB);
+			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.again"), width / 2, cy + 2, de.loothub.client.Palette.c(0xFFB9A9AB));
 			if (!submitMsg.isEmpty()) {
-				g.drawCenteredString(font, submitMsg, width / 2, cy + 14, 0xFF7A6A6C);
+				g.drawCenteredString(font, submitMsg, width / 2, cy + 14, de.loothub.client.Palette.c(0xFF7A6A6C));
 			}
 		} else if (!started) {
 			g.fill(fx, cy - 8, fx + fw, cy + 8, 0x90000000);
@@ -214,7 +214,7 @@ abstract class ArcadeScreen extends Screen {
 			g.fill(fx, cy - 8, fx + fw, cy + 8, 0x90000000);
 			g.drawCenteredString(font, Component.translatable("loothub.lh.mg.paused"), width / 2, cy - 4, 0xFFFFFFFF);
 		}
-		g.drawCenteredString(font, Component.translatable("loothub.lh.mg.keys." + game), width / 2, fy + fh + 8, 0xFF7A6A6C);
+		g.drawCenteredString(font, Component.translatable("loothub.lh.mg.keys." + game), width / 2, fy + fh + 8, de.loothub.client.Palette.c(0xFF7A6A6C));
 	}
 
 	@Override

@@ -543,7 +543,7 @@ public class StatsScreen extends LoothubScreen {
 			text = Component.translatable(days == 1 ? "loothub.stats.since.one" : "loothub.stats.since", date, days);
 		}
 		int x = clearButton.getX() - 8 - font.width(text);
-		g.drawString(font, text, x, sinceY + 4, MUTED, false);
+		g.drawString(font, text, x, sinceY + 4, de.loothub.client.Palette.c(MUTED), false);
 	}
 
 	private void renderGeneral(GuiGraphics g) {
@@ -604,9 +604,9 @@ public class StatsScreen extends LoothubScreen {
 				g.fill(x - 2, y - 2, x + colW + 2, y + GENERAL_ROW_H - 2, 0x14FFFFFF);
 			}
 			GeneralEntry e = entries.get(i);
-			g.drawString(font, e.label(), x, y, MUTED, false);
+			g.drawString(font, e.label(), x, y, de.loothub.client.Palette.c(MUTED), false);
 			int vx = x + colW - font.width(e.value());
-			g.drawString(font, e.value(), vx, y, e.value().equals("–") ? FAINT : GOLD, false);
+			g.drawString(font, e.value(), vx, y, e.value().equals("–") ? de.loothub.client.Palette.c(FAINT) : GOLD, false);
 			if (!e.icon().isEmpty()) {
 				g.renderItem(e.icon(), vx - 19, y - 4);
 			} else if (e.serverMob()) {
@@ -614,7 +614,7 @@ public class StatsScreen extends LoothubScreen {
 			}
 		}
 		Component note = Component.translatable("loothub.stats.note");
-		g.drawString(font, note, tableX + 5, tableY + tableH - 12, FAINT, false);
+		g.drawString(font, note, tableX + 5, tableY + tableH - 12, de.loothub.client.Palette.c(FAINT), false);
 	}
 
 	/** Eine Zeile unter „Allgemein“; {@code icon} nur bei den Spitzenreitern. */
@@ -707,11 +707,11 @@ public class StatsScreen extends LoothubScreen {
 		List<String> cols = columnKeys();
 		int headerY = tableY + 4;
 		String nameHeader = Component.translatable("loothub.stats.col.name").getString() + arrow(0);
-		g.drawString(font, nameHeader, tableX + 24, headerY, sortColumn == 0 ? GOLD : FAINT, false);
+		g.drawString(font, nameHeader, tableX + 24, headerY, sortColumn == 0 ? GOLD : de.loothub.client.Palette.c(FAINT), false);
 		for (int i = 0; i < cols.size(); i++) {
 			String h = Component.translatable(cols.get(i)).getString() + arrow(i + 1);
 			int r = columnRight(i, cols.size());
-			g.drawString(font, h, r - font.width(h), headerY, sortColumn == i + 1 ? GOLD : FAINT, false);
+			g.drawString(font, h, r - font.width(h), headerY, sortColumn == i + 1 ? GOLD : de.loothub.client.Palette.c(FAINT), false);
 		}
 		g.fill(tableX + 1, tableY + 14, tableX + tableW - 1, tableY + 15, de.loothub.client.Theme.bg(BORDER));
 
@@ -719,7 +719,7 @@ public class StatsScreen extends LoothubScreen {
 		int bottom = tableY + tableH - 1;
 		if (rows.isEmpty()) {
 			Component msg = Component.translatable(search.isBlank() ? "loothub.stats.empty" : "loothub.screen.no_results");
-			g.drawString(font, msg, tableX + (tableW - font.width(msg)) / 2, top + 10, FAINT, false);
+			g.drawString(font, msg, tableX + (tableW - font.width(msg)) / 2, top + 10, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 
@@ -749,7 +749,7 @@ public class StatsScreen extends LoothubScreen {
 				}
 				String s = v == 0 ? "–" : Fmt.whole(v);
 				int r = columnRight(c, cols.size());
-				g.drawString(font, s, r - font.width(s), ry + 5, v == 0 ? FAINT : TEXT, false);
+				g.drawString(font, s, r - font.width(s), ry + 5, v == 0 ? de.loothub.client.Palette.c(FAINT) : TEXT, false);
 			}
 		}
 		g.disableScissor();

@@ -228,17 +228,17 @@ public class StreamerScreen extends LoothubScreen {
 		switch (TwitchAuth.status()) {
 			case NO_CLIENT_ID -> {
 				g.drawString(font, Component.translatable("loothub.streamer.no_client"), tx, boxY + 8, GOLD, false);
-				g.drawString(font, Component.translatable("loothub.streamer.no_client.sub"), tx, boxY + 22, FAINT, false);
+				g.drawString(font, Component.translatable("loothub.streamer.no_client.sub"), tx, boxY + 22, de.loothub.client.Palette.c(FAINT), false);
 			}
 			case NOT_CONNECTED, ERROR -> {
 				g.drawString(font, Component.translatable("loothub.streamer.not_connected"), tx, boxY + 8, TEXT, false);
 				String err = TwitchAuth.error();
 				g.drawString(font, err.isBlank() ? Component.translatable("loothub.streamer.not_connected.sub")
-						: Component.literal(err), tx, boxY + 22, err.isBlank() ? FAINT : BAD, false);
+						: Component.literal(err), tx, boxY + 22, err.isBlank() ? de.loothub.client.Palette.c(FAINT) : BAD, false);
 			}
 			case STARTING -> g.drawString(font, Component.translatable("loothub.streamer.starting"), tx, boxY + 8, MUTED, false);
 			case WAITING -> {
-				g.drawString(font, Component.translatable("loothub.streamer.enter_code"), tx, boxY + 6, MUTED, false);
+				g.drawString(font, Component.translatable("loothub.streamer.enter_code"), tx, boxY + 6, de.loothub.client.Palette.c(MUTED), false);
 				g.pose().pushMatrix();
 				g.pose().translate(tx, boxY + 19);
 				g.pose().scale(2f, 2f);
@@ -256,7 +256,7 @@ public class StreamerScreen extends LoothubScreen {
 					case NOT_ALLOWED, ERROR -> Component.literal(Redemptions.error()).withStyle(s -> s.withColor(BAD & 0xFFFFFF));
 					default -> Component.empty();
 				};
-				g.drawString(font, sub, tx, boxY + 22, FAINT, false);
+				g.drawString(font, sub, tx, boxY + 22, de.loothub.client.Palette.c(FAINT), false);
 			}
 		}
 	}
@@ -274,7 +274,7 @@ public class StreamerScreen extends LoothubScreen {
 			Component hint = Component.translatable(t.key() + ".hint");
 			int hx = cl + 8 + 110;
 			if (hx + font.width(hint) < cr - 136) {
-				g.drawString(font, hint, hx, ry + 5, FAINT, false);
+				g.drawString(font, hint, hx, ry + 5, de.loothub.client.Palette.c(FAINT), false);
 			}
 		}
 	}
@@ -283,7 +283,7 @@ public class StreamerScreen extends LoothubScreen {
 		List<Redemptions.Entry> list = shown();
 		if (list.isEmpty()) {
 			Component m = Component.translatable(showAll ? "loothub.streamer.empty_all" : "loothub.streamer.empty_open");
-			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 20, FAINT, false);
+			g.drawString(font, m, cl + (cw - font.width(m)) / 2, listTop + 20, de.loothub.client.Palette.c(FAINT), false);
 			return;
 		}
 		int visible = Math.max(1, (cb - listTop) / ROW_H);
@@ -297,20 +297,20 @@ public class StreamerScreen extends LoothubScreen {
 			// Kästchen
 			int bx = cl + 5, by = y + 5;
 			g.fill(bx, by, bx + 10, by + 10, hover ? 0xFFFFFFFF : 0xFF6A5A8A);
-			g.fill(bx + 1, by + 1, bx + 9, by + 9, 0xFF0F0A0B);
+			g.fill(bx + 1, by + 1, bx + 9, by + 9, de.loothub.client.Palette.c(0xFF0F0A0B));
 			if (e.done) {
 				g.drawString(font, "✔", bx + 1, by + 1, GREEN, false);
 			}
 			int tx = cl + 22;
 			String when = WHEN.format(Instant.ofEpochMilli(e.time).atZone(ZoneId.systemDefault()));
 			int whenX = cr - 6 - font.width(when);
-			int textColor = e.done ? FAINT : TEXT;
+			int textColor = e.done ? de.loothub.client.Palette.c(FAINT) : TEXT;
 			String head = e.user + "  –  " + e.reward + (e.cost > 0 ? "  (" + e.cost + ")" : "");
 			g.drawString(font, RedemptionHud.fit(font, head, whenX - 8 - tx), tx, y + 2, textColor, false);
 			if (e.input != null && !e.input.isBlank()) {
-				g.drawString(font, RedemptionHud.fit(font, "„" + e.input + "“", cr - 6 - tx), tx, y + 11, e.done ? FAINT : MUTED, false);
+				g.drawString(font, RedemptionHud.fit(font, "„" + e.input + "“", cr - 6 - tx), tx, y + 11, e.done ? de.loothub.client.Palette.c(FAINT) : de.loothub.client.Palette.c(MUTED), false);
 			}
-			g.drawString(font, when, whenX, y + 2, FAINT, false);
+			g.drawString(font, when, whenX, y + 2, de.loothub.client.Palette.c(FAINT), false);
 			if (e.done) {
 				g.fill(tx, y + 6, tx + Math.min(font.width(head), whenX - 8 - tx), y + 7, 0x80FFFFFF);
 			}

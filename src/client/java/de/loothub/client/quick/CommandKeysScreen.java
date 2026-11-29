@@ -105,7 +105,7 @@ public class CommandKeysScreen extends Screen {
 	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
 		g.fill(0, 0, width, height, 0xC0000000);
 		g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, Theme.bg(LoothubScreen.RED_DARK));
-		g.fill(px, py, px + pw, py + ph, Theme.bg(0xF0140B0D));
+		g.fill(px, py, px + pw, py + ph, Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 	}
 

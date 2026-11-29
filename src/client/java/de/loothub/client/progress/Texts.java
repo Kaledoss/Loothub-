@@ -110,7 +110,7 @@ final class Texts {
 				int g = (int) (0x8C + (0xD8 - 0x8C) * t);
 				yield 0xFFFF0000 | (g << 8) | 0x30;
 			}
-			default -> 0xFF7A6A6C;
+			default -> de.loothub.client.Palette.c(0xFF7A6A6C);
 		};
 	}
 

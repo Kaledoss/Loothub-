@@ -394,19 +394,19 @@ public class MarketScreen extends LoothubScreen {
 	private void renderList(GuiGraphics g, int mx, int my) {
 		// Spaltenköpfe
 		int hy = listY - 12;
-		g.drawString(font, Component.translatable("loothub.market.col.item"), listX + 26, hy, FAINT, false);
+		g.drawString(font, Component.translatable("loothub.market.col.item"), listX + 26, hy, de.loothub.client.Palette.c(FAINT), false);
 		String[] heads = {"loothub.tooltip.buy", "loothub.tooltip.sell", "loothub.market.col.orders"};
 		for (int i = 0; i < 3; i++) {
 			Component h = Component.translatable(heads[i]);
-			g.drawString(font, h, colRight(i) - font.width(h), hy, FAINT, false);
+			g.drawString(font, h, colRight(i) - font.width(h), hy, de.loothub.client.Palette.c(FAINT), false);
 		}
-		g.fill(listX, listY - 2, listX + listW, listY - 1, de.loothub.client.Theme.bg(0xFF8E1F26));
+		g.fill(listX, listY - 2, listX + listW, listY - 1, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xFF8E1F26)));
 
 		if (filtered.isEmpty()) {
 			Component msg = MarketPrices.hasData()
 					? Component.translatable("loothub.screen.no_results")
 					: Component.translatable("loothub.tooltip.loading");
-			centered(g, msg, listX + listW / 2, listY + 10, FAINT);
+			centered(g, msg, listX + listW / 2, listY + 10, de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 
@@ -445,17 +445,17 @@ public class MarketScreen extends LoothubScreen {
 				g.drawString(font, (r.open() ? "▾ " : "▸ ") + title, listX + 8, y + 5, r.group().equals(FAV) ? GOLD : TEXT, false);
 				String count = Component.translatable(r.count() == 1 ? "loothub.market.count.one" : "loothub.market.count",
 						r.count()).getString();
-				g.drawString(font, count, rightEdge - 8 - font.width(count), y + 5, FAINT, false);
+				g.drawString(font, count, rightEdge - 8 - font.width(count), y + 5, de.loothub.client.Palette.c(FAINT), false);
 				continue;
 			}
 			Listing l = r.listing();
 			if (hovered) {
 				hoveredListing = l;
 			}
-			int bg = hovered ? 0x30E23B3B : (stripe++ % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF);
+			int bg = hovered ? de.loothub.client.Palette.c(0x30E23B3B) : (stripe++ % 2 == 0 ? 0x14FFFFFF : 0x08FFFFFF);
 			g.fill(listX, y, rightEdge, y + h - 1, bg);
 			boolean fav = favIds.contains(l.material());
-			g.drawString(font, fav ? "★" : "☆", listX + 4, y + 6, fav ? GOLD : 0xFF4A3A3C, false);
+			g.drawString(font, fav ? "★" : "☆", listX + 4, y + 6, fav ? GOLD : de.loothub.client.Palette.c(0xFF4A3A3C), false);
 			g.renderItem(stack(l), listX + 16, y + 2);
 			int nameMax = colRight(0) - 70 - (listX + 36);
 			g.drawString(font, ellipsize(name(l), nameMax), listX + 36, y + 6, TEXT, false);
@@ -464,9 +464,9 @@ public class MarketScreen extends LoothubScreen {
 			String buyText = buy.available() ? Fmt.compact(buy.price()) + " $" : "–";
 			String sellText = sell.available() ? Fmt.compact(sell.price()) + " $" : "–";
 			String orders = (buy.available() ? buy.activeOrders() : 0) + " / " + (sell.available() ? sell.activeOrders() : 0);
-			g.drawString(font, buyText, colRight(0) - font.width(buyText), y + 6, buy.available() ? GOLD : FAINT, false);
-			g.drawString(font, sellText, colRight(1) - font.width(sellText), y + 6, sell.available() ? GREEN : FAINT, false);
-			g.drawString(font, orders, colRight(2) - font.width(orders), y + 6, FAINT, false);
+			g.drawString(font, buyText, colRight(0) - font.width(buyText), y + 6, buy.available() ? GOLD : de.loothub.client.Palette.c(FAINT), false);
+			g.drawString(font, sellText, colRight(1) - font.width(sellText), y + 6, sell.available() ? GREEN : de.loothub.client.Palette.c(FAINT), false);
+			g.drawString(font, orders, colRight(2) - font.width(orders), y + 6, de.loothub.client.Palette.c(FAINT), false);
 		}
 		g.disableScissor();
 
@@ -505,14 +505,14 @@ public class MarketScreen extends LoothubScreen {
 		Listing l = selected();
 		if (l == null) {
 			centered(g, Component.translatable("loothub.screen.select_hint"),
-					detailX + detailW / 2, detailY + detailH / 2, FAINT);
+					detailX + detailW / 2, detailY + detailH / 2, de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 
 		// Kopf: Icon, Name, Kategorie
 		g.renderItem(stack(l), detailX + 6, detailY + 6);
 		g.drawString(font, ellipsize(name(l), detailW - 34), detailX + 28, detailY + 6, TEXT, false);
-		g.drawString(font, ellipsize(prettify(l.category()), detailW - 34), detailX + 28, detailY + 16, FAINT, false);
+		g.drawString(font, ellipsize(prettify(l.category()), detailW - 34), detailX + 28, detailY + 16, de.loothub.client.Palette.c(FAINT), false);
 
 		// Aktuelle Preise
 		int py = detailY + 28;
@@ -528,7 +528,7 @@ public class MarketScreen extends LoothubScreen {
 					? Component.translatable("loothub.screen.history_error")
 					: Component.translatable("loothub.screen.history_loading");
 			centered(g, msg, chartX + chartW / 2, chartY + chartH / 2 - 4,
-					MarketHistory.hasError(l.material()) ? RED : FAINT);
+					MarketHistory.hasError(l.material()) ? RED : de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 		renderChart(g, points, mx, my);
@@ -537,10 +537,10 @@ public class MarketScreen extends LoothubScreen {
 	/** Zeichnet "Label: Preis" und gibt die x-Position hinter dem Text zurück. */
 	private int drawPrice(GuiGraphics g, int x, int y, String labelKey, Side side, int color) {
 		Component label = Component.translatable(labelKey).append(": ");
-		g.drawString(font, label, x, y, MUTED, false);
+		g.drawString(font, label, x, y, de.loothub.client.Palette.c(MUTED), false);
 		x += font.width(label);
 		String value = side.available() ? Fmt.money(side.price()) : "–";
-		g.drawString(font, value, x, y, side.available() ? color : FAINT, false);
+		g.drawString(font, value, x, y, side.available() ? color : de.loothub.client.Palette.c(FAINT), false);
 		return x + font.width(value);
 	}
 
@@ -571,7 +571,7 @@ public class MarketScreen extends LoothubScreen {
 		}
 		if (hiIdx < 0 || loIdx < 0) {
 			centered(g, Component.translatable("loothub.screen.no_history"),
-					chartX + chartW / 2, chartY + chartH / 2 - 4, FAINT);
+					chartX + chartW / 2, chartY + chartH / 2 - 4, de.loothub.client.Palette.c(FAINT));
 			return;
 		}
 
@@ -634,7 +634,7 @@ public class MarketScreen extends LoothubScreen {
 				g.fill(dx, gy, Math.min(dx + 3, right), gy + 1, GRID);
 			}
 			String label = Fmt.compact(yMin + (yMax - yMin) * i / 4.0) + " $";
-			g.drawString(font, label, left - 5 - font.width(label), gy - 4, FAINT, false);
+			g.drawString(font, label, left - 5 - font.width(label), gy - 4, de.loothub.client.Palette.c(FAINT), false);
 		}
 
 		int[] xs = new int[n];
@@ -710,7 +710,7 @@ public class MarketScreen extends LoothubScreen {
 				Point p = pts.get(i);
 				if (p.hasAvg()) {
 					int y = toY(p.avg(), yMin, yMax, top, bottom);
-					g.fill(xs[i] - 1, y - 1, xs[i] + 2, y + 2, 0xFF1A1012);
+					g.fill(xs[i] - 1, y - 1, xs[i] + 2, y + 2, de.loothub.client.Palette.c(0xFF1A1012));
 					g.fill(xs[i], y, xs[i] + 1, y + 1, GOLD);
 				}
 			}
@@ -728,8 +728,8 @@ public class MarketScreen extends LoothubScreen {
 		for (int i = n - 1; i >= 0; i -= every) {
 			String d = Fmt.date(pts.get(i).time(), interval.showTime());
 			int dateX = Mth.clamp(xs[i] - font.width(d) / 2, left, right - font.width(d));
-			g.fill(xs[i], bottom, xs[i] + 1, bottom + 2, FAINT);
-			g.drawString(font, d, dateX, bottom + 4, i == hover ? TEXT : FAINT, false);
+			g.fill(xs[i], bottom, xs[i] + 1, bottom + 2, de.loothub.client.Palette.c(FAINT));
+			g.drawString(font, d, dateX, bottom + 4, i == hover ? TEXT : de.loothub.client.Palette.c(FAINT), false);
 		}
 
 		// Hover: gestrichelte Hilfslinie, hervorgehobener Punkt, Details
@@ -776,7 +776,7 @@ public class MarketScreen extends LoothubScreen {
 
 	private int legend(GuiGraphics g, int x, int y, String labelKey, String value, int color) {
 		Component label = Component.translatable(labelKey).append(": ");
-		g.drawString(font, label, x, y, MUTED, false);
+		g.drawString(font, label, x, y, de.loothub.client.Palette.c(MUTED), false);
 		x += font.width(label);
 		g.drawString(font, value, x, y, color, false);
 		return x + font.width(value);

@@ -257,7 +257,7 @@ final class DulliScreen extends ArcadeScreen {
 		for (int i = 0; i < MAG; i++) {
 			int x = fx + fw - 8 - i * 7, y = fy + fh - 14;
 			boolean full = i < ammo;
-			g.fill(x, y, x + 4, y + 10, full ? 0xFFE23B3B : 0x60000000);
+			g.fill(x, y, x + 4, y + 10, full ? de.loothub.client.Palette.c(0xFFE23B3B) : 0x60000000);
 			g.fill(x, y, x + 4, y + 3, full ? 0xFFF2C14E : 0x40000000);
 		}
 		if (ammo == 0 && reloadTicks == 0 && started && !over) {
