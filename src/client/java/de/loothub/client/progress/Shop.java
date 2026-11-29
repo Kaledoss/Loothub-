@@ -22,12 +22,22 @@ public final class Shop {
 	/** Haustiere aus dem Shop. */
 	public static final Map<String, String> PETS = Map.of("p_phoenix", "phoenix", "p_golddragon", "golddragon", "p_xmaspenguin",
 			"xmaspenguin", "p_chick", "chick", "p_bat", "bat", "p_parrot", "parrot", "p_starbear", "starbear", "p_crownbear", "crownbear");
+	/** Mützen für Mini-Mes und Haustiere: Artikel „h_<mütze>“. */
+	public static String hatItem(String hat) {
+		return "h_" + hat;
+	}
+
+	/** Darf diese Mütze gewählt werden (gekauft)? */
+	public static boolean hatAllowed(String hat) {
+		return hat == null || hat.isEmpty() || owned(hatItem(hat));
+	}
+
 	/** Augen-Effekte aus dem Shop. */
 	public static final Map<String, String> EYES = Map.of("e_rainbow", "rainbow");
 
 	/** Shop-Artikel, die ein Cosmetic freischalten (nicht Titel/Abzeichen)? */
 	public static boolean isCosmetic(String id) {
-		return STEPS.containsKey(id) || CROWNS.containsKey(id) || PETS.containsKey(id) || EYES.containsKey(id);
+		return STEPS.containsKey(id) || CROWNS.containsKey(id) || PETS.containsKey(id) || EYES.containsKey(id) || id.startsWith("h_");
 	}
 
 	private Shop() {

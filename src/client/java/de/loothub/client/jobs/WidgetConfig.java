@@ -155,6 +155,9 @@ public final class WidgetConfig {
 	public boolean petReactions = true;
 	/** Feiertags-Effekte um dich und deine Begleiter. */
 	public boolean holidayEffects = true;
+	/** Mütze der Mini-Mes bzw. der Haustiere ("" = keine; Haustiere tragen dann zur Jahreszeit eine passende). */
+	public String miniMeHat = "";
+	public String petHat = "";
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */
 	public int miniMeLife = 100;
 	/** Charakter je Mini-Me, mit Komma je Platz (playful, shy, brave, lazy, curious; leer = normal). */

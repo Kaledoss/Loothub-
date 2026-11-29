@@ -621,6 +621,9 @@ const LH_Q = {
 };
 const LH_Q_POINTS = [[10, 20, 40], [100, 175, 300]];
 // Feiertage: eine kleine Tages-Quest (gilt nur an diesem Tag), dazu Effekte an Mini-Mes und Haustieren in der Mod
+// Glücksrad am Wochenende: Felder [Taler oder "hat", Gewicht]; einmal je Wochenende (Sa/So, deutsche Zeit)
+const LH_WHEEL = [[25, 30], [50, 24], [75, 16], [100, 12], [150, 8], [250, 5], [500, 2], ["hat", 3]];
+function lhWeekendOn(now) { const wd = new Date(now + lhTz(now)).getUTCDay(); return wd === 0 || wd === 6; }
 const LH_HOLIDAY_REWARD = 75;
 function lhEaster(y) {
 	// Ostersonntag (Gauß/Meeus): Monat 1–12, Tag
@@ -962,6 +965,10 @@ const LH_SHOP = [
 	["c_cherry", "steps", 3000], ["c_glow", "steps", 4000], ["c_totem", "steps", 8000], ["c_rainbow", "steps", 14000],
 	["k_flower", "crown", 4000], ["k_ice", "crown", 6000], ["k_nether", "crown", 9000], ["k_halo", "crown", 18000],
 	["e_rainbow", "eyes", 8000],
+	// Mützen für Mini-Mes und Haustiere
+	["h_beanie", "hat", 1500], ["h_bow", "hat", 1500], ["h_party", "hat", 2000], ["h_catears", "hat", 2000],
+	["h_chef", "hat", 2500], ["h_tophat", "hat", 3000], ["h_cowboy", "hat", 3000], ["h_mushroom", "hat", 3000],
+	["h_gradcap", "hat", 3000], ["h_propeller", "hat", 3500], ["h_wizard", "hat", 4000], ["h_pirate", "hat", 4000],
 	["p_phoenix", "pet", 20000], ["p_golddragon", "pet", 25000], ["p_starbear", "pet", 5000], ["p_crownbear", "pet", 7500],
 	// Geheimniskrämer: alle Geheimnisse gefunden
 	["a_secrets", "title", 0, { secrets: true }],
@@ -971,15 +978,19 @@ const LH_SHOP = [
 	// Winter-Saison (1. Dezember bis 6. Januar)
 	["t_snowking", "title", 4000, { season: "winter" }], ["c_candy", "steps", 5000, { season: "winter" }],
 	["k_holly", "crown", 6000, { season: "winter" }], ["p_xmaspenguin", "pet", 15000, { season: "winter" }],
+	["h_santa", "hat", 3000, { season: "winter" }], ["h_antlers", "hat", 3500, { season: "winter" }],
 	// Ostern (20. März bis 20. April)
 	["t_eggseeker", "title", 3000, { season: "easter" }], ["c_eggs", "steps", 4000, { season: "easter" }],
 	["k_easter", "crown", 6000, { season: "easter" }], ["p_chick", "pet", 12000, { season: "easter" }],
+	["h_bunny", "hat", 3000, { season: "easter" }],
 	// Sommer (21. Juni bis 31. August)
 	["t_sunseeker", "title", 3000, { season: "summer" }], ["c_bubbles", "steps", 4000, { season: "summer" }],
 	["k_shell", "crown", 6000, { season: "summer" }], ["p_parrot", "pet", 12000, { season: "summer" }],
+	["h_straw", "hat", 2500, { season: "summer" }],
 	// Halloween (15. Oktober bis 2. November)
 	["t_pumpkinking", "title", 4000, { season: "halloween" }], ["c_spooky", "steps", 5000, { season: "halloween" }],
 	["k_pumpkin", "crown", 6000, { season: "halloween" }], ["p_bat", "pet", 15000, { season: "halloween" }],
+	["h_witch", "hat", 3500, { season: "halloween" }],
 	// Ruhmestitel: nicht kaufbar, bei „Legendär“ (letzte Stufe) einer Heldentat
 	...["blocks", "placed", "picked", "mobs", "fish", "play", "treasures", "jobmoney", "jumps", "dquests", "wquests", "login"]
 		.map((st) => [`a_${st}`, "title", 0, { ach: st }]),
@@ -1081,6 +1092,9 @@ function lhColExcluded(kind, id) {
 // Cosmetics aus dem Shop: Eintrag in den Cosmetics → Wert → nötiger Shop-Artikel (Haustiere je Platz, durch Kommas getrennt)
 const LH_PETS_SHOP = { phoenix: "p_phoenix", golddragon: "p_golddragon", xmaspenguin: "p_xmaspenguin", chick: "p_chick", bat: "p_bat",
 	parrot: "p_parrot", starbear: "p_starbear", crownbear: "p_crownbear" };
+// Mützen: jede Mütze braucht ihren Shop-Artikel „h_<mütze>“
+const LH_HATS_SHOP = Object.fromEntries(["tophat", "wizard", "party", "cowboy", "beanie", "pirate", "chef", "propeller", "mushroom",
+	"gradcap", "straw", "santa", "witch", "bow", "catears", "bunny", "antlers"].map((h) => [h, "h_" + h]));
 const LH_COSM_ITEMS = {
 	footsteps: { hearts: "c_hearts", notes: "c_notes", snow: "c_snow", magic: "c_magic", soul: "c_soul", stars: "c_stars",
 		cherry: "c_cherry", glow: "c_glow", totem: "c_totem", rainbow: "c_rainbow", candy: "c_candy",
@@ -1090,13 +1104,15 @@ const LH_COSM_ITEMS = {
 	eyes: { rainbow: "e_rainbow" },
 	pets: LH_PETS_SHOP,
 	headpets: LH_PETS_SHOP,
+	minimehat: LH_HATS_SHOP,
+	pethat: LH_HATS_SHOP,
 };
 const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "placed", "picked", "dropped", "mobs", "fish", "play", "jobday"];
 
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 20;
+const WORKER_VERSION = 21;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1560,6 +1576,11 @@ function lhView(row, d, extra, now) {
 			const first = (new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)).getUTCDay() + 6) % 7; // 0 = Montag
 			const days = d.cal && d.cal.m === lhMonthId(now) ? d.cal.days : [];
 			return { y: t.getUTCFullYear(), mon: t.getUTCMonth() + 1, today: t.getUTCDate(), dim, first, days, tiers: LH_CAL_TIERS };
+		})(),
+		wheel: (() => {
+			const total = LH_WHEEL.reduce((a, x) => a + x[1], 0), w = d.wheel && d.wheel.week === week ? d.wheel : null;
+			return { open: lhWeekendOn(now), done: !!w, i: w ? w.i : -1, p: w ? w.p : 0, item: w ? w.item : "",
+				segs: LH_WHEEL.map((x) => String(x[0])), odds: LH_WHEEL.map((x) => Math.round(x[1] * 1000 / total) / 10) };
 		})(),
 		holiday: (() => {
 			const hol = lhHoliday(now);
@@ -2076,6 +2097,27 @@ async function lhHandle(request, env) {
 				const amount = 5 + Math.floor(Math.random() * 21);
 				row.points = (row.points || 0) + amount;
 				extra.news.push({ k: "petgift", p: amount });
+			}
+		} else if (p.op === "wheel") {
+			// Glücksrad: einmal je Wochenende drehen
+			const week = lhWeekId(now);
+			extra = { news: [] };
+			if (!lhWeekendOn(now)) error = "closed";
+			else if (d.wheel && d.wheel.week === week) error = "done";
+			else {
+				const total = LH_WHEEL.reduce((a, x) => a + x[1], 0);
+				let r = Math.random() * total, i = 0;
+				while (i < LH_WHEEL.length - 1 && r >= LH_WHEEL[i][1]) { r -= LH_WHEEL[i][1]; i++; }
+				let p2 = 0, item = "";
+				if (LH_WHEEL[i][0] === "hat") {
+					// eine noch fehlende (nicht saisonale) Mütze; hat man alle, gibt es 250 Taler
+					const free = LH_SHOP.filter(([id, kind, , ex]) => kind === "hat" && !(ex && ex.season) && !d.owned.includes(id)).map((x) => x[0]);
+					if (free.length) { item = free[Math.floor(Math.random() * free.length)]; d.owned.push(item); }
+					else { i = LH_WHEEL.findIndex((x) => x[0] === 250); p2 = 250; }
+				} else p2 = LH_WHEEL[i][0];
+				if (p2) row.points = (row.points || 0) + p2;
+				d.wheel = { week, i, p: p2, item };
+				extra.news.push({ k: "wheel", i, p: p2, item });
 			}
 		} else if (p.op === "quiz") {
 			const day = lhDayId(now), q = lhQuizDay(day), a = Math.trunc(Number(p.a));

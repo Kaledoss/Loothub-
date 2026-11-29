@@ -84,6 +84,9 @@ public final class Cosmetics {
 	public static final String HEAD_SKINS = "headskins";
 	/** Level der folgenden Haustiere je Platz, z. B. "3,5" (andere sehen die Größe). */
 	public static final String PET_LEVELS = "petlevels";
+	/** Mütze der Mini-Mes bzw. der Haustiere (aus dem Loothub-Shop). */
+	public static final String MINI_HAT = "minimehat";
+	public static final String PET_HAT = "pethat";
 	/** Flügel-Stile (Textur textures/entity/wing_<stil>.png). */
 	public static final List<String> WING_STYLES = List.of("dragon", "devil", "angel", "drake");
 
@@ -431,6 +434,8 @@ public final class Cosmetics {
 		putOwn(mine, values, HEAD_PETS, cfg.headPets == null || cfg.headPets.replace(",", "").isBlank() ? "" : cfg.headPets);
 		putOwn(mine, values, HEAD_SKINS, cfg.headSkins == null || cfg.headSkins.replace(",", "").isBlank() ? "" : cfg.headSkins);
 		putOwn(mine, values, MINI_TRAITS, cfg.miniMeTraits == null || cfg.miniMeTraits.replace(",", "").isBlank() ? "" : cfg.miniMeTraits);
+		putOwn(mine, values, MINI_HAT, Hats.known(cfg.miniMeHat) ? cfg.miniMeHat : "");
+		putOwn(mine, values, PET_HAT, Hats.known(cfg.petHat) ? cfg.petHat : "");
 		if (cfg.crown) {
 			mine.add(CROWN);
 			putOwn(mine, values, CROWN_STYLE, cfg.crownStyle);
@@ -566,6 +571,20 @@ public final class Cosmetics {
 		String[] parts = raw.split(",", -1);
 		String s = slot < parts.length ? parts[slot].strip().toLowerCase(Locale.ROOT) : "";
 		return PET_SKINS.containsKey(s) ? s : null;
+	}
+
+	/** Gewählte Mütze der Mini-Mes, oder null. */
+	public static String miniHat(Object state) {
+		String v = raw(state, MINI_HAT);
+		v = v == null ? null : v.strip().toLowerCase(Locale.ROOT);
+		return Hats.known(v) ? v : null;
+	}
+
+	/** Mütze der Haustiere: gewählte, sonst die zur Jahreszeit, oder null. */
+	public static String petHat(Object state) {
+		String v = raw(state, PET_HAT);
+		v = v == null ? null : v.strip().toLowerCase(Locale.ROOT);
+		return Hats.known(v) ? v : Hats.seasonal();
 	}
 
 	/** Stil der Krone („“ = Gold). */

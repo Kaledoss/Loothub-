@@ -258,6 +258,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 				PetMood.apply(poseStack, slot, t); // freut sich / erschrickt
 			}
 			poseStack.scale(scale, scale, scale);
+			hatNext = Cosmetics.petHat(state);
 			switch (type) {
 				case "slime" -> {
 					float sx = 1.0F + squish * 0.5F;
@@ -269,6 +270,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 							OverlayTexture.NO_OVERLAY, 0, null);
 					collector.submitModel(slimeOuter, s, poseStack, RenderTypes.entityTranslucent(SLIME_TEX), light,
 							OverlayTexture.NO_OVERLAY, 0, null);
+					slimeHat(poseStack, collector, s);
 				}
 				case "allay" -> submit(collector, poseStack, allay, base(new AllayRenderState(), t, 0.4F), ALLAY_TEX);
 				case "bee" -> {
@@ -435,6 +437,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			poseStack.mulPose(Axis.YP.rotationDegrees(turn));
 			poseStack.scale(scale, scale, scale);
 		}
+		hatNext = Cosmetics.petHat(state);
 		switch (type) {
 			case "slime" -> {
 				SlimeRenderState s = base(new SlimeRenderState(), t, 0.0F);
@@ -443,6 +446,7 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 						OverlayTexture.NO_OVERLAY, 0, null);
 				collector.submitModel(slimeOuter, s, poseStack, RenderTypes.entityTranslucent(SLIME_TEX), light,
 						OverlayTexture.NO_OVERLAY, 0, null);
+				slimeHat(poseStack, collector, s);
 			}
 			case "allay" -> submit(collector, poseStack, allay, base(new AllayRenderState(), t, 0.0F), ALLAY_TEX);
 			case "bee" -> {
@@ -516,10 +520,28 @@ public final class PetsLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		poseStack.popPose();
 	}
 
+	/** Mütze für das nächste gezeichnete Haustier (wird beim Zeichnen verbraucht), oder null. */
+	private static String hatNext;
+
 	private static <S extends LivingEntityRenderState> void submit(SubmitNodeCollector collector, PoseStack poseStack,
 			EntityModel<? super S> model, S state, Identifier texture) {
 		collector.submitModel(model, state, poseStack, RenderTypes.entityTranslucent(texture), 0xF000F0,
 				OverlayTexture.NO_OVERLAY, 0, null);
+		if (hatNext != null) {
+			String hat = hatNext;
+			hatNext = null; // Schaf: Wolle wird extra gezeichnet – die Mütze nur einmal
+			model.setupAnim(state); // Pose jetzt schon ausrechnen, damit die Mütze am Kopf sitzt
+			Hats.onModel(poseStack, collector, 0xF000F0, model, hat);
+		}
+	}
+
+	private void slimeHat(PoseStack poseStack, SubmitNodeCollector collector, SlimeRenderState s) {
+		if (hatNext != null) {
+			String hat = hatNext;
+			hatNext = null;
+			slimeOuter.setupAnim(s);
+			Hats.onModel(poseStack, collector, 0xF000F0, slimeOuter, hat);
+		}
 	}
 
 	private static <S extends LivingEntityRenderState> S base(S s, float t, float walk) {

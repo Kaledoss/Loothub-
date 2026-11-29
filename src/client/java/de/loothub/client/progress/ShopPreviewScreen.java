@@ -70,6 +70,13 @@ public class ShopPreviewScreen extends Screen {
 			}
 			case "eyes" -> pv.put(de.loothub.client.cosmetics.Cosmetics.EYES, Shop.EYES.get(id));
 			case "pet" -> pv.put(de.loothub.client.cosmetics.Cosmetics.PETS, Shop.PETS.get(id) + "," + Shop.PETS.get(id) + ",");
+			case "hat" -> {
+				// Mütze auf eigenen Haustieren (ohne eigene: Pinguin und Wolf als Modell)
+				String own = de.loothub.client.jobs.WidgetConfig.get().pets;
+				pv.put(de.loothub.client.cosmetics.Cosmetics.PETS, own == null || own.replace(",", "").isBlank() ? "penguin,wolf," : own);
+				pv.put(de.loothub.client.cosmetics.Cosmetics.PET_HAT, id.substring(2));
+				pv.put(de.loothub.client.cosmetics.Cosmetics.MINI_HAT, id.substring(2));
+			}
 			default -> {
 				return;
 			}

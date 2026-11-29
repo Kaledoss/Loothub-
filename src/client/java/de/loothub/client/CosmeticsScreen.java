@@ -258,6 +258,17 @@ public class CosmeticsScreen extends LoothubScreen {
 				sections.add(new Section(y, 42, "loothub.cosmetics.holiday", "loothub.cosmetics.holiday.desc"));
 				y += 42 + GAP;
 
+				// Mützen für Mini-Mes und Haustiere (aus dem Loothub-Shop)
+				String[] hatOpts = java.util.stream.Stream.concat(java.util.stream.Stream.of(""),
+						de.loothub.client.cosmetics.Hats.ALL.stream().filter(de.loothub.client.progress.Shop::hatAllowed))
+						.toArray(String[]::new);
+				dropdown(descX, y + 30, ddWidth() + 30, Component.translatable("loothub.cosmetics.hat.mini").getString(), hatOpts,
+						"loothub.hat.", () -> c.miniMeHat == null ? "" : c.miniMeHat, v -> c.miniMeHat = v);
+				dropdown(descX, y + 50, ddWidth() + 30, Component.translatable("loothub.cosmetics.hat.pet").getString(), hatOpts,
+						"loothub.hat.", () -> c.petHat == null ? "" : c.petHat, v -> c.petHat = v);
+				sections.add(new Section(y, 74, "loothub.cosmetics.hat", "loothub.cosmetics.hat.desc"));
+				y += 74 + GAP;
+
 				// Haustier-Level (nur Anzeige)
 				petLevelY = y + 30;
 				sections.add(new Section(y, 30 + Cosmetics.MAX_PETS * 22 + 4, "loothub.petlevel.title", "loothub.petlevel.desc"));

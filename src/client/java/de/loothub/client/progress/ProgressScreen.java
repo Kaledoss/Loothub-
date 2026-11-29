@@ -423,6 +423,22 @@ public class ProgressScreen extends LoothubScreen {
 					Component.translatable("loothub.lh.q.today_only"), y);
 			y = quests(g, one, y, "h") + 6;
 		}
+		// Wochenende: Glücksrad
+		if (s.has("wheel") && s.get("wheel").isJsonObject() && s.getAsJsonObject("wheel").get("open").getAsBoolean()) {
+			JsonObject w = s.getAsJsonObject("wheel");
+			boolean done = w.get("done").getAsBoolean();
+			y = section(g, Component.translatable("loothub.wheel.title"), Component.translatable("loothub.wheel.weekend"), y);
+			Component text = !done ? Component.translatable("loothub.wheel.ready")
+					: !w.get("item").getAsString().isEmpty() ? Component.translatable("loothub.wheel.won.hat", Shop.name(w.get("item").getAsString()))
+					: Component.translatable("loothub.wheel.won.taler", w.get("p").getAsInt());
+			g.drawString(font, text, cl + 8, y + 4, done ? MUTED : TEXT, false);
+			int bw = 74, bx = cr - bw;
+			Component label = Component.translatable(done ? "loothub.wheel.look" : "loothub.wheel.spin");
+			g.fill(bx, y + 1, cr, y + 15, done ? 0xFF4A3A3C : 0xFFE23B3B);
+			g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, TEXT, false);
+			hits.add(new Hit(bx, y + 1, bw, 14, () -> minecraft.setScreen(new WheelScreen(this)), null));
+			y += 24;
+		}
 		JsonObject slot = s.getAsJsonObject("slot");
 		y = section(g, Component.translatable("loothub.lh.q.slot"),
 				Component.translatable("loothub.lh.q.new_in", Texts.left(slot.get("ends").getAsLong() - now)), y);
@@ -1196,7 +1212,7 @@ public class ProgressScreen extends LoothubScreen {
 			}
 			y += 6;
 		}
-		for (String kind : new String[]{"freeze", "title", "tcolor", "badge", "fame", "steps", "crown", "eyes", "pet"}) {
+		for (String kind : new String[]{"freeze", "title", "tcolor", "badge", "fame", "steps", "crown", "eyes", "pet", "hat"}) {
 			List<JsonArray> items = new ArrayList<>();
 			for (JsonElement e : shop) {
 				JsonArray a = e.getAsJsonArray();
@@ -1213,7 +1229,7 @@ public class ProgressScreen extends LoothubScreen {
 			if (items.isEmpty()) {
 				continue; // ältere Server-Version ohne diese Artikel
 			}
-			boolean cosmetic = kind.equals("steps") || kind.equals("crown") || kind.equals("eyes") || kind.equals("pet");
+			boolean cosmetic = kind.equals("steps") || kind.equals("crown") || kind.equals("eyes") || kind.equals("pet") || kind.equals("hat");
 			y = section(g, Component.translatable("loothub.lh.shop.section." + kind),
 					cosmetic ? Component.translatable("loothub.lh.shop.steps.hint")
 							: kind.equals("fame") ? Component.translatable("loothub.lh.shop.fame.hint") : null, y);
@@ -1250,7 +1266,7 @@ public class ProgressScreen extends LoothubScreen {
 		}
 		final int price = cost;
 		boolean owned = Shop.owned(id);
-		boolean cosmetic = kind.equals("steps") || kind.equals("crown") || kind.equals("eyes") || kind.equals("pet");
+		boolean cosmetic = kind.equals("steps") || kind.equals("crown") || kind.equals("eyes") || kind.equals("pet") || kind.equals("hat");
 		if (kind.equals("freeze")) {
 			// verbrauchbar: immer kaufbar, Anzahl daneben
 			int have = s.getAsJsonObject("login").has("freeze") ? s.getAsJsonObject("login").get("freeze").getAsInt() : 0;
