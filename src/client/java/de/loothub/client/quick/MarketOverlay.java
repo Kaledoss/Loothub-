@@ -37,7 +37,7 @@ import de.loothub.client.mixin.SlotAccessor;
 public final class MarketOverlay {
 	private static final int PAD = 8, HEAD = 22, INV_GAP = 16;
 	private static final int FRAME_BG = 0xF60F0A0B, FRAME_EDGE = 0xFF4A161B, TITLE_BG = 0xFF170C0E, GOLD = 0xFFF2C14E,
-			de.loothub.client.Palette.c(MUTED) = de.loothub.client.Palette.c(0xFFB9A9AB), RED = de.loothub.client.Palette.c(0xFFE23B3B);
+			MUTED = 0xFFB9A9AB, RED = 0xFFE23B3B;
 	private static final Pattern PRICE = Pattern.compile(
 			"(Kaufpreis|Verkaufspreis|Preis pro Item|Preis|Sofortkaufpreis|Aktuelles Gebot|Startgebot|Mindestgebot)\\s*:\\s*([\\d.,]+)\\s*\\$");
 

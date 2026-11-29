@@ -43,7 +43,7 @@ final class StatsChart {
 	private static int back;
 
 	private static final int GOLD = 0xFFFFD66B, RED = 0xFFE23B3B, BAR = 0xFF7A2A31, TEXT = 0xFFE8D8DA, MUTED = 0xFFB9A9AB,
-			de.loothub.client.Palette.c(FAINT) = de.loothub.client.Palette.c(0xFF7A6A6C), GRID = 0xFF2E2124, TILE = 0xFF241A1C;
+			FAINT = 0xFF7A6A6C, GRID = 0xFF2E2124, TILE = 0xFF241A1C;
 
 	/** Gerechnete Werte (je Balken) und wofür sie gelten. */
 	private static double[] values = new double[0];
