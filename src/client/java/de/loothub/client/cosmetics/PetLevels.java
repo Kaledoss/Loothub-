@@ -189,7 +189,7 @@ public final class PetLevels {
 		}
 		// Funkeln (Lv 7) bzw. Goldglanz (Lv 10): ab und zu ein paar Funken um dich
 		int best = ownBest;
-		if (best >= SPARKLE && mc.level != null && now - sparkleAt > (best >= GOLD ? 1_500L : 3_000L)) {
+		if (best >= SPARKLE && mc.level != null && now - sparkleAt > (best >= GOLD ? 1_500L : 3_000L) && !FirstPerson.hideOwnParticles()) {
 			sparkleAt = now;
 			var r = mc.level.random;
 			for (int i = 0; i < (best >= GOLD ? 4 : 2); i++) {
@@ -211,7 +211,7 @@ public final class PetLevels {
 		c.save();
 		PetMood.joyQuiet();
 		var r = mc.level.random;
-		for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < (FirstPerson.hideOwnParticles() ? 0 : 10); i++) {
 			mc.level.addParticle(ParticleTypes.HAPPY_VILLAGER, mc.player.getX() + (r.nextDouble() - 0.5) * 1.5,
 					mc.player.getY() + 0.2 + r.nextDouble(), mc.player.getZ() + (r.nextDouble() - 0.5) * 1.5, 0, 0.05, 0);
 		}

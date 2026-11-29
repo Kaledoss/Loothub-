@@ -66,7 +66,8 @@ public final class Holidays {
 		// Mitternacht an Neujahr: eine Minute lang kräftiges Feuerwerk
 		boolean midnight = "newyear".equals(h) && LocalTime.now().getHour() == 0 && LocalTime.now().getMinute() == 0;
 		for (Player p : mc.level.players()) {
-			if (p.distanceToSqr(mc.player) > 48 * 48 || (p != mc.player && !hasEntourage(p))) {
+			if (p.distanceToSqr(mc.player) > 48 * 48 || (p != mc.player && !hasEntourage(p))
+					|| (p == mc.player && FirstPerson.hideOwnParticles())) {
 				continue;
 			}
 			spawn(mc, p, h, midnight);

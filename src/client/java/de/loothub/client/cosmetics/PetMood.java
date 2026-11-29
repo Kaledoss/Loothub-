@@ -53,7 +53,7 @@ public final class PetMood {
 		lastHurt = hurt;
 		if (heartsPending) {
 			heartsPending = false;
-			if (on && System.currentTimeMillis() - joyAt < JOY_MS) {
+			if (on && System.currentTimeMillis() - joyAt < JOY_MS && !FirstPerson.hideOwnParticles()) {
 				var r = mc.level.random;
 				for (int i = 0; i < 6; i++) {
 					mc.level.addParticle(ParticleTypes.HEART, mc.player.getX() + (r.nextDouble() - 0.5) * 2.0,

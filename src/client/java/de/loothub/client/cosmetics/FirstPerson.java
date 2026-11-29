@@ -32,6 +32,15 @@ public final class FirstPerson {
 				&& !mc.player.isSleeping() && mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == mc.player;
 	}
 
+	/**
+	 * Partikel der eigenen Begleiter (Herzchen, Funkeln, Feiertags-Effekte …) weglassen? Ja in der Ego-Perspektive –
+	 * dort sieht man die Begleiter nicht –, außer „Cosmetics in der Ich-Ansicht“ ist an.
+	 */
+	public static boolean hideOwnParticles() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == mc.player && !active();
+	}
+
 	/** Ist das der unsichtbare eigene Spieler in der Ego-Perspektive? */
 	public static boolean is(Object state) {
 		return state != null && MARKED.contains(state);

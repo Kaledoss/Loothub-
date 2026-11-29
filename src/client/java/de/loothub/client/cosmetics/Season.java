@@ -201,7 +201,8 @@ public final class Season {
 		RandomSource r = mc.level.getRandom();
 		for (Player p : mc.level.players()) {
 			if (p.isInvisible() || p.isSpectator() || p.distanceToSqr(mc.player) > 32 * 32
-					|| !Cosmetics.playerHas(p, Cosmetics.MINI_ME) || r.nextInt(3) != 0) {
+					|| !Cosmetics.playerHas(p, Cosmetics.MINI_ME) || r.nextInt(3) != 0
+					|| (p == mc.player && FirstPerson.hideOwnParticles())) {
 				continue;
 			}
 			// kleiner Funkenregen schräg über dem Spieler
