@@ -1074,7 +1074,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 18;
+const WORKER_VERSION = 19;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1518,6 +1518,7 @@ function lhView(row, d, extra, now) {
 		})(),
 		dquests: d.dq || 0, wquests: d.wq || 0, jobday: Math.floor((d.jd && d.jd.best) || 0),
 		login: { cur: (d.login || {}).cur || 0, best: (d.login || {}).best || 0, freeze: d.freeze || 0 },
+		afkLimit: extra && extra.afkLimit ? extra.afkLimit : 0,
 		cal: (() => {
 			const t = new Date(now + lhTz(now));
 			const dim = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
@@ -1543,6 +1544,40 @@ async function lhResets(db) {
 
 /** Spieler-Zeile mit allen Ranglisten-Werten speichern. */
 let lhOp = "";
+
+/** AFK-Beobachtungen sammeln: letzte 200 Werte (Sekunden) und die letzten 10 Server-Texte. */
+async function lhAfkObserve(db, list, now) {
+	const cur = await db.prepare("SELECT v FROM lh_meta WHERE k = 'afk:obs'").first();
+	let o = { vals: [], texts: [], src: {} };
+	try { if (cur) o = JSON.parse(cur.v); } catch { /* neu */ }
+	for (const x of list.slice(0, 10)) {
+		const i = Math.round(Number(x && x.i));
+		if (!Number.isFinite(i) || i < 60 || i > 7200) continue;
+		const src = ["msg", "tab", "kick"].includes(x.s) ? x.s : "?";
+		o.vals.push({ i, s: src, at: now });
+		o.src[src] = (o.src[src] || 0) + 1;
+		if (typeof x.t === "string" && x.t.trim()) o.texts.push({ t: x.t.slice(0, 120), s: src, at: now });
+	}
+	o.vals = o.vals.slice(-200);
+	o.texts = o.texts.slice(-10);
+	await db.prepare("INSERT INTO lh_meta (k, v) VALUES ('afk:obs', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v")
+		.bind(JSON.stringify(o)).run();
+}
+
+/** Ermittelte AFK-Grenze: unteres Quartil der AFK-Meldungen (ohne Kicks), ab 5 Beobachtungen; sonst 0. */
+async function lhAfkLimit(db) {
+	try {
+		const cur = await db.prepare("SELECT v FROM lh_meta WHERE k = 'afk:obs'").first();
+		if (!cur) return { limit: 0, n: 0 };
+		const o = JSON.parse(cur.v);
+		const v = o.vals.filter((x) => x.s !== "kick").map((x) => x.i).sort((a, b) => a - b);
+		const kicks = o.vals.filter((x) => x.s === "kick").map((x) => x.i).sort((a, b) => a - b);
+		// Untätigkeit wird erst ab der letzten Bewegung gemessen – die echte Grenze liegt eher am unteren Rand
+		const limit = v.length >= 5 ? Math.round(v[Math.floor(v.length / 4)] / 10) * 10 : 0;
+		const kick = kicks.length >= 3 ? Math.round(kicks[Math.floor(kicks.length / 4)] / 10) * 10 : 0;
+		return { limit, n: v.length, kick, kicks: kicks.length, src: o.src, texts: o.texts };
+	} catch { return { limit: 0, n: 0 }; }
+}
 
 /** Verdacht auf Datenverlust festhalten (Admin-Übersicht zeigt es): lh_meta „loss:<zeit>:<uuid>“. */
 async function lhLoss(db, uuid, name, what) {
@@ -1842,7 +1877,8 @@ async function lhAdmin(db, env, p, now) {
 			losses = (((await db.prepare("SELECT k, v FROM lh_meta WHERE k LIKE 'loss:%' ORDER BY k DESC LIMIT 20").all()).results) || [])
 				.map((x) => ({ at: Number(x.k.split(":")[1]) || 0, ...JSON.parse(x.v) }));
 		} catch { /* keine */ }
-		return { ok: true, active7, active30, withFeat, versions: sorted(versions), features: sorted(features), recent: recent.slice(0, 50), usage, losses };
+		const afk = await lhAfkLimit(db);
+		return { ok: true, active7, active30, withFeat, versions: sorted(versions), features: sorted(features), recent: recent.slice(0, 50), usage, losses, afk };
 	}
 	// Feedback-Liste (Admin): Übersicht, einzelne Meldung (mit Bild), Status ändern, löschen
 	if (p.op === "admin_fb_list") {
@@ -1922,12 +1958,18 @@ async function lhHandle(request, env) {
 		// Admin-Übersicht: Version und eingeschaltete Funktionen merken
 		if (typeof p.ver === "string") d.ver = p.ver.slice(0, 40);
 		if (Array.isArray(p.feat)) d.feat = p.feat.filter((x) => typeof x === "string" && /^[A-Za-z0-9_]{1,40}$/.test(x)).slice(0, 200); // ältere Mod ohne Feature-Stand: nur Quests, die sie anzeigen kann
+		// AFK-Beobachtungen: nach wie vielen Sekunden Untätigkeit OPSUCHT jemanden als AFK gemeldet hat
+		if (Array.isArray(p.afk) && p.afk.length) {
+			try { await lhAfkObserve(db, p.afk, now); } catch { /* nächstes Mal */ }
+		}
 		// gefangene Fisch-Arten (Fisch|Größe|Seltenheit) für die gemeinsame Liste aller bekannten Fänge
 		try { await lhFishKnown(db, d, p.fk); } catch { /* nächstes Mal */ }
 		if (!p.stats || typeof p.stats !== "object") return json({ error: "bad payload" }, 400);
 		lhAbsorb(d, p.stats, now);
+		const afkInfo = await lhAfkLimit(db);
 		lhAbsorbCol(d, p.col);
 		extra = await lhProgress(db, d, now);
+		if (extra) extra.afkLimit = afkInfo.limit;
 		try { await lhMgPayout(db, uuid, d, now, extra); } catch { /* nächstes Mal */ }
 		try { await lhDuoUpdate(db, uuid, d, now, extra); } catch { /* nächstes Mal */ }
 		row.points = (row.points || 0) + extra.earned;

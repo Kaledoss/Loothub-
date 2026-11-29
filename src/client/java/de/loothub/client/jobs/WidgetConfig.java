@@ -226,6 +226,8 @@ public final class WidgetConfig {
 	public boolean afkWarn = false;
 	/** AFK-Grenze in Sekunden (wird aus OPSUCHT-Meldungen gelernt). */
 	public int afkLimitSec = 300;
+	/** Vom Loothub-Server gemeinsam ermittelte AFK-Grenze (0 = noch keine). */
+	public int afkLimitServer = 0;
 	/** Eingesammelte Marktverkäufe als „Markt“ im Job-Verlauf. */
 	public boolean marketSales = true;
 	/** Marktwert neben geöffneten Kisten, Fässern und Shulkerkisten. */

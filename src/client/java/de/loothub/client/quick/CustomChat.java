@@ -180,6 +180,11 @@ public final class CustomChat {
 	public static final String SRC_PLAYER = "Spieler-Chat", SRC_TRADE = "Handel", SRC_CLAN = "Clan", SRC_PM = "Privat",
 			SRC_FRIENDS_ONLINE = "Freunde online";
 
+	/** Herkunft einer (Server-)Nachricht von außen abfragen – z. B. um Spieler-Chat von Server-Meldungen zu trennen. */
+	public static String sourceOf(String plain) {
+		return source(plain, ChatLog.isPrivate(plain));
+	}
+
 	/** Größere Quelle, zu der eine feinere gehört (oder null). */
 	static String parentSource(String src) {
 		return switch (src) {

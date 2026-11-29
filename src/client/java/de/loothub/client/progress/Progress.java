@@ -564,6 +564,10 @@ public final class Progress {
 			}
 		}
 		p.add("feat", feat);
+		com.google.gson.JsonArray afk = de.loothub.client.quick.AfkWarn.takeObservations();
+		if (!afk.isEmpty()) {
+			p.add("afk", afk); // wann OPSUCHT einen als AFK gemeldet hat – daraus ermittelt der Server die Grenze
+		}
 		send(p, null);
 	}
 

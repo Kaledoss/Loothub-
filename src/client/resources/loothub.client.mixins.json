@@ -6,6 +6,7 @@
 		"ItemDisplayAccessor",
 		"MerchantScreenAccessor",
 		"MerchantResultSlotMixin",
+		"DisconnectedScreenAccessor",
 		"TextDisplayAccessor",
 		"InventoryEntityMixin",
 		"GuiMixin",

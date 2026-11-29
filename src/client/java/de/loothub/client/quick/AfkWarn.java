@@ -20,12 +20,55 @@ public final class AfkWarn {
 	private static long activeAt = System.currentTimeMillis();
 	private static long warnedAt;
 	private static boolean wasAfk;
+	private static volatile long idleAtDisconnect;
 
 	private AfkWarn() {
 	}
 
 	public static void register() {
 		de.loothub.client.util.Guard.tick("AfkWarn", AfkWarn::tick);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) ->
+				idleAtDisconnect = System.currentTimeMillis() - activeAt);
+		// Wird man vom Server getrennt und steht „AFK“/„inaktiv“ im Grund, ist das auch eine Beobachtung
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (!(screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ds)) {
+				return;
+			}
+			try {
+				String reason = ((de.loothub.client.mixin.DisconnectedScreenAccessor) ds).loothub$details().reason().getString();
+				long idle = idleAtDisconnect;
+				String r = reason.toLowerCase(java.util.Locale.ROOT);
+				if (idle > 60_000L && (r.contains("afk") || r.contains("inaktiv") || r.contains("idle"))) {
+					observe("kick", idle, reason);
+				}
+			} catch (RuntimeException ignored) {
+				// anderer Trennungs-Bildschirm
+			}
+		});
+	}
+
+	/** Beobachtungen für den Loothub-Server: so lange war man untätig, als der Server einen als AFK gemeldet hat. */
+	private static final java.util.List<com.google.gson.JsonObject> OBS = new java.util.ArrayList<>();
+
+	private static synchronized void observe(String source, long idleMs, String text) {
+		com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+		o.addProperty("s", source);
+		o.addProperty("i", idleMs / 1000);
+		if (text != null && !text.isBlank()) {
+			o.addProperty("t", text.length() > 120 ? text.substring(0, 120) : text);
+		}
+		if (OBS.size() < 10) {
+			OBS.add(o);
+		}
+		de.loothub.Loothub.LOGGER.info("[Loothub-AFK] als AFK erkannt ({}) nach {} s untätig", source, idleMs / 1000);
+	}
+
+	/** Für den nächsten Abgleich abholen (und leeren). */
+	public static synchronized com.google.gson.JsonArray takeObservations() {
+		com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+		OBS.forEach(a::add);
+		OBS.clear();
+		return a;
 	}
 
 	private static void tick(Minecraft mc) {
@@ -52,8 +95,9 @@ public final class AfkWarn {
 		// Grenze lernen: OPSUCHT meldet einen gerade als AFK → so lange war man untätig
 		boolean afk = OpsuchtAfk.afk(mc);
 		if (afk && !wasAfk && idle > 60_000L) {
+			observe(OpsuchtAfk.source(), idle, OpsuchtAfk.lastText());
 			int learned = (int) Math.round(idle / 1000.0 / 10.0) * 10; // auf 10 s gerundet
-			if (learned != c.afkLimitSec) {
+			if (c.afkLimitServer <= 0 && learned != c.afkLimitSec) {
 				c.afkLimitSec = learned;
 				c.save();
 			}
@@ -62,7 +106,8 @@ public final class AfkWarn {
 		if (!c.afkWarn || afk) {
 			return;
 		}
-		long limit = Math.max(60, c.afkLimitSec) * 1000L;
+		// gemeinsam ermittelte Grenze aller Loothub-Spieler hat Vorrang vor der eigenen Schätzung
+		long limit = Math.max(60, c.afkLimitServer > 0 ? c.afkLimitServer : c.afkLimitSec) * 1000L;
 		if (idle >= limit - WARN_BEFORE_MS && idle < limit + 5_000L && now - warnedAt >= REPEAT_MS) {
 			warnedAt = now;
 			long left = Math.max(0, (limit - idle) / 1000);

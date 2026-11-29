@@ -19,6 +19,8 @@ public final class OpsuchtAfk {
 	private static final Pattern YOU_AFK = Pattern.compile("(?i)\\b(du bist|you are)\\b.*\\bafk\\b");
 	private static final Pattern NOT_ANYMORE = Pattern.compile("(?i)nicht mehr|wieder da|zurück|no longer|not afk");
 	private static volatile boolean byMessage;
+	/** Letzte AFK-Meldung des Servers (zum Lernen, wie OPSUCHT das anzeigt). */
+	private static volatile String lastText;
 	private static long lastTabCheck;
 	private static boolean byTab;
 	private static boolean logged;
@@ -44,6 +46,12 @@ public final class OpsuchtAfk {
 			logged = true;
 			Loothub.LOGGER.info("[Loothub-AFK] Server-Meldung: {}", text.length() > 200 ? text.substring(0, 200) : text);
 		}
+		// Spieler-, Clan-, Privat- und Twitch-Nachrichten sind keine Server-Meldung („… nennen wir ihn AFK“)
+		String src = de.loothub.client.quick.CustomChat.sourceOf(text);
+		if (src.equals("Spieler-Chat") || src.equals("Handel") || src.equals("Clan") || src.equals("Privat") || src.equals("TWITCH")) {
+			return;
+		}
+		lastText = text.length() > 200 ? text.substring(0, 200) : text;
 		if (YOU_AFK.matcher(text).find()) {
 			byMessage = !NOT_ANYMORE.matcher(text).find();
 			Minecraft mc = Minecraft.getInstance();
@@ -83,6 +91,15 @@ public final class OpsuchtAfk {
 			}
 		}
 		return byMessage || byTab;
+	}
+
+	/** Woran die AFK-Meldung erkannt wurde: „msg“ (Chat/Actionbar) oder „tab“ (Tab-Liste). */
+	public static String source() {
+		return byMessage ? "msg" : "tab";
+	}
+
+	public static String lastText() {
+		return byMessage ? lastText : null;
 	}
 
 	/** Beim Verbindungswechsel zurücksetzen. */
