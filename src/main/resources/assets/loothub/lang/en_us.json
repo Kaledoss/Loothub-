@@ -909,6 +909,7 @@
 	"loothub.mods.button": "Mods on/off",
 	"loothub.mods.on": "On",
 	"loothub.mods.off": "Off",
+	"loothub.mods.needs": "needs %s",
 	"loothub.mods.always": "Always on",
 	"loothub.mods.pending_on": "Will be turned on at next start",
 	"loothub.mods.pending_off": "Will be turned off at next start",

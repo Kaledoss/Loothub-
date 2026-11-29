@@ -27,7 +27,7 @@ public class ModManagerScreen extends Screen {
 	private record Entry(String id, String name, String desc, boolean enabled, boolean locked, List<String> requires) {
 	}
 
-	private static final int ROW = 26;
+	private static final int ROW = 34;
 	private static final int OPT_H = 14;
 
 	private final Screen parent;
@@ -245,10 +245,24 @@ public class ModManagerScreen extends Screen {
 				int color = w ? LoothubScreen.TEXT : LoothubScreen.FAINT;
 				g.drawString(font, ellipsize(e.name(), textW), px + 10, ry + 2, color, false);
 				String sub = e.desc();
+				if (!e.requires().isEmpty()) {
+					List<String> names = new ArrayList<>();
+					for (String r : e.requires()) {
+						Entry re = entry(r);
+						names.add(re != null ? re.name() : r);
+					}
+					sub += " · " + Component.translatable("loothub.mods.needs", String.join(", ", names)).getString();
+				}
+				int subColor = LoothubScreen.MUTED;
 				if (w != e.enabled()) {
 					sub = Component.translatable(w ? "loothub.mods.pending_on" : "loothub.mods.pending_off").getString();
+					subColor = 0xFFE2A13B;
 				}
-				g.drawString(font, ellipsize(sub, textW), px + 10, ry + 13, w != e.enabled() ? 0xFFE2A13B : LoothubScreen.MUTED, false);
+				// Beschreibung auf bis zu zwei Zeilen
+				var lines = font.split(Component.literal(sub), textW);
+				for (int li = 0; li < Math.min(2, lines.size()); li++) {
+					g.drawString(font, lines.get(li), px + 10, ry + 12 + li * 9, subColor, false);
+				}
 			}
 			Component hint = Component.translatable(pending() ? "loothub.mods.restart" : "loothub.mods.hint");
 			g.drawString(font, ellipsize(hint.getString(), pw - 20 - 90 - 60), px + 60, py + ph - 20,

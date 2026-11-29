@@ -909,6 +909,7 @@
 	"loothub.mods.button": "Mods an/aus",
 	"loothub.mods.on": "An",
 	"loothub.mods.off": "Aus",
+	"loothub.mods.needs": "braucht %s",
 	"loothub.mods.always": "Immer an",
 	"loothub.mods.pending_on": "Wird beim nächsten Start eingeschaltet",
 	"loothub.mods.pending_off": "Wird beim nächsten Start ausgeschaltet",
