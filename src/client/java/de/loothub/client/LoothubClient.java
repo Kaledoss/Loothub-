@@ -68,6 +68,7 @@ public class LoothubClient implements ClientModInitializer {
 				"key.loothub.emotes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
 		// Lootlauncher: Freundesliste, Shader an/aus, Launcher nach vorn – mit Lootlauncher dessen Tastenbelegung
 		Lootlauncher.register(CATEGORY, menuKey);
+		LootPauseMenu.register();
 		// Inventar: Sortieren, Verschieben (Tasten selbst belegen), Auto-Refill
 		de.loothub.client.quick.InvTools.register(CATEGORY);
 		// Kompressor: Symbol, was er komprimiert

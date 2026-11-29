@@ -149,7 +149,7 @@ public final class Lootlauncher {
 	}
 
 	/** Iris-Shader an/aus – egal welches Shaderpack gewählt ist. Ohne Iris passiert nichts. */
-	private static void toggleShaders() {
+	public static void toggleShaders() {
 		if (!FabricLoader.getInstance().isModLoaded("iris")) {
 			return;
 		}
@@ -166,7 +166,7 @@ public final class Lootlauncher {
 	}
 
 	/** Bittet den Lootlauncher, sein Fenster nach vorn zu holen (läuft im Hintergrund). */
-	private static void focusLauncher() {
+	public static void focusLauncher() {
 		String bridge = System.getProperty("lootlauncher.bridge", "");
 		String token = System.getProperty("lootlauncher.token", "");
 		if (!bridge.startsWith("http://127.0.0.1:") || token.isEmpty()) {
