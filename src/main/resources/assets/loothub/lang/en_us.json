@@ -2039,5 +2039,6 @@
 	"loothub.lh.q.expand": "Expand",
 	"loothub.settings.new": "NEW",
 	"loothub.settings.fav.filter": "Show favourite settings only (★ on a setting marks it)",
-	"loothub.settings.fav.empty": "Favourite settings: mark settings with the ☆ on the right – then you see only those here"
+	"loothub.settings.fav.empty": "Favourite settings: mark settings with the ☆ on the right – then you see only those here",
+	"loothub.tab.friends.header": "Friends, online status and news"
 }
