@@ -14,8 +14,8 @@ import de.loothub.client.Lootlauncher;
 public abstract class WindowTitleMixin {
 	@Inject(method = "createTitle", at = @At("RETURN"), cancellable = true, require = 0)
 	private void loothub$lootlauncherTitle(CallbackInfoReturnable<String> cir) {
-		if (Lootlauncher.ACTIVE && cir.getReturnValue() != null) {
-			cir.setReturnValue(cir.getReturnValue() + " · Lootlauncher");
+		if (cir.getReturnValue() != null) {
+			cir.setReturnValue(Lootlauncher.title(cir.getReturnValue()));
 		}
 	}
 }

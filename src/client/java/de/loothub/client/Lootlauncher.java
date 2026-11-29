@@ -41,6 +41,14 @@ public final class Lootlauncher {
 	private Lootlauncher() {
 	}
 
+	/** Fenstertitel mit „· Lootlauncher“ (nur einmal anhängen). */
+	public static String title(String title) {
+		if (!ACTIVE || title == null || title.endsWith(" · Lootlauncher")) {
+			return title;
+		}
+		return title + " · Lootlauncher";
+	}
+
 	public static String version() {
 		return System.getProperty("lootlauncher.version", "");
 	}
