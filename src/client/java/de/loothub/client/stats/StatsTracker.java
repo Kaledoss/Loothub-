@@ -903,7 +903,18 @@ public final class StatsTracker {
 	private static final java.util.ArrayDeque<Kill> RECENT_KILLS = new java.util.ArrayDeque<>();
 	private static net.minecraft.world.entity.item.ItemEntity pickupEntity;
 
-	private static void countKill(Target t) {
+	/**
+	 * Schon gezählte Mobs (Entity-Id → Zeitpunkt): Ein sterbender Mob leuchtet noch kurz rot auf und würde sonst vom
+	 * Flächen-Treffer erneut aufgenommen und ein zweites Mal gezählt (z. B. Enderman = 2 Kills).
+	 */
+	private static final Map<Integer, Long> COUNTED = new HashMap<>();
+
+	private static void countKill(int id, Target t) {
+		long now = System.currentTimeMillis();
+		COUNTED.values().removeIf(at -> now - at > 10_000L);
+		if (COUNTED.putIfAbsent(id, now) != null) {
+			return; // dieser Mob wurde schon gezählt
+		}
 		String key = killKey(t);
 		StatsStore.add(key, 1);
 		RECENT_KILLS.addFirst(new Kill(key.substring("killed.".length()), System.currentTimeMillis(), t.x(), t.y(), t.z()));
@@ -1393,6 +1404,7 @@ public final class StatsTracker {
 		var box = new net.minecraft.world.phys.AABB(at, at).inflate(range);
 		for (LivingEntity l : mc.level.getEntitiesOfClass(LivingEntity.class, box)) {
 			if (l == mc.player || l instanceof net.minecraft.world.entity.player.Player || TARGETS.containsKey(l.getId())
+					|| COUNTED.containsKey(l.getId())
 					|| l instanceof net.minecraft.world.entity.decoration.ArmorStand) {
 				continue;
 			}
@@ -1428,7 +1440,7 @@ public final class StatsTracker {
 				// außer Sichtweite gelaufen), zählt das als Kill
 				boolean kill = now - t.lastHit() < VANISH_KILL_MS && mc.player.distanceToSqr(t.x(), t.y(), t.z()) < 24 * 24;
 				if (kill) {
-					countKill(t);
+					countKill(e.getKey(), t);
 				}
 				de.loothub.Loothub.LOGGER.info("[Loothub-Mobinfo] {} verschwunden {} ms nach dem letzten Treffer → {}",
 						killKey(t), now - t.lastHit(), kill ? "als Kill gezählt" : "nicht gezählt");
@@ -1440,7 +1452,7 @@ public final class StatsTracker {
 				StatsStore.add("general.damage_dealt", Math.round((t.lastHealth() - health) * 10));
 			}
 			if (living.isDeadOrDying()) {
-				countKill(t);
+				countKill(e.getKey(), t);
 				it.remove();
 			} else if (now - t.lastHit() > KILL_WINDOW_MS) {
 				it.remove();
