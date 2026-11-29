@@ -1,0 +1,153 @@
+package de.loothub.client;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Zusammenarbeit mit dem Lootlauncher. Startet der Lootlauncher das Spiel, gibt er Java-Eigenschaften mit
+ * ({@code -Dlootlauncher=true}, Version, lokale Schnittstelle, Schlüssel) und legt
+ * {@code config/loothub/lootlauncher.json} mit den im Launcher gewählten Hotkeys ab.
+ * Ohne Lootlauncher bleibt alles wie bisher; die neuen Tasten sind dann frei belegbar und anfangs leer.
+ */
+public final class Lootlauncher {
+	/** Wurde das Spiel vom Lootlauncher gestartet? */
+	public static final boolean ACTIVE = Boolean.getBoolean("lootlauncher");
+
+	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+
+	private static KeyMapping friendsKey;
+	private static KeyMapping shaderKey;
+	private static KeyMapping focusKey;
+
+	private Lootlauncher() {
+	}
+
+	public static String version() {
+		return System.getProperty("lootlauncher.version", "");
+	}
+
+	/** Tasten anlegen; mit Lootlauncher nach dem Start die Belegung aus dem Launcher übernehmen. */
+	public static void register(KeyMapping.Category category, KeyMapping menuKey) {
+		friendsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.loothub.friends", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		shaderKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.loothub.shader_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		if (ACTIVE) {
+			// nur sinnvoll, wenn ein Launcher da ist, den man nach vorn holen kann
+			focusKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+					"key.loothub.focus_launcher", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+			ClientLifecycleEvents.CLIENT_STARTED.register(client -> applyHotkeys(menuKey));
+		}
+
+		de.loothub.client.util.Guard.tick("Lootlauncher", mc -> {
+			while (friendsKey.consumeClick()) {
+				if (mc.screen == null) {
+					mc.setScreen(new de.loothub.client.friends.FriendsScreen());
+				}
+			}
+			while (shaderKey.consumeClick()) {
+				if (mc.screen == null) {
+					toggleShaders();
+				}
+			}
+			while (focusKey != null && focusKey.consumeClick()) {
+				focusLauncher();
+			}
+		});
+	}
+
+	/** Belegung aus config/loothub/lootlauncher.json übernehmen (null = keine Taste). */
+	private static void applyHotkeys(KeyMapping menuKey) {
+		Path file = FabricLoader.getInstance().getConfigDir().resolve("loothub").resolve("lootlauncher.json");
+		if (!Files.isRegularFile(file)) {
+			return;
+		}
+		try {
+			JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+			if (!root.has("hotkeys") || !root.get("hotkeys").isJsonObject()) {
+				return;
+			}
+			JsonObject keys = root.getAsJsonObject("hotkeys");
+			apply(keys, "open_loothub", menuKey);
+			apply(keys, "open_friends", friendsKey);
+			apply(keys, "toggle_shader", shaderKey);
+			apply(keys, "focus_launcher", focusKey);
+			KeyMapping.resetMapping();
+			de.loothub.Loothub.LOGGER.info("Loothub: Hotkeys aus dem Lootlauncher {} übernommen", version());
+		} catch (RuntimeException | java.io.IOException e) {
+			de.loothub.Loothub.LOGGER.warn("Loothub: Hotkeys aus dem Lootlauncher nicht lesbar", e);
+		}
+	}
+
+	private static void apply(JsonObject keys, String id, KeyMapping mapping) {
+		if (mapping == null || !keys.has(id)) {
+			return;
+		}
+		JsonElement v = keys.get(id);
+		InputConstants.Key key = InputConstants.UNKNOWN;
+		if (v != null && v.isJsonPrimitive()) {
+			try {
+				key = InputConstants.getKey(v.getAsString());
+			} catch (RuntimeException e) {
+				key = InputConstants.UNKNOWN;
+			}
+		}
+		mapping.setKey(key);
+	}
+
+	/** Iris-Shader an/aus – egal welches Shaderpack gewählt ist. Ohne Iris passiert nichts. */
+	private static void toggleShaders() {
+		if (!FabricLoader.getInstance().isModLoaded("iris")) {
+			return;
+		}
+		try {
+			Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+			Object api = apiClass.getMethod("getInstance").invoke(null);
+			boolean inUse = (boolean) apiClass.getMethod("isShaderPackInUse").invoke(api);
+			Object cfg = apiClass.getMethod("getConfig").invoke(api);
+			Class.forName("net.irisshaders.iris.api.v0.IrisApiConfig")
+					.getMethod("setShadersEnabledAndApply", boolean.class).invoke(cfg, !inUse);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			de.loothub.Loothub.LOGGER.warn("Loothub: Shader ließen sich nicht umschalten", e);
+		}
+	}
+
+	/** Bittet den Lootlauncher, sein Fenster nach vorn zu holen (läuft im Hintergrund). */
+	private static void focusLauncher() {
+		String bridge = System.getProperty("lootlauncher.bridge", "");
+		String token = System.getProperty("lootlauncher.token", "");
+		if (!bridge.startsWith("http://127.0.0.1:") || token.isEmpty()) {
+			return;
+		}
+		HttpRequest req = HttpRequest.newBuilder(URI.create(bridge + "/v1/focus"))
+				.timeout(Duration.ofSeconds(3))
+				.header("X-Lootlauncher-Token", token)
+				.POST(HttpRequest.BodyPublishers.noBody())
+				.build();
+		HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding()).exceptionally(e -> null);
+		// Minecraft verlässt den Vollbildmodus nicht von selbst – sonst bliebe der Launcher dahinter
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.getWindow().isFullscreen()) {
+			mc.getWindow().toggleFullScreen();
+		}
+	}
+}

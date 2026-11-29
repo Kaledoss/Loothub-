@@ -1112,7 +1112,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 23;
+const WORKER_VERSION = 24;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1772,7 +1772,8 @@ const LH_FRIEND_MAX = 100, LH_FRIEND_PENDING_MAX = 20, LH_ONLINE_MS = 3 * 60_000
 
 /**
  * Freundesystem. Freundschaft nur, wenn beide zustimmen; Online-Status und Tätigkeit sehen nur Freunde.
- * friends: Liste abrufen (und eigenen Online-Stand setzen) · friend_add {target} · friend_accept/decline/remove {u}
+ * friends: Liste abrufen (und eigenen Online-Stand setzen) · friends_view: nur abrufen (Lootlauncher)
+ * · friend_add {target} · friend_accept/decline/remove {u}
  */
 async function lhFriends(db, uuid, myName, p, now) {
 	const other = typeof p.u === "string" && /^[0-9a-f-]{32,36}$/.test(p.u) ? p.u : null;
@@ -1837,6 +1838,8 @@ async function lhFriends(db, uuid, myName, p, now) {
 		} else {
 			await db.prepare("UPDATE lh_presence SET act = ?, share = ? WHERE uuid = ?").bind(act, p.share ? 1 : 0, uuid).run();
 		}
+	} else if (p.op === "friends_view") {
+		// nur anzeigen (Lootlauncher): zählt als online, ändert aber weder Tätigkeit noch Teilen-Einstellung
 	} else {
 		return { error: "bad op" };
 	}
