@@ -80,6 +80,8 @@ public class HudLayoutScreen extends Screen {
 				v -> c.questHudY = v, 0, false, 0.0, 0.3, () -> c.progress && c.pinnedQuests != null && !c.pinnedQuests.isEmpty()));
 		huds.add(new Hud("loothub.hud.bossbar", () -> new int[]{de.loothub.client.quick.BossBarPos.W, de.loothub.client.quick.BossBarPos.H},
 				() -> c.bossBarX, () -> c.bossBarY, v -> c.bossBarX = v, v -> c.bossBarY = v, 0, true, 0.5, 0.0, () -> true));
+		huds.add(new Hud("loothub.hud.sidebar", () -> new int[]{de.loothub.client.quick.SidebarPos.W, de.loothub.client.quick.SidebarPos.H},
+				() -> c.sidebarX, () -> c.sidebarY, v -> c.sidebarX = v, v -> c.sidebarY = v, 0, false, 1.0, 0.5, () -> true));
 		huds.add(new Hud("loothub.hud.fish", () -> de.loothub.client.jobs.FishAlert.sampleSize(font),
 				() -> c.fishAlertX, () -> c.fishAlertY, v -> c.fishAlertX = v, v -> c.fishAlertY = v, 0, false, 0.5, 0.2,
 				() -> c.fishAlert));

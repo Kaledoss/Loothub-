@@ -6,6 +6,7 @@
 		"WindowTitleMixin",
 		"WindowSetTitleMixin",
 		"BossBarMoveMixin",
+		"SidebarMoveMixin",
 		"ItemDisplayAccessor",
 		"SlotAccessor",
 		"MarketOverlayMixin",

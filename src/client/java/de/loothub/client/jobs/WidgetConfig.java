@@ -103,6 +103,9 @@ public final class WidgetConfig {
 	/** Lage der Bossleiste (Mitte als Anteil der Breite, oben als Anteil der Höhe); Standard wie Minecraft: oben mittig */
 	/** Eigenes Esc-Menü, wenn der Lootlauncher das Spiel gestartet hat */
 	public boolean lootPauseMenu = true;
+	/** Lage der Seitenleiste/Scoreboard (rechter Rand und Mitte als Anteil); Standard wie Minecraft: rechts mittig */
+	public double sidebarX = 1.0;
+	public double sidebarY = 0.5;
 	public double bossBarX = 0.5;
 	public double bossBarY = 0.0;
 	public double lookInfoX = 0.5;
