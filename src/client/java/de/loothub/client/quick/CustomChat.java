@@ -755,10 +755,16 @@ public final class CustomChat {
 							vis.add(o.index);
 						}
 					}
+					int hiddenUnread = 0;
 					for (int i = 0; i < w.tabs.size(); i++) {
-						unread |= !vis.contains(i) && UNREAD.containsKey(w.tabs.get(i));
+						if (!vis.contains(i)) {
+							hiddenUnread += UNREAD.getOrDefault(w.tabs.get(i), 0);
+						}
 					}
-					text(a, h.x + 2, top + 2, 1F, 1F, label("▾" + h.index, unread ? 0xFF5555 : 0xD0D0D0));
+					unread = hiddenUnread > 0;
+					// rot mit Zahl der ungelesenen Nachrichten in den versteckten Tabs, sonst Anzahl versteckter Tabs
+					String n = unread ? (hiddenUnread > 99 ? "99+" : String.valueOf(hiddenUnread)) : String.valueOf(h.index);
+					text(a, h.x + 2, top + 2, 1F, 1F, label("▾" + n, unread ? 0xFF5555 : 0xD0D0D0));
 				}
 				case SETTINGS -> text(a, h.x + 2, top + 2, 1F, 1F, label("⚙", 0xD0D0D0));
 				case NEW_WINDOW -> text(a, h.x + 2, top + 2, 1F, 1F, label("❐", 0xD0D0D0));
