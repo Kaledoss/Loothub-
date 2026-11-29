@@ -5,6 +5,7 @@
 	"client": [
 		"WindowTitleMixin",
 		"WindowSetTitleMixin",
+		"BossBarMoveMixin",
 		"ItemDisplayAccessor",
 		"SlotAccessor",
 		"MarketOverlayMixin",

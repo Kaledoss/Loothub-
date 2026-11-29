@@ -100,6 +100,9 @@ public final class WidgetConfig {
 	/** Block-Info: Inhalt von Regalen anzeigen. */
 	public boolean lookInfoContents = true;
 	public float lookInfoScale = 1.0F;
+	/** Lage der Bossleiste (Mitte als Anteil der Breite, oben als Anteil der Höhe); Standard wie Minecraft: oben mittig */
+	public double bossBarX = 0.5;
+	public double bossBarY = 0.0;
 	public double lookInfoX = 0.5;
 	public double lookInfoY = 0.0;
 	/** Ressourcenpaket: leuchtende Erze (pulsierender Rand in Erzfarbe), Stärke in %, Reichweite in Blöcken. */
