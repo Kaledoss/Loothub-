@@ -31,7 +31,7 @@ public class WelcomeScreen extends Screen {
 			}),
 			new Pack("money", "💰", false, c -> {
 				c.jobWidgetEnabled = c.marketSales = c.statsEnabled = c.timersEnabled = c.afkView = true;
-				c.villagerTrade = c.auctionAlarm = c.itemdexEnabled = c.glowingOres = true;
+				c.villagerTrade = c.auctionAlarm = c.itemdexEnabled = c.glowingOres = c.afkWarn = true;
 			}),
 			new Pack("fishing", "🎣", false, c -> {
 				c.jobWidgetEnabled = c.fishAlert = c.baitWarning = true;

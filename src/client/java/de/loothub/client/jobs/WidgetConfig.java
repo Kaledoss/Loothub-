@@ -222,6 +222,10 @@ public final class WidgetConfig {
 	public String auraLast = "";
 	/** AFK-Ansicht: nach 5 Minuten ohne Eingabe herauszoomen und den Charakter schlafen legen. */
 	public boolean afkView = true;
+	/** Warnung kurz bevor man AFK wird. */
+	public boolean afkWarn = false;
+	/** AFK-Grenze in Sekunden (wird aus OPSUCHT-Meldungen gelernt). */
+	public int afkLimitSec = 300;
 	/** Eingesammelte Marktverkäufe als „Markt“ im Job-Verlauf. */
 	public boolean marketSales = true;
 	/** Marktwert neben geöffneten Kisten, Fässern und Shulkerkisten. */

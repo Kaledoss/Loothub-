@@ -258,6 +258,8 @@ public class SettingsScreen extends LoothubScreen {
 						() -> c.foodHud, v -> c.foodHud = v);
 				y = card(y, 40, "loothub.settings.villager_trade", "loothub.settings.villager_trade.tooltip",
 						() -> c.villagerTrade, v -> c.villagerTrade = v);
+				y = card(y, 40, "loothub.settings.afk_warn", "loothub.settings.afk_warn.tooltip",
+						() -> c.afkWarn, v -> c.afkWarn = v);
 				y = section(y, "loothub.settings.tab.sounds");
 				y = sounds(y, c);
 			}

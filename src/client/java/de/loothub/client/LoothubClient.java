@@ -52,6 +52,7 @@ public class LoothubClient implements ClientModInitializer {
 		DataBackup.restoreIfEmpty();
 		DataBackup.register();
 		de.loothub.client.Accounts.register();
+		de.loothub.client.quick.AfkWarn.register();
 		de.loothub.client.friends.Friends.register();
 		de.loothub.client.cosmetics.PetMood.register();
 		de.loothub.client.cosmetics.PetLevels.register();

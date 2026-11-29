@@ -1910,5 +1910,9 @@
 	"loothub.stats.col.trade_got": "Received",
 	"loothub.stats.col.trade_paid": "Paid",
 	"loothub.stats.general.trades": "Villager trades",
-	"loothub.stats.general.trades_value": "%s · +%s / −%s emeralds"
+	"loothub.stats.general.trades_value": "%s · +%s / −%s emeralds",
+	"loothub.settings.afk_warn": "AFK warning",
+	"loothub.settings.afk_warn.tooltip": "30 seconds before you count as AFK, a notice with a sound appears – again every 10 seconds until you move. The limit starts at 5 minutes; when OPSUCHT marks you as AFK, the mod learns the real limit.",
+	"loothub.afkwarn.title": "AFK soon!",
+	"loothub.afkwarn.sub": "%s s left – move or look around briefly"
 }

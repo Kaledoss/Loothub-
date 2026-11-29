@@ -8,6 +8,7 @@ import net.minecraft.client.resources.language.I18n;
 final class FeatureNames {
 	private static final Map<String, String> SETTINGS = Map.ofEntries(
 			Map.entry("afkView", "loothub.settings.afk_view"),
+			Map.entry("afkWarn", "loothub.settings.afk_warn"),
 			Map.entry("amountShortcut", "loothub.settings.amount_shortcut"),
 			Map.entry("auctionAlarm", "loothub.settings.auction_alarm"),
 			Map.entry("autoRefill", "loothub.settings.auto_refill"),
