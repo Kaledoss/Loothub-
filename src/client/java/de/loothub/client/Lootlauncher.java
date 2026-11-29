@@ -62,11 +62,9 @@ public final class Lootlauncher {
 		shaderKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 				"key.loothub.shader_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		if (ACTIVE && "maximized".equals(System.getProperty("lootlauncher.window"))) {
-			// Fenster gleich beim Start maximieren (im Launcher einstellbar); falls das Fenster hier noch nicht
-			// bereitsteht, nach dem Laden
-			if (!maximize()) {
-				ClientLifecycleEvents.CLIENT_STARTED.register(client -> maximize());
-			}
+			// Fenster maximieren (im Launcher einstellbar) – erst wenn das Spiel läuft: vorher ist GLFW noch nicht
+			// gestartet, und jeder GLFW-Aufruf ließe Minecraft beim Start abstürzen
+			ClientLifecycleEvents.CLIENT_STARTED.register(client -> maximize());
 		}
 		if (ACTIVE) {
 			// nur sinnvoll, wenn ein Launcher da ist, den man nach vorn holen kann
