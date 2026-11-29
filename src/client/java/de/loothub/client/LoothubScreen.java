@@ -156,6 +156,10 @@ public abstract class LoothubScreen extends Screen {
 					() -> minecraft.setScreen(new BackupScreen(this))));
 			items.add(new MoreMenuScreen.Entry(Component.translatable("loothub.perf.button"),
 					() -> minecraft.setScreen(new PerfScreen(this))));
+			if (de.loothub.client.stats.YearReview.available()) {
+				items.add(new MoreMenuScreen.Entry(Component.translatable("loothub.year.button", java.time.LocalDate.now().getYear()),
+						() -> de.loothub.client.stats.YearReview.open(this)));
+			}
 			if (de.loothub.client.progress.Progress.isAdmin()) {
 				Component al = Component.translatable("loothub.feedback.list_button");
 				if (unread > 0) {
@@ -179,6 +183,10 @@ public abstract class LoothubScreen extends Screen {
 		}
 
 		initPage();
+		// 30./31. Dezember: beim ersten Öffnen des Menüs einmal den Jahresrückblick zeigen
+		if (de.loothub.client.stats.YearReview.shouldAutoOpen()) {
+			minecraft.execute(() -> de.loothub.client.stats.YearReview.open(this));
+		}
 	}
 
 	/** Inhalt der Seite aufbauen (Knöpfe usw. im Bereich cl/ct/cr/cb). */
