@@ -389,17 +389,19 @@ public class ProgressScreen extends LoothubScreen {
 			String right = done ? "✔ " + Component.translatable("loothub.lh.toast.points", q.get("points").getAsInt()).getString()
 					: Component.translatable("loothub.lh.toast.points", q.get("points").getAsInt()).getString();
 			g.drawString(font, right, cr - font.width(right), y + 2, done ? 0xFF55E06A : 0xFFF2C14E, false);
-			// Anpinnen (Fähnchen links neben den Talern)
-			boolean pin = Progress.pinned(pinKey);
-			int px = cr - font.width(right) - 14;
-			g.drawString(font, "⚑", px, y + 2, pin ? 0xFFF2C14E : 0xFF6A5A5C, false);
-			hits.add(new Hit(px - 2, y, 12, 12, () -> {
-				if (!Progress.togglePin(pinKey)) {
-					message = Component.translatable("loothub.lh.pin.max", Progress.MAX_PINS).getString();
-				} else {
-					message = "";
-				}
-			}, Component.translatable(pin ? "loothub.lh.pin.off" : "loothub.lh.pin.on")));
+			// Anpinnen (Fähnchen links neben den Talern) – nicht bei der Feiertags-Quest (gilt nur heute)
+			if (!kind.equals("h")) {
+				boolean pin = Progress.pinned(pinKey);
+				int px = cr - font.width(right) - 14;
+				g.drawString(font, "⚑", px, y + 2, pin ? 0xFFF2C14E : 0xFF6A5A5C, false);
+				hits.add(new Hit(px - 2, y, 12, 12, () -> {
+					if (!Progress.togglePin(pinKey)) {
+						message = Component.translatable("loothub.lh.pin.max", Progress.MAX_PINS).getString();
+					} else {
+						message = "";
+					}
+				}, Component.translatable(pin ? "loothub.lh.pin.off" : "loothub.lh.pin.on")));
+			}
 			String prog = Texts.value(stat, have) + " / " + Texts.value(stat, goal);
 			int barW = Math.max(40, cw - 8 - font.width(prog) - 12);
 			bar(g, cl + 8, y + 13, barW, goal == 0 ? 1 : have / (double) goal, done ? 0xFF55E06A : RED);
@@ -411,6 +413,16 @@ public class ProgressScreen extends LoothubScreen {
 
 	private int drawQuests(GuiGraphics g, JsonObject s, int y) {
 		long now = System.currentTimeMillis();
+		// Feiertag: kleine Tages-Quest ganz oben
+		if (s.has("holiday") && s.get("holiday").isJsonObject()) {
+			JsonObject h = s.getAsJsonObject("holiday").deepCopy();
+			h.addProperty("diff", 2);
+			JsonArray one = new JsonArray();
+			one.add(h);
+			y = section(g, Component.translatable("loothub.lh.q.holiday", Component.translatable("loothub.holiday." + h.get("id").getAsString())),
+					Component.translatable("loothub.lh.q.today_only"), y);
+			y = quests(g, one, y, "h") + 6;
+		}
 		JsonObject slot = s.getAsJsonObject("slot");
 		y = section(g, Component.translatable("loothub.lh.q.slot"),
 				Component.translatable("loothub.lh.q.new_in", Texts.left(slot.get("ends").getAsLong() - now)), y);

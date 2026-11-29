@@ -1933,5 +1933,15 @@
 	"loothub.year.placed": "Placed",
 	"loothub.year.jumps": "Jumps",
 	"loothub.year.deaths": "Deaths",
-	"loothub.year.months": "Play time per month"
+	"loothub.year.months": "Play time per month",
+  "loothub.lh.q.holiday": "Holiday quest: %s",
+  "loothub.lh.q.today_only": "Today only",
+  "loothub.holiday.xmas": "Christmas",
+  "loothub.holiday.nye": "New Year's Eve",
+  "loothub.holiday.newyear": "New Year",
+  "loothub.holiday.easter": "Easter",
+  "loothub.holiday.halloween": "Halloween",
+  "loothub.lh.toast.holiday": "Holiday quest done: %s",
+  "loothub.cosmetics.holiday": "Holiday effects",
+  "loothub.cosmetics.holiday.desc": "On Christmas, New Year's Eve, New Year, Easter and Halloween you, your Mini-Mes and pets get matching effects – other Loothub players nearby too. At midnight on New Year there is a small firework."
 }

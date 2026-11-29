@@ -223,7 +223,7 @@ public final class Cosmetics {
 		return out;
 	}
 
-	private record Resolved(Set<String> set, Map<String, String> values, List<String> skins, String aura, long time) {
+	record Resolved(Set<String> set, Map<String, String> values, List<String> skins, String aura, long time) {
 	}
 
 	/** Ergebnis je Spieler kurz zwischenspeichern – nicht in jedem Bild neu zusammensetzen. */
@@ -235,7 +235,7 @@ public final class Cosmetics {
 		RESOLVED.clear();
 	}
 
-	private static Resolved resolve(Player p) {
+	static Resolved resolve(Player p) {
 		long nowMs = System.currentTimeMillis();
 		Resolved cached = RESOLVED.get(p.getId());
 		if (cached != null && nowMs - cached.time() < 250L) {

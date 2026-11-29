@@ -253,6 +253,11 @@ public class CosmeticsScreen extends LoothubScreen {
 				sections.add(new Section(y, 42, "loothub.cosmetics.pet_react", "loothub.cosmetics.pet_react.desc"));
 				y += 42 + GAP;
 
+				// Feiertags-Effekte
+				toggle(lx, y + 20, lw, () -> c.holidayEffects, v -> c.holidayEffects = v);
+				sections.add(new Section(y, 42, "loothub.cosmetics.holiday", "loothub.cosmetics.holiday.desc"));
+				y += 42 + GAP;
+
 				// Haustier-Level (nur Anzeige)
 				petLevelY = y + 30;
 				sections.add(new Section(y, 30 + Cosmetics.MAX_PETS * 22 + 4, "loothub.petlevel.title", "loothub.petlevel.desc"));

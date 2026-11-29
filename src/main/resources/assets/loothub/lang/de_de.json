@@ -1933,5 +1933,15 @@
 	"loothub.year.placed": "Gebaut",
 	"loothub.year.jumps": "Sprünge",
 	"loothub.year.deaths": "Tode",
-	"loothub.year.months": "Spielzeit je Monat"
+	"loothub.year.months": "Spielzeit je Monat",
+  "loothub.lh.q.holiday": "Feiertags-Quest: %s",
+  "loothub.lh.q.today_only": "Nur heute",
+  "loothub.holiday.xmas": "Weihnachten",
+  "loothub.holiday.nye": "Silvester",
+  "loothub.holiday.newyear": "Neujahr",
+  "loothub.holiday.easter": "Ostern",
+  "loothub.holiday.halloween": "Halloween",
+  "loothub.lh.toast.holiday": "Feiertags-Quest geschafft: %s",
+  "loothub.cosmetics.holiday": "Feiertags-Effekte",
+  "loothub.cosmetics.holiday.desc": "An Weihnachten, Silvester, Neujahr, Ostern und Halloween gibt es passende Effekte um dich, deine Mini-Mes und Haustiere – auch bei anderen Loothub-Spielern in der Nähe. Um Mitternacht an Neujahr gibt es ein kleines Feuerwerk."
 }

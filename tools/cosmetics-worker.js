@@ -620,6 +620,28 @@ const LH_Q = {
 	deep: [[10, 20, 45], [120, 300, 600]],
 };
 const LH_Q_POINTS = [[10, 20, 40], [100, 175, 300]];
+// Feiertage: eine kleine Tages-Quest (gilt nur an diesem Tag), dazu Effekte an Mini-Mes und Haustieren in der Mod
+const LH_HOLIDAY_REWARD = 75;
+function lhEaster(y) {
+	// Ostersonntag (Gauß/Meeus): Monat 1–12, Tag
+	const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+	const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+	const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+	const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+	return [month, day];
+}
+/** Feiertag (deutsche Zeit) mit Quest, oder null. */
+function lhHoliday(now) {
+	const t = new Date(now + lhTz(now)), y = t.getUTCFullYear(), mo = t.getUTCMonth() + 1, dd = t.getUTCDate();
+	const [em, ed] = lhEaster(y);
+	const easter = Date.UTC(y, em - 1, ed), today = Date.UTC(y, mo - 1, dd), diff = Math.round((today - easter) / 86400000);
+	if (mo === 12 && dd >= 24 && dd <= 26) return { id: "xmas", stat: "fish", goal: 20 };
+	if (mo === 12 && dd === 31) return { id: "nye", stat: "play", goal: 60 };
+	if (mo === 1 && dd === 1) return { id: "newyear", stat: "jumps", goal: 500 };
+	if (diff === 0 || diff === 1) return { id: "easter", stat: "placed", goal: 500 };
+	if (mo === 10 && dd === 31) return { id: "halloween", stat: "mobs", goal: 100 };
+	return null;
+}
 // Besondere Quests: bestimmte Blöcke abbauen (b), setzen (p) oder bestimmte Mobs besiegen (m) – nur Häufiges, das man
 // ohne lange Suche findet. Ziel = Grundziel der Schwierigkeit × Faktor (gerundet).
 const LH_QS = {
@@ -1074,7 +1096,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 19;
+const WORKER_VERSION = 20;
 
 let lhReady = false;
 async function lhInit(db) {
@@ -1412,6 +1434,19 @@ async function lhProgress(db, d, now) {
 		news.push({ k: "comm", stat: cq.stat, p: LH_COMM_REWARD });
 	}
 
+	// Feiertags-Quest (eine je Feiertag und Tag)
+	const hol = lhHoliday(now);
+	if (hol) {
+		const hid = hol.id + ":" + lhDayId(now);
+		if (!d.hq || d.hq.id !== hid) d.hq = { id: hid, base: lhQBase(d, [hol]), done: false };
+		if (!d.hq.done && lhQHave(d, d.hq, hol.stat) >= hol.goal) {
+			d.hq.done = true;
+			earned += LH_HOLIDAY_REWARD;
+			d.quests++;
+			news.push({ k: "holiday", id: hol.id, stat: hol.stat, goal: hol.goal, p: LH_HOLIDAY_REWARD });
+		}
+	}
+
 	// Bester Job-Tag: Verdienst je Tag (deutsche Zeit) seit dem ersten Abgleich des Tages
 	const jd = d.jd || (d.jd = { day: -1, start: 0, best: 0 });
 	const dayNow = lhDayId(now);
@@ -1525,6 +1560,14 @@ function lhView(row, d, extra, now) {
 			const first = (new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)).getUTCDay() + 6) % 7; // 0 = Montag
 			const days = d.cal && d.cal.m === lhMonthId(now) ? d.cal.days : [];
 			return { y: t.getUTCFullYear(), mon: t.getUTCMonth() + 1, today: t.getUTCDate(), dim, first, days, tiers: LH_CAL_TIERS };
+		})(),
+		holiday: (() => {
+			const hol = lhHoliday(now);
+			if (!hol) return null;
+			const hid = hol.id + ":" + lhDayId(now);
+			const st = d.hq && d.hq.id === hid ? d.hq : null;
+			return { id: hol.id, stat: hol.stat, goal: hol.goal, points: LH_HOLIDAY_REWARD,
+				have: st ? lhQHave(d, st, hol.stat) : 0, done: !!(st && st.done) };
 		})(),
 		slot: { ends: lhSlotEnd(slot), list: q4 },
 		week: { ends: lhWeekEnd(week), list: qw },

@@ -291,7 +291,7 @@ public final class Progress {
 
 	/** Ist man laut Server Admin (Taler ändern, Ranglisten zurücksetzen)? */
 	/** Worker-Stand, den diese Mod-Version braucht (muss zu WORKER_VERSION in cosmetics-worker.js passen). */
-	public static final int WORKER_NEEDED = 19;
+	public static final int WORKER_NEEDED = 20;
 
 	/** Admin: Läuft auf dem Server ein älterer Worker, als diese Mod braucht? (unbekannt = nein) */
 	public static boolean workerOutdated() {
@@ -921,6 +921,8 @@ public final class Progress {
 				case "login" -> TOASTS.add(new Toast(
 						Component.translatable("loothub.lh.toast.login", n.get("n").getAsInt()).getString(), plus, 0xFFB833));
 				case "petgift" -> TOASTS.add(new Toast(Component.translatable("loothub.petgift.toast").getString(), plus, 0xFF9AD2));
+				case "holiday" -> TOASTS.add(new Toast(Component.translatable("loothub.lh.toast.holiday",
+						Component.translatable("loothub.holiday." + n.get("id").getAsString())).getString(), plus, 0xF2C14E));
 				case "cal" -> {
 					TOASTS.add(new Toast(Component.translatable("loothub.cal.toast", n.get("n").getAsInt()).getString(), plus, 0xF2C14E));
 					de.loothub.client.cosmetics.PetLevels.bonus(n.get("n").getAsInt() * 5); // Haustiere bekommen Erfahrung

@@ -153,6 +153,8 @@ public final class WidgetConfig {
 	public boolean miniMeEmotes = false;
 	/** Eigene Haustiere reagieren: freuen sich bei Level-up, seltenem Fisch, Heldentat; erschrecken bei wenig Leben. */
 	public boolean petReactions = true;
+	/** Feiertags-Effekte um dich und deine Begleiter. */
+	public boolean holidayEffects = true;
 	/** Lebendigkeit der Mini-Mes in Prozent (Atmen, Blick, Nachschwingen, Reaktionen; 0 = steif wie früher). */
 	public int miniMeLife = 100;
 	/** Charakter je Mini-Me, mit Komma je Platz (playful, shy, brave, lazy, curious; leer = normal). */
@@ -408,6 +410,7 @@ public final class WidgetConfig {
 		marketSales = false;
 		afkView = false;
 		cosmetics = false;
+		holidayEffects = false;
 		hideOwnHeadItem = false;
 		hideOwnCape = false;
 		lookInfo = false;
