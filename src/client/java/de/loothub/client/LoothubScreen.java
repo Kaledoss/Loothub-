@@ -301,14 +301,16 @@ public abstract class LoothubScreen extends Screen {
 		MenuSkin.frame(g, frameX, frameY, frameW, frameH);
 
 		// Titel und Trennlinie
+		boolean modern = MenuSkin.modern();
+		int head = modern ? MenuSkin.M_TEXT : MenuSkin.GOLD;
 		Component title = Component.literal("LOOTHUB").withStyle(ChatFormatting.BOLD)
-				.append(Component.literal("+").withStyle(ChatFormatting.BOLD))
-				.withStyle(s -> s.withColor(MenuSkin.GOLD & 0xFFFFFF))
-				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor(MUTED & 0xFFFFFF).withBold(false)));
+				.append(Component.literal("+").withStyle(s -> s.withBold(true).withColor((modern ? MenuSkin.M_ACCENT : MenuSkin.GOLD) & 0xFFFFFF)))
+				.withStyle(s -> s.withColor(head & 0xFFFFFF))
+				.append(Component.literal("  von Kaledoss").withStyle(s -> s.withColor((modern ? MenuSkin.M_MUTED : MUTED) & 0xFFFFFF).withBold(false)));
 		int titleW = 16 + font.width(title);
 		int tx = frameX + (frameW - titleW) / 2;
 		g.blit(RenderPipelines.GUI_TEXTURED, ICON, tx, frameY + 2, 0f, 0f, 13, 13, 128, 128, 128, 128);
-		g.drawString(font, title, tx + 16, frameY + 5, TEXT, true);
+		g.drawString(font, title, tx + 16, frameY + 5, TEXT, !modern);
 		MenuSkin.divider(g, frameX + 8, frameX + frameW - 8, frameY + TITLE_H - 2);
 
 		// Kategorien auf Holz
@@ -316,12 +318,14 @@ public abstract class LoothubScreen extends Screen {
 		int sy = frameY + TITLE_H + 4;
 		int sh = frameH - TITLE_H - 8;
 		MenuSkin.wood(g, sx, sy, sidebarW, sh);
-		g.fill(sx + sidebarW, sy, sx + sidebarW + 1, sy + sh, 0xFF2A1A12);
+		if (!modern) {
+			g.fill(sx + sidebarW, sy, sx + sidebarW + 1, sy + sh, 0xFF2A1A12);
+		}
 		boolean compact = sidebarW < 60;
 		int ey = sy + 6;
 		if (!compact) {
 			Component cat = Component.translatable("loothub.menu.categories");
-			g.drawString(font, cat, sx + (sidebarW - font.width(cat)) / 2, ey, MenuSkin.GOLD, true);
+			g.drawString(font, cat, sx + (sidebarW - font.width(cat)) / 2, ey, modern ? MenuSkin.M_MUTED : MenuSkin.GOLD, !modern);
 			ey += 16;
 		}
 		Page hoveredPage = null;
@@ -334,15 +338,22 @@ public abstract class LoothubScreen extends Screen {
 			if (hover) {
 				hoveredPage = p;
 			}
-			if (selected) {
+			if (modern) {
+				if (selected) {
+					MenuSkin.round(g, sx + 3, ey, sidebarW - 6, ENTRY_H, MenuSkin.M_ACCENT_DARK);
+				} else if (hover) {
+					MenuSkin.round(g, sx + 3, ey, sidebarW - 6, ENTRY_H, 0xFF1E2128);
+				}
+			} else if (selected) {
 				MenuSkin.button(g, sx + 2, ey, sidebarW - 4, ENTRY_H, true, false);
 			} else if (hover) {
 				g.fill(sx + 2, ey + 1, sx + sidebarW - 2, ey + ENTRY_H - 1, 0x30F2C14E);
 			}
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, p.sprite, sx + 7, ey + 3, 16, 16);
 			if (!compact) {
-				g.drawString(font, Component.translatable(p.translationKey), sx + 28, ey + 7,
-						selected ? TEXT : hover ? 0xFFF5E6C8 : 0xFFC9B79C, true);
+				int col = modern ? (selected ? 0xFF9CC2FF : hover ? MenuSkin.M_TEXT : MenuSkin.M_MUTED)
+						: selected ? TEXT : hover ? 0xFFF5E6C8 : 0xFFC9B79C;
+				g.drawString(font, Component.translatable(p.translationKey), sx + 28, ey + 7, col, !modern);
 			}
 			ey += ENTRY_H + 2;
 		}
@@ -354,8 +365,8 @@ public abstract class LoothubScreen extends Screen {
 		int hx = cl - 4;
 		MenuSkin.card(g, hx - 2, frameY + TITLE_H + 2, cr + 6 - (hx - 2), cb + 6 - (frameY + TITLE_H + 2));
 		Component pageTitle = Component.translatable(page.translationKey + ".header");
-		g.drawString(font, pageTitle, cl, frameY + TITLE_H + 6, TEXT, true);
-		g.fill(cl, ct - 3, cr, ct - 2, 0xFF6B4A22);
+		g.drawString(font, pageTitle, cl, frameY + TITLE_H + 6, modern ? MenuSkin.M_TEXT : TEXT, !modern);
+		g.fill(cl, ct - 3, cr, ct - 2, modern ? MenuSkin.M_EDGE : 0xFF6B4A22);
 		Component right = headerRight();
 		if (right != null) {
 			g.drawString(font, right, cr - font.width(right), frameY + TITLE_H + 6, FAINT, false);

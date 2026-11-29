@@ -332,6 +332,7 @@ public class SettingsScreen extends LoothubScreen {
 				y = card(y, 40, "loothub.settings.menu_skin", "loothub.settings.menu_skin.tooltip",
 						() -> c.menuSkin, v -> {
 							c.menuSkin = v;
+							de.loothub.client.Theme.applyColors();
 							minecraft.execute(() -> rebuildWidgets());
 						});
 				// Menü-Thema (Dropdown)
@@ -341,9 +342,13 @@ public class SettingsScreen extends LoothubScreen {
 					int mW = Math.min(200, cr - 8 - mDescX);
 					String cur = c.menuTheme == null || c.menuTheme.isEmpty() ? "dark" : c.menuTheme;
 					buttons.add(addRenderableWidget(Button.builder(Component.translatable("loothub.settings.menu_theme." + cur).append(" ▾"),
-							b -> openPicker(b, new String[]{"dark", "wood", "ice", "nether", "end"}, "loothub.settings.menu_theme.", v -> {
+							b -> openPicker(b, new String[]{"dark", "wood", "ice", "nether", "end", "modern"}, "loothub.settings.menu_theme.", v -> {
 								WidgetConfig.get().menuTheme = v.equals("dark") ? "" : v;
+								if (v.equals("modern")) {
+									WidgetConfig.get().menuSkin = true; // Modern wird über das verzierte Menü gezeichnet
+								}
 								WidgetConfig.get().save();
+								de.loothub.client.Theme.applyColors();
 								rebuildWidgets();
 							})).bounds(mDescX, mY + 20, mW, 16).build()));
 					y = cardNoToggle(mY, 40, "loothub.settings.menu_theme", "loothub.settings.menu_theme.tooltip");
@@ -1501,6 +1506,17 @@ public class SettingsScreen extends LoothubScreen {
 		boolean on = t.get().getAsBoolean();
 		boolean hover = t.contains(mx, my);
 		int track = on ? RED : TRACK_OFF;
+		if (MenuSkin.modern()) {
+			// Modern: Schalter-Pille mit rundem Knopf
+			MenuSkin.round(g, t.x(), t.y(), Toggle.W, Toggle.H, on ? MenuSkin.M_ACCENT : hover ? 0xFF4A505C : 0xFF3A3F4A);
+			int kx = on ? t.x() + Toggle.W - 10 : t.x() + 2;
+			MenuSkin.round(g, kx, t.y() + 2, 8, Toggle.H - 4, on ? 0xFFFFFFFF : MenuSkin.M_MUTED);
+			if (stateText) {
+				Component state = Component.translatable(on ? "loothub.settings.on" : "loothub.settings.off");
+				g.drawString(font, state, t.x() + Toggle.W + 5, t.y() + 2, on ? MenuSkin.M_TEXT : MenuSkin.M_MUTED, false);
+			}
+			return;
+		}
 		g.fill(t.x(), t.y(), t.x() + Toggle.W, t.y() + Toggle.H, hover ? 0xFFFFFFFF : 0xFF000000);
 		g.fill(t.x() + 1, t.y() + 1, t.x() + Toggle.W - 1, t.y() + Toggle.H - 1, track);
 		int knobX = on ? t.x() + Toggle.W - 11 : t.x() + 1;
@@ -1512,6 +1528,10 @@ public class SettingsScreen extends LoothubScreen {
 	}
 
 	private static void box(GuiGraphics g, int x, int y, int w, int h) {
+		if (MenuSkin.modern()) {
+			MenuSkin.round(g, x, y, w, h, 0xFF1E2128);
+			return;
+		}
 		g.fill(x, y, x + w, y + h, de.loothub.client.Theme.bg(CARD));
 		g.fill(x, y + h - 1, x + w, y + h, de.loothub.client.Theme.bg(CARD_EDGE));
 		g.fill(x, y, x + w, y + 1, 0xFF2A171A);

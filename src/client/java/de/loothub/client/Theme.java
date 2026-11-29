@@ -53,6 +53,12 @@ public final class Theme {
 
 	/** Menüfarben setzen (beim Start und nach jedem Wechsel). */
 	public static void applyColors() {
+		if (MenuSkin.modern()) {
+			// Modern: Blau als Akzent in allen Loothub-Fenstern
+			LoothubScreen.RED = MenuSkin.M_ACCENT;
+			LoothubScreen.RED_DARK = MenuSkin.M_ACCENT_DARK;
+			return;
+		}
 		LoothubScreen.RED = 0xFF000000 | inner();
 		LoothubScreen.RED_DARK = 0xFF000000 | outer();
 	}

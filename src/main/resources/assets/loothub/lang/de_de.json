@@ -2078,5 +2078,6 @@
 	"loothub.friends.toast.moved": "%s ist jetzt auf %s",
 	"loothub.hud.align.center": "Titel: mittig",
 	"loothub.hud.align.left": "Titel: linksbündig",
-	"loothub.hud.align.right": "Titel: rechtsbündig"
+	"loothub.hud.align.right": "Titel: rechtsbündig",
+	"loothub.settings.menu_theme.modern": "Modern (dunkel, blau)"
 }

@@ -18,7 +18,7 @@ import de.loothub.client.jobs.WidgetConfig;
  */
 public final class MenuSkin {
 	/** Menü-Themen: "" = Dunkel mit Goldrand, sonst Holz, Eis, Nether, Ende (Bilder von Ludo). */
-	public static final String[] THEMES = {"", "wood", "ice", "nether", "end"};
+	public static final String[] THEMES = {"", "wood", "ice", "nether", "end", "modern"};
 	private static String theme = null;
 	private static Identifier FRAME, CARD, WOOD, BUTTON, BUTTON_HOVER, BUTTON_OFF, GEM;
 
@@ -54,6 +54,37 @@ public final class MenuSkin {
 		return Identifier.fromNamespaceAndPath(Loothub.MOD_ID, path);
 	}
 
+	// ------------------------------------------------------------------ Modern: flach, dunkel, runde Ecken, Blau
+
+	/** Modernes Thema gewählt (wird per Code gezeichnet, ohne Bilder)? */
+	public static boolean modern() {
+		return on() && "modern".equals(WidgetConfig.get().menuTheme);
+	}
+
+	public static final int M_BG = 0xF816181D, M_EDGE = 0xFF2A2E36, M_SIDE = 0xFF121418, M_CARD = 0xFF1B1E24,
+			M_BTN = 0xFF262A33, M_BTN_HOVER = 0xFF303643, M_BTN_OFF = 0xFF1C1F25, M_TEXT = 0xFFE6E8EC, M_MUTED = 0xFF8A909C;
+	/** Akzent (Blau). */
+	public static final int M_ACCENT = 0xFF4C8DFF, M_ACCENT_DARK = 0xFF2A3A5A;
+
+	/** Rechteck mit leicht abgerundeten Ecken (2 Pixel). */
+	public static void round(GuiGraphics g, int x, int y, int w, int h, int color) {
+		if (w < 4 || h < 4) {
+			g.fill(x, y, x + w, y + h, color);
+			return;
+		}
+		g.fill(x + 2, y, x + w - 2, y + 1, color);
+		g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+		g.fill(x, y + 2, x + w, y + h - 2, color);
+		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+	}
+
+	/** Abgerundetes Rechteck mit 1-Pixel-Rand. */
+	public static void roundBorder(GuiGraphics g, int x, int y, int w, int h, int fill, int edge) {
+		round(g, x, y, w, h, edge);
+		round(g, x + 1, y + 1, w - 2, h - 2, fill);
+	}
+
 	/** Texturen eingeschaltet (Einstellung „Verziertes Menü“)? */
 	public static boolean on() {
 		return WidgetConfig.get().menuSkin;
@@ -68,30 +99,53 @@ public final class MenuSkin {
 
 	/** Ornament-Rahmen samt Leder-Hintergrund um das ganze Fenster. */
 	public static void frame(GuiGraphics g, int x, int y, int w, int h) {
+		if (modern()) {
+			roundBorder(g, x - 3, y - 3, w + 6, h + 6, M_BG, M_EDGE);
+			return;
+		}
 		sprites();
 		half(g, FRAME, x - FRAME_OUT, y - FRAME_OUT, w + 2 * FRAME_OUT, h + 2 * FRAME_OUT);
 	}
 
 	/** Kasten mit dünnem Goldrand (Inhalt, Abschnitte). */
 	public static void card(GuiGraphics g, int x, int y, int w, int h) {
+		if (modern()) {
+			round(g, x, y, w, h, M_CARD);
+			return;
+		}
 		sprites();
 		half(g, CARD, x, y, w, h);
 	}
 
 	/** Dunkles Holz, gekachelt (Kategorie-Leiste). */
 	public static void wood(GuiGraphics g, int x, int y, int w, int h) {
+		if (modern()) {
+			round(g, x, y, w, h, M_SIDE);
+			return;
+		}
 		sprites();
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, WOOD, x, y, w, h);
 	}
 
 	/** Knopf aus rotem Leder mit Goldkante. */
 	public static void button(GuiGraphics g, int x, int y, int w, int h, boolean active, boolean hover) {
+		if (modern()) {
+			round(g, x, y, w, h, !active ? M_BTN_OFF : hover ? M_BTN_HOVER : M_BTN);
+			if (hover && active) {
+				g.fill(x + 2, y + h - 1, x + w - 2, y + h, M_ACCENT); // feine blaue Linie beim Überfahren
+			}
+			return;
+		}
 		sprites();
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, !active ? BUTTON_OFF : hover ? BUTTON_HOVER : BUTTON, x, y, w, h);
 	}
 
 	/** Goldene Trennlinie mit Edelstein in der Mitte. */
 	public static void divider(GuiGraphics g, int x1, int x2, int y) {
+		if (modern()) {
+			g.fill(x1, y + 1, x2, y + 2, M_EDGE);
+			return;
+		}
 		g.fill(x1, y, x2, y + 1, LINE_LIGHT);
 		g.fill(x1, y + 1, x2, y + 2, LINE_DARK);
 		int cx = (x1 + x2) / 2;
@@ -117,7 +171,11 @@ public final class MenuSkin {
 		if (font.width(message) > max) {
 			shown = Component.literal(font.plainSubstrByWidth(text, Math.max(0, max - font.width("…"))) + "…");
 		}
-		int color = b.active ? 0xFFFFFFFF : 0xFF8E8284;
-		g.drawCenteredString(font, shown, b.getX() + b.getWidth() / 2, b.getY() + (b.getHeight() - 8) / 2, color);
+		int color = b.active ? (modern() ? M_TEXT : 0xFFFFFFFF) : (modern() ? 0xFF5A606C : 0xFF8E8284);
+		if (modern()) {
+			g.drawString(font, shown, b.getX() + (b.getWidth() - font.width(shown)) / 2, b.getY() + (b.getHeight() - 8) / 2, color, false);
+		} else {
+			g.drawCenteredString(font, shown, b.getX() + b.getWidth() / 2, b.getY() + (b.getHeight() - 8) / 2, color);
+		}
 	}
 }
