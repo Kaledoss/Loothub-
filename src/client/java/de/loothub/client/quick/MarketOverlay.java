@@ -178,6 +178,47 @@ public final class MarketOverlay {
 		}
 	}
 
+	// ------------------------------------------------------------------ Suche: Item aus dem Inventar ablegen
+
+	/** Feld „Suche“ im Marktplatz (Schild), oder -1. */
+	private static int searchSlot(ContainerScreen cs) {
+		Layout lay = LAYOUTS.get(cs);
+		if (lay == null || !cs.getTitle().getString().toLowerCase(Locale.ROOT).contains("marktplatz")) {
+			return -1;
+		}
+		List<Slot> slots = cs.getMenu().slots;
+		for (int i = 0; i < lay.rows() * 9 && i < slots.size(); i++) {
+			ItemStack st = slots.get(i).getItem();
+			if (!st.isEmpty() && st.getHoverName().getString().strip().equalsIgnoreCase("Suche")) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Mit einem Item aus dem Inventar auf ein Marktplatz-Feld klicken: das Item landet auf der „Suche“ – wie im
+	 * Original, nur muss man nicht genau das Schild treffen. Ein Klick des Spielers wird umgelenkt, sonst nichts.
+	 */
+	public static boolean redirect(AbstractContainerScreen<?> screen, Slot slot, int slotId, int button,
+			net.minecraft.world.inventory.ClickType type) {
+		if (!(screen instanceof ContainerScreen cs) || !on() || slot == null || type != net.minecraft.world.inventory.ClickType.PICKUP
+				|| cs.getMenu().getCarried().isEmpty()) {
+			return false;
+		}
+		int search = searchSlot(cs);
+		Layout lay = LAYOUTS.get(cs);
+		if (search < 0 || slotId == search || slotId < 0 || slotId >= lay.rows() * 9) {
+			return false;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.gameMode == null || mc.player == null) {
+			return false;
+		}
+		mc.gameMode.handleInventoryMouseClick(cs.getMenu().containerId, search, button, type, mc.player);
+		return true;
+	}
+
 	// ------------------------------------------------------------------ Zeichnen
 
 	/** Hintergrund statt der Kisten-Textur (absolute Koordinaten). true = gezeichnet. */
@@ -195,6 +236,7 @@ public final class MarketOverlay {
 		List<Slot> slots = cs.getMenu().slots;
 		int container = lay.rows() * 9;
 		Slot hovered = acc.loothub$hoveredSlot();
+		int search = cs.getMenu().getCarried().isEmpty() ? -1 : searchSlot(cs);
 		for (int i = 0; i < slots.size(); i++) {
 			Slot s = slots.get(i);
 			if (i < container) {
@@ -203,6 +245,11 @@ public final class MarketOverlay {
 				ItemStack st = s.getItem();
 				int bg = st.isEmpty() ? 0x18FFFFFF : roleColor(st);
 				g.fill(x + 1, y, x + lay.cw() - 1, y + lay.ch() - 2, bg);
+				if (i == search) {
+					// Item in der Hand: die Suche leuchtet – hier (oder irgendwo im Markt) ablegen
+					int a = (int) (120 + 100 * Math.sin(System.currentTimeMillis() / 180.0));
+					g.fill(x + 1, y, x + lay.cw() - 1, y + lay.ch() - 2, (a << 24) | 0xF2C14E);
+				}
 				if (s == hovered && !st.isEmpty()) {
 					g.fill(x + 1, y, x + lay.cw() - 1, y + 1, GOLD);
 					g.fill(x + 1, y + lay.ch() - 3, x + lay.cw() - 1, y + lay.ch() - 2, GOLD);
@@ -242,6 +289,7 @@ public final class MarketOverlay {
 				.append(Component.literal("» " + clean).withStyle(s -> s.withColor(0xE8D8DA))), PAD, 6, 0xFFFFFFFF, false);
 		List<Slot> slots = cs.getMenu().slots;
 		int container = lay.rows() * 9;
+		searchSlotCached = cs.getMenu().getCarried().isEmpty() ? -1 : searchSlot(cs);
 		for (int i = 0; i < container && i < slots.size(); i++) {
 			ItemStack st = slots.get(i).getItem();
 			if (st.isEmpty()) {
@@ -251,7 +299,9 @@ public final class MarketOverlay {
 			int x = PAD + col * lay.cw(), y = HEAD + row * lay.ch() + 19;
 			List<String[]> pr = lay.prices() ? prices(st) : List.of();
 			if (lay.names() && pr.size() < 2) {
-				small(g, font, fit(font, st.getHoverName().getString(), lay.cw() - 2), x + lay.cw() / 2, y, 0xFFE8D8DA);
+				boolean dropHere = i == searchSlotCached;
+				String label = dropHere ? Component.translatable("loothub.market.search.drop").getString() : st.getHoverName().getString();
+				small(g, font, fit(font, label, lay.cw() - 2), x + lay.cw() / 2, y, dropHere ? GOLD : 0xFFE8D8DA);
 				y += 6;
 			}
 			for (int k = 0; k < pr.size() && k < 2; k++) {
@@ -267,6 +317,7 @@ public final class MarketOverlay {
 		return true;
 	}
 
+	private static int searchSlotCached = -1;
 	private static final float SMALL = 0.55F;
 
 	private static void small(GuiGraphics g, Font font, String text, int cx, int y, int color) {
