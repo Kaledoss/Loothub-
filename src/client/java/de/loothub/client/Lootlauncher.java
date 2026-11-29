@@ -37,6 +37,8 @@ public final class Lootlauncher {
 	private static KeyMapping friendsKey;
 	private static KeyMapping shaderKey;
 	private static KeyMapping focusKey;
+	/** /lootmods öffnet die Mod-Verwaltung erst im nächsten Tick – sonst schließt der Chat sie gleich wieder. */
+	private static volatile boolean openMods;
 
 	private Lootlauncher() {
 	}
@@ -66,7 +68,31 @@ public final class Lootlauncher {
 			ClientLifecycleEvents.CLIENT_STARTED.register(client -> applyHotkeys(menuKey));
 		}
 
+		if (ACTIVE) {
+			// „Mods an/aus“ im Mod-Menü (Mod Menu) und als Befehl /lootmods
+			net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+				if (!"com.terraformersmc.modmenu.gui.ModsScreen".equals(screen.getClass().getName())) {
+					return;
+				}
+				net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(
+						net.minecraft.client.gui.components.Button.builder(
+								net.minecraft.network.chat.Component.translatable("loothub.mods.button"),
+								b -> client.setScreen(new ModManagerScreen(screen)))
+								.bounds(w - 108, 20, 104, 20).build());
+			});
+			net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) ->
+					dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("lootmods")
+							.executes(c -> {
+								openMods = true;
+								return 1;
+							})));
+		}
+
 		de.loothub.client.util.Guard.tick("Lootlauncher", mc -> {
+			if (openMods && mc.screen == null) {
+				openMods = false;
+				mc.setScreen(new ModManagerScreen(null));
+			}
 			while (friendsKey.consumeClick()) {
 				if (mc.screen == null) {
 					mc.setScreen(new de.loothub.client.friends.FriendsScreen());
