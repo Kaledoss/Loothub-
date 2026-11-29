@@ -36,19 +36,32 @@ public class AdminPlayerScreen extends Screen {
 		this.parent = parent;
 	}
 
+	/** Fenster mittig: Breite, linker Rand, oberer Rand; Zeilen-Positionen werden in init() berechnet. */
+	private int pw, px, py, secretsY, missingY, ownedLabelY;
+
 	@Override
 	protected void init() {
-		int x = 12;
-		nameBox = addRenderableWidget(new EditBox(font, x, 30, 130, 16, Component.translatable("loothub.lh.admin.player")));
+		pw = Math.min(460, width - 40);
+		px = (width - pw) / 2;
+		py = 24;
+		int x = px + 10, inner = pw - 20;
+		nameBox = addRenderableWidget(new EditBox(font, x, py + 10, 130, 16, Component.translatable("loothub.lh.admin.player")));
 		nameBox.setMaxLength(16);
 		nameBox.setHint(Component.translatable("loothub.lh.admin.player").withStyle(ChatFormatting.DARK_GRAY));
 		nameBox.setValue(lastName);
-		addRenderableWidget(Button.builder(Component.translatable("loothub.adminp.load"), b -> load()).bounds(x + 136, 30, 70, 16).build());
+		addRenderableWidget(Button.builder(Component.translatable("loothub.adminp.load"), b -> load()).bounds(x + 136, py + 10, 70, 16).build());
+		itemBox = null;
 		if (data != null) {
+			// Zeilen wie in render(): Name, Taler, Info, Geheimnisse (umbrochen)
+			secretsY = py + 34 + 3 * 12 + 4;
+			List<String> secrets = secretNames();
+			int lines = font.split(Component.literal(secrets.isEmpty() ? "–" : String.join(", ", secrets)), inner - 6).size();
+			missingY = secretsY + 11 + lines * 10 + 6;
 			// fehlende Geheimnisse: je ein Knopf zum Zurückgeben
 			Set<String> have = new HashSet<>();
 			data.getAsJsonArray("secrets").forEach(e -> have.add(e.getAsString()));
-			int bx = x, by = 150;
+			int bx = x, by = missingY + 12;
+			boolean any = false;
 			for (JsonElement e : data.getAsJsonArray("allSecrets")) {
 				String id = e.getAsString();
 				if (have.contains(id)) {
@@ -56,14 +69,16 @@ public class AdminPlayerScreen extends Screen {
 				}
 				Component l = Component.literal("+ ").append(Component.translatable("loothub.lh.secret." + id));
 				int w = font.width(l) + 12;
-				if (bx + w > width - 12) {
+				if (bx + w > x + inner) {
 					bx = x;
 					by += 20;
 				}
 				addRenderableWidget(Button.builder(l, b -> grant("secret", id)).bounds(bx, by, w, 16).build());
 				bx += w + 4;
+				any = true;
 			}
-			int iy = Math.max(by + 40, 200);
+			ownedLabelY = (any ? by + 22 : by) + 6;
+			int iy = ownedLabelY + 11;
 			itemBox = addRenderableWidget(new EditBox(font, x, iy, 130, 16, Component.translatable("loothub.adminp.item")));
 			itemBox.setMaxLength(32);
 			itemBox.setHint(Component.translatable("loothub.adminp.item").withStyle(ChatFormatting.DARK_GRAY));
@@ -75,6 +90,12 @@ public class AdminPlayerScreen extends Screen {
 			}).bounds(x + 136, iy, 90, 16).build());
 		}
 		addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose()).bounds(width / 2 - 50, height - 26, 100, 20).build());
+	}
+
+	private List<String> secretNames() {
+		List<String> secrets = new ArrayList<>();
+		data.getAsJsonArray("secrets").forEach(e -> secrets.add(Component.translatable("loothub.lh.secret." + e.getAsString()).getString()));
+		return secrets;
 	}
 
 	private void load() {
@@ -117,14 +138,24 @@ public class AdminPlayerScreen extends Screen {
 	}
 
 	@Override
+	public void renderBackground(GuiGraphics g, int mx, int my, float d) {
+		super.renderBackground(g, mx, my, d);
+		// deckendes Fenster in der Mitte, damit nichts vom Spiel-HUD durchscheint
+		int bottom = height - 32;
+		g.fill(px - 1, py - 1, px + pw + 1, bottom + 1, 0xFF4A161B);
+		g.fill(px, py, px + pw, bottom, 0xF8100A0B);
+	}
+
+	@Override
 	public void render(GuiGraphics g, int mx, int my, float d) {
 		super.render(g, mx, my, d);
-		g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFFFF);
-		g.drawString(font, status, 220, 34, 0xFFFFFFFF);
+		g.drawCenteredString(font, title, width / 2, 10, 0xFFF2C14E);
+		int x = px + 10, inner = pw - 20;
+		g.drawString(font, status, x + 214, py + 14, 0xFFFFFFFF);
 		if (data == null) {
 			return;
 		}
-		int x = 12, y = 56;
+		int y = py + 34;
 		long points = data.get("points").getAsLong(), spent = data.get("spent").getAsLong();
 		long upd = data.get("updated").getAsLong();
 		g.drawString(font, Component.literal(data.get("name").getAsString()).withStyle(ChatFormatting.BOLD)
@@ -134,24 +165,22 @@ public class AdminPlayerScreen extends Screen {
 		y += 12;
 		g.drawString(font, Component.translatable("loothub.adminp.info", data.get("ach").getAsInt(), data.get("quests").getAsInt(),
 				upd > 0 ? DATE.format(Instant.ofEpochMilli(upd)) : "–", data.get("ver").getAsString()), x, y, 0xFFB0B0B0);
-		y += 16;
-		List<String> secrets = new ArrayList<>();
-		data.getAsJsonArray("secrets").forEach(e -> secrets.add(Component.translatable("loothub.lh.secret." + e.getAsString()).getString()));
+		y = secretsY;
+		List<String> secrets = secretNames();
 		g.drawString(font, Component.translatable("loothub.adminp.secrets", secrets.size(), data.getAsJsonArray("allSecrets").size()), x, y, 0xFFFFFFFF);
 		y += 11;
-		for (var line : font.split(Component.literal(secrets.isEmpty() ? "–" : String.join(", ", secrets)), width - 24)) {
+		for (var line : font.split(Component.literal(secrets.isEmpty() ? "–" : String.join(", ", secrets)), inner - 6)) {
 			g.drawString(font, line, x + 6, y, 0xFFB0B0B0);
 			y += 10;
 		}
-		y = Math.max(y, 138);
-		g.drawString(font, Component.translatable("loothub.adminp.missing"), x, y, 0xFF8A8A8A);
-		// Shop-Artikel (rechts unter dem Eingabefeld)
+		g.drawString(font, Component.translatable("loothub.adminp.missing"), x, missingY, 0xFF8A8A8A);
+		// Shop-Artikel: Eingabefeld zum Zurückgeben, darunter die Liste
 		List<String> owned = new ArrayList<>();
 		data.getAsJsonArray("owned").forEach(e -> owned.add(Shop.name(e.getAsString()).getString() + " (" + e.getAsString() + ")"));
-		int oy = itemBox != null ? itemBox.getY() + 22 : 220;
-		g.drawString(font, Component.translatable("loothub.adminp.owned", owned.size()), x, itemBox != null ? itemBox.getY() - 11 : oy, 0xFFFFFFFF);
-		for (var line : font.split(Component.literal(owned.isEmpty() ? "–" : String.join(", ", owned)), width - 24)) {
-			if (oy > height - 40) {
+		g.drawString(font, Component.translatable("loothub.adminp.owned", owned.size()), x, ownedLabelY, 0xFFFFFFFF);
+		int oy = itemBox != null ? itemBox.getY() + 22 : ownedLabelY + 12;
+		for (var line : font.split(Component.literal(owned.isEmpty() ? "–" : String.join(", ", owned)), inner - 6)) {
+			if (oy > height - 44) {
 				break;
 			}
 			g.drawString(font, line, x + 6, oy, 0xFFB0B0B0);
