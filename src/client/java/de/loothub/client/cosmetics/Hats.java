@@ -26,7 +26,6 @@ import net.minecraft.server.packs.resources.Resource;
 
 import de.loothub.Loothub;
 import de.loothub.client.jobs.WidgetConfig;
-import de.loothub.client.mixin.ModelPartAccessor;
 
 /**
  * Mützen und Kopfschmuck für Mini-Mes und Haustiere. Jede Mütze ist ein Pixel-Bild von vorn (von Ludo gemalt); daraus
@@ -292,7 +291,18 @@ public final class Hats {
 
 	/** Mütze auf den Kopf eines Haustier-Modells setzen; das Modell muss schon in Pose sein (setupAnim). */
 	public static void onModel(PoseStack poseStack, SubmitNodeCollector collector, int light, Model<?> model, String id) {
-		Anchor a = ANCHORS.computeIfAbsent(model, Hats::find);
+		if (reflectFailed) {
+			return;
+		}
+		Anchor a;
+		try {
+			a = ANCHORS.computeIfAbsent(model, Hats::find);
+		} catch (RuntimeException e) {
+			// Modell anders gebaut als erwartet: Haustier-Mützen abschalten, die Haustiere bleiben
+			Loothub.LOGGER.warn("Mützen: Kopf im Modell nicht gefunden", e);
+			reflectFailed = true;
+			return;
+		}
 		if (a.bounds() == null) {
 			return;
 		}
@@ -353,14 +363,54 @@ public final class Hats {
 		return false;
 	}
 
+	/** Würfel- und Unterteil-Listen per Reflection (nach Typ gesucht – funktioniert unabhängig von den Feldnamen). */
+	private static java.lang.reflect.Field cubesField, childrenField;
+	private static boolean reflectFailed;
+
+	private static void reflect() {
+		if (cubesField != null || reflectFailed) {
+			return;
+		}
+		try {
+			for (java.lang.reflect.Field f : ModelPart.class.getDeclaredFields()) {
+				if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+					continue;
+				}
+				if (List.class.isAssignableFrom(f.getType()) && cubesField == null) {
+					f.setAccessible(true);
+					cubesField = f;
+				} else if (Map.class.isAssignableFrom(f.getType()) && childrenField == null) {
+					f.setAccessible(true);
+					childrenField = f;
+				}
+			}
+			if (cubesField == null || childrenField == null) {
+				reflectFailed = true;
+			}
+		} catch (RuntimeException e) {
+			Loothub.LOGGER.warn("Mützen: Modellteile nicht lesbar", e);
+			reflectFailed = true;
+		}
+	}
+
 	@SuppressWarnings("unchecked")
 	private static List<ModelPart.Cube> cubes(ModelPart p) {
-		return ((ModelPartAccessor) (Object) p).loothub$cubes();
+		reflect();
+		try {
+			return reflectFailed ? List.of() : (List<ModelPart.Cube>) cubesField.get(p);
+		} catch (IllegalAccessException e) {
+			return List.of();
+		}
 	}
 
 	@SuppressWarnings("unchecked")
 	private static Map<String, ModelPart> children(ModelPart p) {
-		return ((ModelPartAccessor) (Object) p).loothub$children();
+		reflect();
+		try {
+			return reflectFailed ? Map.of() : (Map<String, ModelPart>) childrenField.get(p);
+		} catch (IllegalAccessException e) {
+			return Map.of();
+		}
 	}
 
 	private static float volume(List<ModelPart.Cube> cubes) {
