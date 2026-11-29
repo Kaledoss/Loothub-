@@ -86,6 +86,8 @@ public final class LootPauseMenu {
 				Lootlauncher.toggleShaders();
 			}).build());
 		}
+		loot.add(Button.builder(Component.translatable("loothub.alltag.tab.cmdkeys"),
+				b -> client.setScreen(new de.loothub.client.quick.CommandKeysScreen(screen))).build());
 		loot.add(Button.builder(Component.translatable("loothub.pause.hud"),
 				b -> client.setScreen(new HudLayoutScreen(screen))).build());
 		loot.add(Button.builder(Component.translatable("loothub.pause.launcher"), b -> Lootlauncher.focusLauncher()).build());

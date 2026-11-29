@@ -28,10 +28,6 @@ public class AlltagScreen extends LoothubScreen {
 	private static final int ROW_H = 22;
 	private static final int DD_ROW = 13;
 	private static boolean jobsTab;
-	/** Reiter „Befehls-Tasten“. */
-	private static boolean cmdTab;
-	/** Befehls-Taste, der gerade eine Taste zugewiesen wird. */
-	private de.loothub.client.quick.CommandKeys.Entry cmdBinding;
 
 	private EditBox nameBox, valueBox;
 	private String mode = "interval";
@@ -64,29 +60,17 @@ public class AlltagScreen extends LoothubScreen {
 	@Override
 	protected void initPage() {
 		int tw = 110;
-		addRenderableWidget(Button.builder(tab("loothub.alltag.tab.timers", !jobsTab && !cmdTab), b -> {
+		addRenderableWidget(Button.builder(tab("loothub.alltag.tab.timers", !jobsTab), b -> {
 			jobsTab = false;
-			cmdTab = false;
 			rebuildWidgets();
 		}).bounds(cl, ct, tw, 16).build());
 		addRenderableWidget(Button.builder(tab("loothub.alltag.tab.jobs", jobsTab), b -> {
 			jobsTab = true;
-			cmdTab = false;
 			rebuildWidgets();
 		}).bounds(cl + tw + 4, ct, tw, 16).build());
-		addRenderableWidget(Button.builder(tab("loothub.alltag.tab.cmdkeys", cmdTab), b -> {
-			jobsTab = false;
-			cmdTab = true;
-			scroll = 0;
-			rebuildWidgets();
-		}).bounds(cl + 2 * (tw + 4), ct, tw, 16).build());
 		modeOpen = false;
 		soundOpen = false;
 		soundButton = null;
-		if (cmdTab) {
-			buildCmdKeys();
-			return;
-		}
 		if (jobsTab) {
 			buildJobs();
 			listTop = ct + 40;
@@ -256,84 +240,8 @@ public class AlltagScreen extends LoothubScreen {
 	/** Timer, dem gerade eine Taste zugewiesen wird. */
 	private Timers.Timer binding;
 
-	// ------------------------------------------------------------------ Befehls-Tasten
-
-	private void buildCmdKeys() {
-		var list = WidgetConfig.get().commandKeys;
-		int y = ct + 24;
-		addRenderableWidget(Button.builder(Component.translatable("loothub.cmdkeys.add"), b -> {
-			if (list.size() < de.loothub.client.quick.CommandKeys.MAX) {
-				var e = new de.loothub.client.quick.CommandKeys.Entry();
-				e.cmd = "/";
-				list.add(e);
-				cmdBinding = e; // gleich die Taste abfragen
-				WidgetConfig.get().save();
-				scroll = Math.max(0, list.size() - 1);
-				rebuildWidgets();
-			}
-		}).bounds(cl, y, 130, 16).build()).active = list.size() < de.loothub.client.quick.CommandKeys.MAX;
-		listTop = y + 26;
-		int visible = Math.max(1, (cb - listTop) / ROW_H);
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, list.size() - visible)));
-		for (int i = 0; i < visible && i + scroll < list.size(); i++) {
-			var e = list.get(i + scroll);
-			int ry = listTop + i * ROW_H;
-			Component keyLabel = cmdBinding == e ? Component.translatable("loothub.cmdkeys.press")
-					: de.loothub.client.quick.CommandKeys.label(e);
-			addRenderableWidget(Button.builder(keyLabel, b -> {
-				cmdBinding = cmdBinding == e ? null : e;
-				rebuildWidgets();
-			}).bounds(cl + 4, ry + 2, 110, 16).tooltip(net.minecraft.client.gui.components.Tooltip.create(
-					Component.translatable("loothub.cmdkeys.key.tip"))).build());
-			EditBox box = addRenderableWidget(new EditBox(font, cl + 118, ry + 2, cr - cl - 118 - 24, 16, Component.translatable("loothub.cmdkeys.cmd")));
-			box.setMaxLength(256);
-			box.setHint(Component.translatable("loothub.cmdkeys.cmd").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
-			box.setValue(e.cmd == null ? "" : e.cmd);
-			box.setResponder(v -> {
-				e.cmd = v;
-				WidgetConfig.get().save();
-			});
-			addRenderableWidget(Button.builder(Component.literal("✕"), b -> {
-				list.remove(e);
-				if (cmdBinding == e) {
-					cmdBinding = null;
-				}
-				WidgetConfig.get().save();
-				rebuildWidgets();
-			}).bounds(cr - 20, ry + 2, 18, 16).build());
-		}
-	}
-
-	private void renderCmdKeys(GuiGraphics g) {
-		g.drawString(font, Component.translatable("loothub.cmdkeys.hint"), cl + 136, ct + 28, MUTED, false);
-		if (WidgetConfig.get().commandKeys.isEmpty()) {
-			Component m = Component.translatable("loothub.cmdkeys.empty");
-			int y = listTop + 12;
-			for (var line : font.split(m, cw - 40)) {
-				g.drawString(font, line, cl + 20, y, FAINT, false);
-				y += 10;
-			}
-		}
-	}
-
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
-		if (cmdBinding != null) {
-			if (de.loothub.client.quick.CommandKeys.isModifier(e.key())) {
-				return true; // auf die eigentliche Taste warten
-			}
-			if (e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
-				cmdBinding.key = 0;
-				cmdBinding.mods = 0;
-			} else {
-				cmdBinding.key = e.key();
-				cmdBinding.mods = e.modifiers() & 7;
-			}
-			cmdBinding = null;
-			WidgetConfig.get().save();
-			rebuildWidgets();
-			return true;
-		}
 		if (binding != null) {
 			binding.key = e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE ? 0 : e.key();
 			binding = null;
@@ -383,10 +291,6 @@ public class AlltagScreen extends LoothubScreen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
-		if (cmdTab) {
-			renderCmdKeys(g);
-			return;
-		}
 		if (jobsTab) {
 			renderJobs(g);
 			return;
@@ -516,7 +420,7 @@ public class AlltagScreen extends LoothubScreen {
 			state = state * 31 + (t.enabled ? 1 : 0) + (t.shown ? 2 : 0) + (t.auction != null ? 4 : 0);
 		}
 		state = state * 31 + Timers.list().size();
-		if (!jobsTab && !cmdTab && lastState != -1 && state != lastState) {
+		if (!jobsTab && lastState != -1 && state != lastState) {
 			rebuildWidgets();
 		}
 		lastState = state;

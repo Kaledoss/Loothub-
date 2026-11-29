@@ -34,6 +34,10 @@ public final class CommandKeys {
 	}
 
 	public static void register() {
+		// Befehls-Tasten gibt es nur mit dem Lootlauncher (eingestellt über dessen Esc-Menü)
+		if (!de.loothub.client.Lootlauncher.ACTIVE) {
+			return;
+		}
 		ClientTickEvents.END_CLIENT_TICK.register(CommandKeys::tick);
 	}
 
