@@ -100,6 +100,19 @@ public class AdminOverviewScreen extends Screen {
 					cnt.getOrDefault("lh_player", 0L), cnt.getOrDefault("lh_feedback", 0L), cnt.getOrDefault("lh_friend", 0L));
 			g.drawString(font, line, width - 10 - font.width(line), 24, LoothubScreen.MUTED, false);
 		}
+		// AFK-Erkennung: was die Loothub-Spieler bisher beobachtet haben
+		if (data.has("afk") && data.get("afk").isJsonObject()) {
+			JsonObject af = data.getAsJsonObject("afk");
+			int lim = af.has("limit") ? af.get("limit").getAsInt() : 0, n = af.has("n") ? af.get("n").getAsInt() : 0;
+			int kick = af.has("kick") ? af.get("kick").getAsInt() : 0, kicks = af.has("kicks") ? af.get("kicks").getAsInt() : 0;
+			String txt = "";
+			if (af.has("texts") && af.get("texts").isJsonArray() && !af.getAsJsonArray("texts").isEmpty()) {
+				var ts = af.getAsJsonArray("texts");
+				txt = ts.get(ts.size() - 1).getAsJsonObject().get("t").getAsString();
+			}
+			Component al = Component.translatable("loothub.admin.afk", lim > 0 ? lim + " s" : "–", n, kick > 0 ? kick + " s" : "–", kicks, txt);
+			g.drawString(font, font.plainSubstrByWidth(al.getString(), width - 20), 10, height - 52, LoothubScreen.MUTED, false);
+		}
 		// Warnungen: der Server hat versucht, Geheimnisse/Shop-Artikel zu verlieren (und sie behalten) o. Ä.
 		if (data.has("losses") && data.get("losses").isJsonArray() && !data.getAsJsonArray("losses").isEmpty()) {
 			JsonArray ls = data.getAsJsonArray("losses");

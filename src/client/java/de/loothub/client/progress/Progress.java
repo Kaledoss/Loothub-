@@ -291,7 +291,7 @@ public final class Progress {
 
 	/** Ist man laut Server Admin (Taler ändern, Ranglisten zurücksetzen)? */
 	/** Worker-Stand, den diese Mod-Version braucht (muss zu WORKER_VERSION in cosmetics-worker.js passen). */
-	public static final int WORKER_NEEDED = 18;
+	public static final int WORKER_NEEDED = 19;
 
 	/** Admin: Läuft auf dem Server ein älterer Worker, als diese Mod braucht? (unbekannt = nein) */
 	public static boolean workerOutdated() {
@@ -733,6 +733,15 @@ public final class Progress {
 					}
 					state = s;
 					stateAt = System.currentTimeMillis();
+					if (s.has("afkLimit")) {
+						// gemeinsam ermittelte AFK-Grenze aller Loothub-Spieler (0 = noch zu wenige Beobachtungen)
+						int al = s.get("afkLimit").getAsInt();
+						var wc = de.loothub.client.jobs.WidgetConfig.get();
+						if (al != wc.afkLimitServer) {
+							wc.afkLimitServer = al;
+							wc.save();
+						}
+					}
 					if ("sync".equals(payload.get("op").getAsString())) {
 						atSync = payload.getAsJsonObject("stats"); // Stand der Zähler zu diesem Abgleich
 						atSyncCol = payload.has("col") ? payload.getAsJsonObject("col") : null;

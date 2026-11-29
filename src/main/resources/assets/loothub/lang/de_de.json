@@ -1912,7 +1912,8 @@
 	"loothub.stats.general.trades": "Dorfbewohner-Handel",
 	"loothub.stats.general.trades_value": "%s · +%s / −%s Smaragde",
 	"loothub.settings.afk_warn": "AFK-Warnung",
-	"loothub.settings.afk_warn.tooltip": "30 Sekunden bevor du als AFK giltst, erscheint ein Hinweis mit Ton – alle 10 Sekunden erneut, bis du dich bewegst. Die Grenze ist zuerst 5 Minuten; meldet OPSUCHT dich als AFK, lernt die Mod die echte Grenze.",
+	"loothub.settings.afk_warn.tooltip": "30 Sekunden bevor du als AFK giltst, erscheint ein Hinweis mit Ton – alle 10 Sekunden erneut, bis du dich bewegst. Die Grenze ist zuerst 5 Minuten. Die Mod lernt die echte Grenze von selbst: Jedes Mal, wenn OPSUCHT einen Loothub-Spieler als AFK meldet, wird mitgezählt – aus allen Meldungen ermittelt der Loothub-Server die Grenze für alle.",
 	"loothub.afkwarn.title": "Gleich AFK!",
-	"loothub.afkwarn.sub": "Noch %s s – kurz bewegen oder umschauen"
+	"loothub.afkwarn.sub": "Noch %s s – kurz bewegen oder umschauen",
+	"loothub.admin.afk": "AFK-Grenze: %s (aus %s Meldungen) · Kick: %s (%s×) · zuletzt: %s"
 }
