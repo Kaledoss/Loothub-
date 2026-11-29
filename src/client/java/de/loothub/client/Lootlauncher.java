@@ -61,6 +61,13 @@ public final class Lootlauncher {
 				"key.loothub.friends", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		shaderKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 				"key.loothub.shader_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		if (ACTIVE && "maximized".equals(System.getProperty("lootlauncher.window"))) {
+			// Fenster gleich beim Start maximieren (im Launcher einstellbar); falls das Fenster hier noch nicht
+			// bereitsteht, nach dem Laden
+			if (!maximize()) {
+				ClientLifecycleEvents.CLIENT_STARTED.register(client -> maximize());
+			}
+		}
 		if (ACTIVE) {
 			// nur sinnvoll, wenn ein Launcher da ist, den man nach vorn holen kann
 			focusKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -107,6 +114,24 @@ public final class Lootlauncher {
 				focusLauncher();
 			}
 		});
+	}
+
+	/** Minecraft-Fenster maximieren (nicht Vollbild). true = erledigt. */
+	private static boolean maximize() {
+		try {
+			long handle = GLFW.glfwGetCurrentContext();
+			if (handle == 0L) {
+				return false;
+			}
+			if (GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_FALSE
+					&& GLFW.glfwGetWindowMonitor(handle) == 0L) {
+				GLFW.glfwMaximizeWindow(handle);
+			}
+			return true;
+		} catch (RuntimeException | LinkageError e) {
+			de.loothub.Loothub.LOGGER.warn("Loothub: Fenster ließ sich nicht maximieren", e);
+			return true;
+		}
 	}
 
 	/** Belegung aus config/loothub/lootlauncher.json übernehmen (null = keine Taste). */
