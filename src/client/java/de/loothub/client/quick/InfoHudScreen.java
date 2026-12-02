@@ -18,7 +18,7 @@ public class InfoHudScreen extends Screen {
 	private record Row(String key, boolean sub, Supplier<Boolean> get, Consumer<Boolean> set) {
 	}
 
-	private static final int ROW = 20;
+	private static final int ROW = 18;
 	private static final int OPT_H = 14;
 
 	private final Screen parent;
@@ -38,7 +38,9 @@ public class InfoHudScreen extends Screen {
 				new Row("viewers", true, () -> c.infoViewers, v -> c.infoViewers = v),
 				new Row("coords", false, () -> c.coordsOn, v -> c.coordsOn = v),
 				new Row("biome", true, () -> c.coordsBiome, v -> c.coordsBiome = v),
-				new Row("armor", false, () -> c.armorHudOn, v -> c.armorHudOn = v));
+				new Row("armor", false, () -> c.armorHudOn, v -> c.armorHudOn = v),
+				new Row("durbar", false, () -> c.durBarOn, v -> c.durBarOn = v),
+				new Row("durbar_damaged", true, () -> c.durBarOnlyDamaged, v -> c.durBarOnlyDamaged = v));
 	}
 
 	@Override
@@ -49,7 +51,7 @@ public class InfoHudScreen extends Screen {
 		py = (height - ph) / 2;
 		int bw = 70, bx = px + pw - 10 - bw;
 		for (int i = 0; i < rows.size(); i++) {
-			if (openRow >= 0 && i == openRow + 1) {
+			if (openRow >= 0 && i > openRow && i <= openRow + 2) {
 				continue; // liegt unter der offenen Auswahlliste
 			}
 			Row r = rows.get(i);
@@ -101,7 +103,7 @@ public class InfoHudScreen extends Screen {
 			int x = px + (r.sub() ? 22 : 10);
 			int color = r.sub() ? LoothubScreen.MUTED : LoothubScreen.TEXT;
 			g.drawString(font, (r.sub() ? "· " : "") + Component.translatable("loothub.info.row." + r.key()).getString(),
-					x, ry + 6, color, false);
+					x, ry + 5, color, false);
 		}
 	}
 

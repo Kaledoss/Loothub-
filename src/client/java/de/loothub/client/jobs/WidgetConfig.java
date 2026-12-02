@@ -116,6 +116,11 @@ public final class WidgetConfig {
 	public double coordsX = 1.0;
 	public double coordsY = 0.0;
 	public boolean armorHudOn = false;
+	/** Eigene Haltbarkeits-Leiste für den Gegenstand in der Hand (Lage: Mitte als Anteil, oben als Anteil) */
+	public boolean durBarOn = false;
+	public boolean durBarOnlyDamaged = false;
+	public double durBarX = 0.5;
+	public double durBarY = 0.12;
 	public double armorX = 0.78;
 	public double armorY = 1.0;
 	/** Lage der Seitenleiste/Scoreboard (rechter Rand und Mitte als Anteil); Standard wie Minecraft: rechts mittig */

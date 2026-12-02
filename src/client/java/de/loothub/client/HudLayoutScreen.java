@@ -89,6 +89,8 @@ public class HudLayoutScreen extends Screen {
 				() -> c.coordsY, v -> c.coordsX = v, v -> c.coordsY = v, 2, false, 1.0, 0.0, () -> c.coordsOn));
 		huds.add(new Hud("loothub.hud.armor", () -> de.loothub.client.quick.InfoHud.armorSize(font), () -> c.armorX,
 				() -> c.armorY, v -> c.armorX = v, v -> c.armorY = v, 2, false, 0.78, 1.0, () -> c.armorHudOn));
+		huds.add(new Hud("loothub.hud.durbar", () -> de.loothub.client.quick.InfoHud.DUR_SIZE, () -> c.durBarX,
+				() -> c.durBarY, v -> c.durBarX = v, v -> c.durBarY = v, 4, true, 0.5, 0.12, () -> c.durBarOn));
 		huds.add(new Hud("loothub.hud.sidebar", () -> new int[]{de.loothub.client.quick.SidebarPos.W, de.loothub.client.quick.SidebarPos.H},
 				() -> c.sidebarX, () -> c.sidebarY, v -> c.sidebarX = v, v -> c.sidebarY = v, 0, false, 1.0, 0.5, () -> true));
 		huds.add(new Hud("loothub.hud.fish", () -> de.loothub.client.jobs.FishAlert.sampleSize(font),

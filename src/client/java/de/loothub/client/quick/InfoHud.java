@@ -183,6 +183,87 @@ public final class InfoHud {
 			int[] p = pos(c.armorX, c.armorY, s, sw, sh);
 			drawArmor(g, font, p[0], p[1], false);
 		}
+		if (c.durBarOn) {
+			ItemStack held = mc.player.getMainHandItem();
+			if (!held.isEmpty() && held.isDamageableItem()
+					&& (!c.durBarOnlyDamaged || held.getDamageValue() > 0)) {
+				int[] s = DUR_SIZE;
+				int x = (int) Math.round(c.durBarX * sw - s[0] / 2.0);
+				int y = (int) Math.round(4 + c.durBarY * Math.max(0, sh - s[1] - 8));
+				x = Math.max(0, Math.min(x, sw - s[0]));
+				drawDurBar(g, font, x, y, held);
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Haltbarkeits-Leiste
+
+	/** Größe der Haltbarkeits-Leiste (Breite, Höhe). */
+	public static final int[] DUR_SIZE = {176, 30};
+
+	/** Beispiel für „HUD-Positionen“. */
+	public static void drawDurBarSample(GuiGraphics g, Font font, int x, int y) {
+		ItemStack st = new ItemStack(net.minecraft.world.item.Items.NETHERITE_PICKAXE);
+		st.setDamageValue(st.getMaxDamage() / 3);
+		drawDurBar(g, font, x, y, st);
+	}
+
+	/**
+	 * Eigene Haltbarkeits-Leiste: Gegenstand links, darüber der Name, darunter eine in zehn Abschnitte geteilte Leiste,
+	 * die von Grün über Gelb nach Rot wechselt; rechts die verbleibenden Nutzungen. Unter 10 % pulsiert der Rahmen rot.
+	 */
+	public static void drawDurBar(GuiGraphics g, Font font, int x, int y, ItemStack st) {
+		int w = DUR_SIZE[0], h = DUR_SIZE[1];
+		int max = Math.max(1, st.getMaxDamage());
+		int left = max - st.getDamageValue();
+		double f = Math.max(0, Math.min(1, left / (double) max));
+		boolean low = f < 0.10;
+		int frame = 0xFF3A2A20;
+		if (low) {
+			double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 160.0);
+			frame = 0xFF000000 | ((int) (0x60 + 0x9F * pulse) << 16) | 0x1818;
+		}
+		g.fill(x, y, x + w, y + h, frame);
+		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xD0120C0A);
+		g.renderItem(st, x + 4, y + 7);
+		int tx = x + 24;
+		String name = st.getHoverName().getString();
+		String nums = fmt(left) + "/" + fmt(max);
+		int numW = font.width(nums);
+		g.drawString(font, font.plainSubstrByWidth(name, w - 24 - numW - 10), tx, y + 4, 0xFFFFFFFF, true);
+		g.drawString(font, nums, x + w - 4 - numW, y + 4, durColor(st), true);
+		// zehn Abschnitte
+		int barX = tx, barY = y + 17, barW = w - 24 - 4, barH = 7;
+		int segW = (barW - 9) / 10;
+		int color = barColor(f);
+		for (int i = 0; i < 10; i++) {
+			int sx = barX + i * (segW + 1);
+			g.fill(sx, barY, sx + segW, barY + barH, 0xFF2A211B);
+			double fill = Math.max(0, Math.min(1, f * 10 - i));
+			if (fill > 0) {
+				g.fill(sx, barY, sx + (int) Math.round(segW * fill), barY + barH, color);
+				g.fill(sx, barY, sx + (int) Math.round(segW * fill), barY + 1, 0x40FFFFFF); // Glanzkante
+			}
+		}
+	}
+
+	/** Grün → Gelb → Rot je nach Rest. */
+	private static int barColor(double f) {
+		int r, gr;
+		if (f > 0.5) {
+			double t = (f - 0.5) / 0.5;
+			r = (int) Math.round(0xF2 + (0x4C - 0xF2) * t);
+			gr = (int) Math.round(0xC1 + (0xD1 - 0xC1) * t);
+		} else {
+			double t = f / 0.5;
+			r = (int) Math.round(0xE2 + (0xF2 - 0xE2) * t);
+			gr = (int) Math.round(0x3B + (0xC1 - 0x3B) * t);
+		}
+		return 0xFF000000 | (r << 16) | (gr << 8) | 0x40;
+	}
+
+	private static String fmt(int n) {
+		return String.format(java.util.Locale.GERMANY, "%,d", n);
 	}
 
 	/** Lage wie unter „HUD-Positionen“ (Rand 2, nicht zentriert). */
