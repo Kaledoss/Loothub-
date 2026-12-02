@@ -42,6 +42,10 @@ public final class BodyPose {
 	public static void apply(PoseStack poseStack, Object state) {
 		float[] p = pose(state);
 		float fly = Motion.fly(state);
+		float sit = Emotes.sitAmount(state);
+		if (sit > 0.0F && fly <= 0.0F) {
+			poseStack.translate(0.0F, -0.62F * sit, 0.0F); // auf den Boden setzen
+		}
 		if (p[0] != 0.0F || p[1] != 0.0F) {
 			poseStack.translate(0.0F, lift(p), 0.0F);
 			poseStack.mulPose(Axis.XP.rotationDegrees(p[0]));

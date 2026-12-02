@@ -223,6 +223,12 @@ public class LoothubClient implements ClientModInitializer {
 					openSettings = true;
 					return 1;
 				})));
+		// /sit → hinsetzen/aufstehen (nur Darstellung; andere Loothub-Spieler sehen es auch)
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+				dispatcher.register(ClientCommandManager.literal("sit").executes(ctx -> {
+					de.loothub.client.cosmetics.Emotes.toggleSit();
+					return 1;
+				})));
 		// /chat → Nachricht mit Farbcodes in Ruhe vorbereiten (mit Vorschau); /chat <Text> füllt das Feld vor
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
 				dispatcher.register(ClientCommandManager.literal("chat").executes(ctx -> {

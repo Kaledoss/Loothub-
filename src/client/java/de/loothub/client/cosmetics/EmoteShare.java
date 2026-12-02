@@ -65,6 +65,10 @@ public final class EmoteShare {
 				return;
 			}
 			long now = System.currentTimeMillis();
+			// Sitzen immer wieder melden, damit auch später Hinzukommende einen sitzen sehen
+			if (Emotes.sitting() && now - lastSend > 3_000L) {
+				send(Emotes.SIT);
+			}
 			if (polling || now - lastPoll < interval) {
 				return;
 			}
@@ -135,7 +139,7 @@ public final class EmoteShare {
 					long start = now - age;
 					long[] old = REMOTE.get(id);
 					// dieselbe Geste nicht neu starten (sie kommt bei jeder Abfrage wieder)
-					if (old == null || old[0] != type || Math.abs(old[1] - start) > 1_500L) {
+					if (old == null || old[0] != type || type != Emotes.SIT && Math.abs(old[1] - start) > 1_500L) {
 						REMOTE.put(id, new long[]{type, start});
 						REMOTE_POS.remove(id); // Standort beim nächsten Tick neu merken
 					}

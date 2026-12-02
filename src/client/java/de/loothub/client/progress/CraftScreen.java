@@ -183,8 +183,8 @@ final class CraftScreen extends ArcadeScreen {
 		r(Items.BRUSH, "F|C|S", 'F', Items.FEATHER, 'C', Items.COPPER_INGOT, 'S', s);
 		r(Items.RECOVERY_COMPASS, "EEE|ECE|EEE", 'E', Items.ECHO_SHARD, 'C', Items.COMPASS);
 		r(Items.BUNDLE, "T|L", 'T', Items.STRING, 'L', l);
-		r(Items.CARROT_ON_A_STICK, "F |  C", 'F', Items.FISHING_ROD, 'C', Items.CARROT);
-		r(Items.WARPED_FUNGUS_ON_A_STICK, "F |  W", 'F', Items.FISHING_ROD, 'W', Items.WARPED_FUNGUS);
+		r(Items.CARROT_ON_A_STICK, "F | C", 'F', Items.FISHING_ROD, 'C', Items.CARROT);
+		r(Items.WARPED_FUNGUS_ON_A_STICK, "F | W", 'F', Items.FISHING_ROD, 'W', Items.WARPED_FUNGUS);
 		// Loren und Schienen
 		r(Items.CHEST_MINECART, "C|M", 'C', Items.CHEST, 'M', Items.MINECART);
 		r(Items.HOPPER_MINECART, "H|M", 'H', Items.HOPPER, 'M', Items.MINECART);

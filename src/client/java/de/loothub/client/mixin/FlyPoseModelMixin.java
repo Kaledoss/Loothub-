@@ -52,9 +52,33 @@ public abstract class FlyPoseModelMixin {
 		}
 		// eigene Geste oder die eines anderen Loothub-Spielers
 		float[] e = de.loothub.client.cosmetics.Emotes.wheel(state);
-		if (e != null) {
+		if (e != null && (int) e[0] == de.loothub.client.cosmetics.Emotes.SIT) {
+			loothub$sit(state);
+		} else if (e != null) {
 			de.loothub.client.cosmetics.MiniMeLayer.pose((PlayerModel) (Object) this, state, e);
 		}
+	}
+
+	/** /sit: auf dem Boden sitzen – Beine nach vorn ausgestreckt, Hände auf den Knien. */
+	private void loothub$sit(AvatarRenderState state) {
+		float k = de.loothub.client.cosmetics.Emotes.sitAmount(state);
+		if (k <= 0.0F) {
+			return;
+		}
+		PlayerModel m = (PlayerModel) (Object) this;
+		float breathe = (float) Math.sin(state.ageInTicks * 0.08F) * 0.02F;
+		m.rightLeg.xRot = lerp(k, m.rightLeg.xRot, -1.45F);
+		m.leftLeg.xRot = lerp(k, m.leftLeg.xRot, -1.45F);
+		m.rightLeg.yRot = lerp(k, m.rightLeg.yRot, 0.18F);
+		m.leftLeg.yRot = lerp(k, m.leftLeg.yRot, -0.18F);
+		m.rightLeg.zRot = lerp(k, m.rightLeg.zRot, 0.0F);
+		m.leftLeg.zRot = lerp(k, m.leftLeg.zRot, 0.0F);
+		m.rightArm.xRot = lerp(k, m.rightArm.xRot, -0.75F + breathe);
+		m.leftArm.xRot = lerp(k, m.leftArm.xRot, -0.75F - breathe);
+		m.rightArm.yRot = lerp(k, m.rightArm.yRot, 0.0F);
+		m.leftArm.yRot = lerp(k, m.leftArm.yRot, 0.0F);
+		m.rightArm.zRot = lerp(k, m.rightArm.zRot, 0.08F);
+		m.leftArm.zRot = lerp(k, m.leftArm.zRot, -0.08F);
 	}
 
 	/**

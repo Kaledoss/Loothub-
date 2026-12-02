@@ -10,7 +10,9 @@ import java.util.WeakHashMap;
 public final class Emotes {
 	public static final int NONE = 0, WAVE = 1, CHEER = 2, YAWN = 3, SCRATCH = 4, HOLD = 5, RAIN = 6, SHIVER = 7, FAN = 8,
 			DANGLE = 9, NOD = 10, HIGHFIVE = 11, TIRED = 12, POKE = 13, DANCE = 14, BOW = 15, CLAP = 16, FACEPALM = 17,
-			GAME = 18, HEART = 19;
+			GAME = 18, HEART = 19,
+			/** Hinsetzen (/sit) – nicht im Rad, nur der Spieler selbst, Mini-Mes machen nicht mit. */
+			SIT = 20;
 	/** Gesten im Emote-Rad (Reihenfolge im Kreis). */
 	public static final int[] WHEEL = {WAVE, CHEER, DANCE, BOW, CLAP, HEART, FACEPALM, YAWN};
 	private static final long PLAY_MS = 4_000L;
@@ -27,6 +29,34 @@ public final class Emotes {
 		var pl = net.minecraft.client.Minecraft.getInstance().player;
 		playedPos = pl == null ? null : new double[]{pl.getX(), pl.getY(), pl.getZ()};
 		EmoteShare.send(type); // andere Loothub-Spieler sehen die Geste auch
+	}
+
+	/** /sit: hinsetzen bzw. wieder aufstehen (nur Darstellung; endet auch, sobald man sich bewegt). */
+	public static void toggleSit() {
+		if (played == SIT) {
+			played = NONE;
+			playedPos = null;
+		} else {
+			play(SIT);
+		}
+	}
+
+	/** Sitzt der eigene Spieler gerade (/sit)? */
+	public static boolean sitting() {
+		return played == SIT;
+	}
+
+	/** Wie weit dieser Spieler sitzt (0 = steht, 1 = sitzt) – eigener oder anderer Loothub-Spieler. */
+	public static float sitAmount(Object playerState) {
+		float[] e = wheel(playerState);
+		if (e == null || (int) e[0] != SIT) {
+			return 0F;
+		}
+		if (e.length > 2 && e[2] > 0F) {
+			return 1F;
+		}
+		float x = Math.min(1F, e[1] * 4F); // in einer Sekunde hingesetzt
+		return x * x * (3F - 2F * x);
 	}
 
 	/** Läuft gerade eine Geste aus dem Emote-Rad? {Art, Fortschritt 0..1} oder null – auch der Spieler selbst macht sie. */
@@ -154,14 +184,14 @@ public final class Emotes {
 		boolean local = Motion.local(playerState);
 		boolean lazy = "lazy".equals(trait), playful = "playful".equals(trait);
 		// Emote-Rad: Vorrang vor allem anderen
-		if (local && played != NONE && now >= playedAt) {
+		if (local && played != NONE && played != SIT && now >= playedAt) {
 			// in Schleife; leicht versetzt, damit nicht alle exakt gleich zappeln
 			return loop(played, Math.max(0L, now - playedAt - slot * 120L));
 		}
 		if (!local) {
 			// Geste, die ein anderer Loothub-Spieler gerade im Emote-Rad gewählt hat
 			float[] r = EmoteShare.remote(Cosmetics.owner(playerState));
-			if (r != null) {
+			if (r != null && (int) r[0] != SIT) {
 				float q = r[1] - slot * 0.03F;
 				return new float[]{r[0], q < 0F ? q + 1F : q, r.length > 2 ? r[2] : 0F};
 			}
