@@ -146,13 +146,17 @@ public final class FishingLog {
 
 	/** Steht die Seltenheit in der bekannten Liste? */
 	public static boolean known(String rarity) {
-		return ORDER.contains(rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT));
+		String r = rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT);
+		return ORDER.contains(r) || r.equals("wertvolles");
 	}
 
 	/** Rang der Seltenheit (0 = gewöhnlich/unbekannt). */
 	public static int rank(String rarity) {
-		int i = ORDER.indexOf(rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT));
-		return Math.max(0, i);
+		String r = rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT);
+		if (r.equals("wertvolles")) {
+			return ORDER.indexOf("schatz"); // „Wertvolles“ (z. B. Bernstein-Juwel) zählt wie ein Schatz
+		}
+		return Math.max(0, ORDER.indexOf(r));
 	}
 
 	private static String plain(Component message) {

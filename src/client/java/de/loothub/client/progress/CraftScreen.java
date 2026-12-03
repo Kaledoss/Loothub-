@@ -242,6 +242,9 @@ final class CraftScreen extends ArcadeScreen {
 	private Item selected;
 	private long endAt;
 	private int cell, flash;
+	/** Aufgegeben: bis hierhin wird die Lösung gezeigt, danach kommt das nächste Rezept (ohne Punkt). */
+	private long revealUntil;
+	private static final long REVEAL_MS = 3_000L;
 	private final Set<Integer> recent = new LinkedHashSet<>();
 
 	CraftScreen(Screen parent) {
@@ -271,6 +274,7 @@ final class CraftScreen extends ArcadeScreen {
 	}
 
 	private void next() {
+		revealUntil = 0;
 		int idx;
 		do {
 			idx = random.nextInt(RECIPES.size());
@@ -304,6 +308,9 @@ final class CraftScreen extends ArcadeScreen {
 	protected void step() {
 		if (flash > 0) {
 			flash--;
+		}
+		if (revealUntil > 0 && System.currentTimeMillis() >= revealUntil) {
+			next();
 		}
 		if (System.currentTimeMillis() >= endAt) {
 			gameOver();
@@ -370,12 +377,46 @@ final class CraftScreen extends ArcadeScreen {
 		return fy + fh - cell - 8;
 	}
 
+	/** Knopf „Aufgeben“ unter dem Namen des Ziels: {x, y, Breite, Höhe}. */
+	private int[] giveUpBox() {
+		String label = Component.translatable("loothub.lh.mg.craft.giveup").getString();
+		int w = font.width(label) + 10, h = 14;
+		int cx = fx + cell + cell / 2;
+		return new int[]{cx - w / 2, gy() + cell * 2 + 20, w, h};
+	}
+
+	/** Lösung ins Raster legen (oben links ausgerichtet). */
+	private void showSolution() {
+		java.util.Arrays.fill(grid, null);
+		String[] rows = current.rows();
+		for (int y = 0; y < rows.length && y < 3; y++) {
+			for (int x = 0; x < rows[y].length() && x < 3; x++) {
+				char ch = rows[y].charAt(x);
+				grid[y * 3 + x] = ch == ' ' ? null : current.key().get(ch);
+			}
+		}
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doubleClick) {
 		if (over) {
 			return super.mouseClicked(e, doubleClick);
 		}
 		double mx = e.x(), my = e.y();
+		int[] b = giveUpBox();
+		if (revealUntil == 0 && mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + b[3]) {
+			begin();
+			showSolution();
+			selected = null;
+			revealUntil = System.currentTimeMillis() + REVEAL_MS;
+			if (minecraft != null && minecraft.player != null) {
+				minecraft.player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.4F, 0.8F);
+			}
+			return true;
+		}
+		if (revealUntil > 0) {
+			return true; // Lösung wird gerade gezeigt
+		}
 		for (int i = 0; i < palette.size(); i++) {
 			if (mx >= px(i) && mx < px(i) + cell && my >= py() && my < py() + cell) {
 				selected = palette.get(i);
@@ -427,12 +468,24 @@ final class CraftScreen extends ArcadeScreen {
 		Component name = new ItemStack(current.result()).getHoverName();
 		int nw = font.width(name);
 		g.drawString(font, name, tx + cell / 2 - nw / 2, ty + cell + 8, 0xFFFFFFFF, true);
+		// Aufgeben
+		int[] b = giveUpBox();
+		boolean hover = revealUntil == 0 && lastMouseX >= b[0] && lastMouseX < b[0] + b[2] && lastMouseY >= b[1]
+				&& lastMouseY < b[1] + b[3];
+		int edge = revealUntil > 0 ? 0xFF5A5A5A : hover ? 0xFFE23B3B : 0xFF8B8B8B;
+		g.fill(b[0] - 1, b[1] - 1, b[0] + b[2] + 1, b[1] + b[3] + 1, edge);
+		g.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], 0xFF373737);
+		String gl = Component.translatable("loothub.lh.mg.craft.giveup").getString();
+		g.drawString(font, gl, b[0] + (b[2] - font.width(gl)) / 2, b[1] + 3, revealUntil > 0 ? 0xFF8A8A8A : 0xFFFFFFFF, true);
 		g.drawString(font, "→", gx() - cell + 4, gy() + cell + cell / 2 - 4, 0xFFF2C14E, true);
 		// Raster
 		for (int i = 0; i < 9; i++) {
 			int x = gx() + (i % 3) * cell, y = gy() + (i / 3) * cell;
 			g.fill(x, y, x + cell, y + cell, 0xFF8B8B8B);
 			g.fill(x + 1, y + 1, x + cell - 1, y + cell - 1, 0xFF373737);
+			if (revealUntil > 0) {
+				g.fill(x + 1, y + 1, x + cell - 1, y + cell - 1, 0x60E23B3B); // Lösung (aufgegeben)
+			}
 			if (grid[i] != null) {
 				g.renderItem(new ItemStack(grid[i]), x + (cell - 16) / 2, y + (cell - 16) / 2);
 			}
@@ -445,6 +498,15 @@ final class CraftScreen extends ArcadeScreen {
 			g.fill(x, y, x + cell, y + cell, 0xFF373737);
 			g.renderItem(new ItemStack(palette.get(i)), x + (cell - 16) / 2, y + (cell - 16) / 2);
 		}
+	}
+
+	private int lastMouseX, lastMouseY;
+
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+		lastMouseX = mouseX;
+		lastMouseY = mouseY;
+		super.render(g, mouseX, mouseY, delta);
 	}
 
 	private static void renderBig(GuiGraphics g, ItemStack stack, int x, int y, int size) {

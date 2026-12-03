@@ -341,9 +341,48 @@ public final class InvTools {
 		return same(a, b);
 	}
 
-	/** Sortierschlüssel: nach Item-ID, dann Name (bei umbenannten / Server-Items), volle Stapel zuerst. */
+	private static final java.util.regex.Pattern COLLECTION = java.util.regex.Pattern.compile("(?i)^([\\p{L}0-9+ -]+-?kollektion)\\s*\\(\\d+\\s*/\\s*\\d+\\)");
+
+	/** Name der OPSUCHT-Kollektion aus der Beschreibung („EXO-Kollektion (2/4)“) oder "" ohne Kollektion. */
+	private static String collection(ItemStack s) {
+		var lore = s.get(net.minecraft.core.component.DataComponents.LORE);
+		if (lore == null) {
+			return "";
+		}
+		for (var line : lore.lines()) {
+			java.util.regex.Matcher m = COLLECTION.matcher(line.getString().strip());
+			if (m.find()) {
+				return m.group(1).strip().toLowerCase(java.util.Locale.ROOT);
+			}
+		}
+		return "";
+	}
+
+	/** Reihenfolge innerhalb einer Kollektion: Helm, Brust, Hose, Schuhe, dann der Rest. */
+	private static int pieceOrder(ItemStack s) {
+		var eq = s.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		if (eq == null) {
+			return 9;
+		}
+		return switch (eq.slot()) {
+			case HEAD -> 0;
+			case CHEST -> 1;
+			case LEGS -> 2;
+			case FEET -> 3;
+			case BODY -> 4;
+			default -> 5;
+		};
+	}
+
+	/**
+	 * Sortierschlüssel: Kollektions-Teile zuerst und zusammen (je Kollektion in der Reihenfolge Helm, Brust, Hose,
+	 * Schuhe), danach nach Item-ID, dann Name (bei umbenannten / Server-Items), volle Stapel zuerst.
+	 */
 	private static final Comparator<ItemStack> ORDER = Comparator
-			.comparing((ItemStack s) -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString())
+			.comparing((ItemStack s) -> collection(s).isEmpty() ? 1 : 0)
+			.thenComparing(InvTools::collection)
+			.thenComparing(s -> collection(s).isEmpty() ? 0 : pieceOrder(s))
+			.thenComparing((ItemStack s) -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString())
 			.thenComparing(s -> s.getHoverName().getString())
 			.thenComparing(s -> s.getComponents().hashCode())
 			.thenComparing(ItemStack::getCount, Comparator.reverseOrder());

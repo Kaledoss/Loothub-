@@ -1287,6 +1287,7 @@
 	"loothub.lh.mg.record.craft": "Rekord: %s Rezepte",
 	"loothub.lh.mg.record.word": "Rekord: %s Sekunden",
 	"loothub.lh.mg.craft.score": "Rezepte: %s · Zeit: %s s · Rekord: %s",
+	"loothub.lh.mg.craft.giveup": "Aufgeben",
 	"loothub.lh.mg.word.score": "Gefunden: %s/%s · Zeit: %s s · Rekord: %s s",
 	"loothub.lh.mg.over.craft": "Zeit um! %s Rezepte gelegt",
 	"loothub.lh.mg.best.craft": "Neuer Rekord: %s Rezepte!",

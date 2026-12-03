@@ -279,18 +279,95 @@ public final class BackpackValue {
 				page.add(s);
 			}
 		}
-		// Seite an den Pfeilen erkennen: ohne „zurück“ = erste, ohne „weiter“ = letzte, sonst Mitte
+		// Seite erkennen: Seitenzahl aus den Pfeilen, sonst ohne „zurück“ = erste, ohne „weiter“ = letzte, sonst Mitte
 		boolean back = hasItem(slots.get(48)), next = hasItem(slots.get(50));
-		String key = !back ? "first" : next ? "middle" : "last";
+		String key = pageKey(slots.get(48), slots.get(50), back, next);
 		Data d = data();
 		List<Stack> old = d.pages.get(key);
-		if (old != null && same(old, page) && d.pending.isEmpty()) {
+		if (old == null && key.equals("p1")) {
+			old = d.pages.get("first");
+		}
+		if (old != null && same(old, page)) {
 			return;
 		}
+		// nur die Fänge abhaken, die jetzt auf DIESER Seite neu zu sehen sind – der Rest liegt auf einer anderen Seite
+		Map<String, Integer> grown = new HashMap<>();
+		for (Stack s : page) {
+			grown.merge(stackKey(s), s.count, Integer::sum);
+		}
+		if (old != null) {
+			for (Stack s : old) {
+				grown.merge(stackKey(s), -s.count, Integer::sum);
+			}
+		}
+		for (java.util.Iterator<Stack> it = d.pending.iterator(); it.hasNext();) {
+			Stack s = it.next();
+			String k = stackKey(s);
+			int left = grown.getOrDefault(k, 0);
+			if (left > 0) {
+				grown.put(k, left - s.count);
+				it.remove();
+			}
+		}
+		// Ohne „weiter“ ist dies die letzte Seite: gemerkte Seiten dahinter gibt es nicht mehr
+		if (!next) {
+			int n = pageNumber(key);
+			if (n > 0) {
+				d.pages.keySet().removeIf(k -> pageNumber(k) > n || k.equals("last") && !k.equals(key));
+			}
+		}
+		d.pages.remove("first"); // alter Name der ersten Seite (jetzt „p1“), sonst zählte sie doppelt
 		d.pages.put(key, page);
-		d.pending.clear(); // was seitdem gefangen wurde, liegt jetzt sichtbar im Fanglager
 		d.seen = System.currentTimeMillis();
 		save();
+	}
+
+	private static String stackKey(Stack s) {
+		return (s.fish + "|" + s.size + "|" + s.rarity).toLowerCase(Locale.ROOT);
+	}
+
+	private static final java.util.regex.Pattern DIGITS = java.util.regex.Pattern.compile("(\\d+)");
+
+	/** „p3“ aus einer Seitenzahl in Name oder Beschreibung der Pfeile (z. B. „Seite 2“), sonst first/middle/last. */
+	private static String pageKey(Slot backSlot, Slot nextSlot, boolean back, boolean next) {
+		if (!back) {
+			return "p1";
+		}
+		int n = arrowNumber(nextSlot.getItem());
+		if (n > 1) {
+			return "p" + (n - 1);
+		}
+		n = arrowNumber(backSlot.getItem());
+		if (n > 0) {
+			return "p" + (n + 1);
+		}
+		return next ? "middle" : "last";
+	}
+
+	private static int arrowNumber(ItemStack st) {
+		if (st.isEmpty()) {
+			return -1;
+		}
+		List<String> texts = new ArrayList<>();
+		texts.add(st.getHoverName().getString());
+		ItemLore lore = st.get(DataComponents.LORE);
+		if (lore != null) {
+			lore.lines().forEach(l -> texts.add(l.getString()));
+		}
+		for (String t : texts) {
+			String low = t.toLowerCase(Locale.ROOT);
+			if (low.contains("seite")) {
+				java.util.regex.Matcher m = DIGITS.matcher(low);
+				if (m.find()) {
+					return Integer.parseInt(m.group(1));
+				}
+			}
+		}
+		return -1;
+	}
+
+	private static int pageNumber(String key) {
+		return key.startsWith("p") ? Integer.parseInt(key.substring(1)) : -1;
 	}
 
 	private static boolean hasItem(Slot s) {
@@ -416,8 +493,11 @@ public final class BackpackValue {
 
 	private static boolean paysShards(String rarity) {
 		String r = rarity.strip().toLowerCase(Locale.ROOT);
-		return r.equals("trödel") || r.equals("schatz");
+		return r.equals("trödel") || r.equals("schatz") || r.equals("wertvolles");
 	}
+
+	/** Bekannte OPShard-Preise, falls die Preistabelle sie (noch) nicht hat. */
+	private static final Map<String, Double> FALLBACK = Map.of("bernstein juwel", 75.0);
 
 	private static Double price(Stack s) {
 		Map<String, Double> m = prices;
@@ -428,7 +508,7 @@ public final class BackpackValue {
 				return p;
 			}
 		}
-		return null;
+		return FALLBACK.get(f);
 	}
 
 	private static void loadPrices() {

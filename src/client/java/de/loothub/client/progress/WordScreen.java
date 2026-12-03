@@ -173,13 +173,40 @@ final class WordScreen extends ArcadeScreen {
 		return super.mouseReleased(e);
 	}
 
+	/**
+	 * Buchstaben entlang einer geraden Linie (waagerecht, senkrecht oder diagonal) – so zählt ein Wort auch, wenn es
+	 * durch die Füllbuchstaben zufällig ein zweites Mal im Gitter steht. Sonst null.
+	 */
+	private String line(int x0, int y0, int x1, int y1) {
+		int dx = Integer.signum(x1 - x0), dy = Integer.signum(y1 - y0);
+		int n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+		if (n == 0 || (dx != 0 && dy != 0 && Math.abs(x1 - x0) != Math.abs(y1 - y0))) {
+			return null;
+		}
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i <= n; i++) {
+			b.append(grid[y0 + dy * i][x0 + dx * i]);
+		}
+		return b.toString();
+	}
+
 	private void tryWord(int x0, int y0, int x1, int y1) {
-		for (Placed p : words) {
+		for (int k = 0; k < words.size(); k++) {
+			Placed p = words.get(k);
 			if (found.contains(p)) {
 				continue;
 			}
 			int ex = p.x + p.dx * (p.word.length() - 1), ey = p.y + p.dy * (p.word.length() - 1);
-			if ((p.x == x0 && p.y == y0 && ex == x1 && ey == y1) || (p.x == x1 && p.y == y1 && ex == x0 && ey == y0)) {
+			boolean exact = (p.x == x0 && p.y == y0 && ex == x1 && ey == y1) || (p.x == x1 && p.y == y1 && ex == x0 && ey == y0);
+			if (!exact && (p.word.equals(line(x0, y0, x1, y1)) || p.word.equals(line(x1, y1, x0, y0)))) {
+				// dasselbe Wort an anderer Stelle: dort markieren
+				boolean fwd = p.word.equals(line(x0, y0, x1, y1));
+				int sx = fwd ? x0 : x1, sy = fwd ? y0 : y1;
+				p = new Placed(p.word, sx, sy, Integer.signum((fwd ? x1 : x0) - sx), Integer.signum((fwd ? y1 : y0) - sy));
+				words.set(k, p);
+				exact = true;
+			}
+			if (exact) {
 				found.add(p);
 				if (minecraft != null && minecraft.player != null) {
 					minecraft.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.4F, 1.2F + found.size() * 0.05F);
