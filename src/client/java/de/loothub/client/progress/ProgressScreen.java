@@ -148,10 +148,6 @@ public class ProgressScreen extends LoothubScreen {
 			Component cl0 = Component.translatable("loothub.cal.button");
 			int w = font.width(cl0) + 14;
 			addRenderableWidget(Button.builder(cl0, b -> minecraft.setScreen(new CalendarScreen(this))).bounds(cr - w, ct, w, 16).build());
-			Component dg = Component.translatable("loothub.daily.button");
-			int dw = font.width(dg) + 14;
-			addRenderableWidget(Button.builder(dg, b -> minecraft.setScreen(new DailyGoalsScreen(this)))
-					.bounds(cr - w - 4 - dw, ct, dw, 16).build());
 		}
 		listTop = statsWarning(ct + 24);
 	}

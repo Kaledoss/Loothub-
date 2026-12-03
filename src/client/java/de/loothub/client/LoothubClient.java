@@ -193,11 +193,6 @@ public class LoothubClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "quest_pins"), de.loothub.client.util.Guard.hud("quest_pins", de.loothub.client.progress.Progress::renderPins));
 		de.loothub.client.progress.Progress.register();
-		// eigene Tagesziele (Anzeige verschiebbar unter „HUD-Positionen“)
-		de.loothub.client.progress.DailyGoals.register();
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
-				Identifier.fromNamespaceAndPath(Loothub.MOD_ID, "daily_goals"),
-				de.loothub.client.util.Guard.hud("daily_goals", de.loothub.client.progress.DailyGoals::renderHud));
 		de.loothub.client.stats.OpsuchtAfk.register();
 		// eigene Sprache für Loothub (Einstellung), unabhängig von Minecraft
 		de.loothub.client.util.Guard.tick("LoothubClient#3", mc -> LoothubLanguage.tick());
@@ -234,25 +229,6 @@ public class LoothubClient implements ClientModInitializer {
 					de.loothub.client.cosmetics.Emotes.toggleSit();
 					return 1;
 				})));
-		// /outfit <Name> → Kostüm-Set anziehen
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-				dispatcher.register(ClientCommandManager.literal("outfit")
-						.then(ClientCommandManager.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
-								.suggests((ctx, b) -> {
-									for (var o : de.loothub.client.cosmetics.Outfits.all()) {
-										if (o.name.toLowerCase(java.util.Locale.ROOT).startsWith(b.getRemainingLowerCase())) {
-											b.suggest(o.name);
-										}
-									}
-									return b.buildFuture();
-								})
-								.executes(ctx -> {
-									String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
-									boolean ok = de.loothub.client.cosmetics.Outfits.apply(n);
-									ctx.getSource().sendFeedback(Component.translatable(ok ? "loothub.outfit.applied"
-											: "loothub.outfit.unknown", n));
-									return ok ? 1 : 0;
-								}))));
 		// /chat → Nachricht mit Farbcodes in Ruhe vorbereiten (mit Vorschau); /chat <Text> füllt das Feld vor
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
 				dispatcher.register(ClientCommandManager.literal("chat").executes(ctx -> {
