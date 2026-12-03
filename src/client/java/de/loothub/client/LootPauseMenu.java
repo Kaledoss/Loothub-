@@ -66,6 +66,7 @@ public final class LootPauseMenu {
 		List<AbstractWidget> widgets = Screens.getButtons(screen);
 		List<AbstractWidget> game = new ArrayList<>();
 		AbstractWidget leave = null;
+		boolean opsucht = de.loothub.client.util.OpsuchtServer.connected();
 		for (AbstractWidget wd : widgets) {
 			if (wd instanceof net.minecraft.client.gui.components.StringWidget) {
 				wd.visible = false; // Titel „Spielmenü“ – steht jetzt im eigenen Kopf
@@ -75,7 +76,8 @@ public final class LootPauseMenu {
 				continue;
 			}
 			String k = key(wd);
-			if (HIDDEN.contains(k)) {
+			// auf OPSUCHT braucht man Fortschritte und Statistiken von Minecraft nicht – dort stehen die Loothub-Knöpfe
+			if (HIDDEN.contains(k) || opsucht && (k.equals("gui.advancements") || k.equals("gui.stats"))) {
 				wd.visible = false;
 				wd.active = false;
 				continue;
@@ -141,11 +143,22 @@ public final class LootPauseMenu {
 
 		// links: Spielknöpfe
 		int lx = px + pad, ly = py + pad + 22;
-		int rowH = Math.max(14, Math.min(20, (ph - pad * 2 - 22 - 14 - 22) / Math.max(1, game.size())));
+		int leftRows = game.size() + (opsucht ? small.size() : 0);
+		int rowH = Math.max(14, Math.min(20, (ph - pad * 2 - 22 - 14 - 22) / Math.max(1, leftRows)));
 		for (AbstractWidget b : game) {
 			place(b, lx, ly, leftW - 4, rowH - 2);
 			all.add(new Slot(b, GAME, b.getMessage().getString(), "", null));
 			ly += rowH;
+		}
+		if (opsucht) {
+			// Loothub-Knöpfe an die Stelle von Fortschritte/Statistiken (statt der Leiste unter den Kacheln)
+			for (Slot t : small) {
+				place(t.button(), lx, ly, leftW - 4, rowH - 2);
+				widgets.add(t.button());
+				all.add(new Slot(t.button(), GAME, t.title(), "", null));
+				ly += rowH;
+			}
+			small.clear();
 		}
 		if (leave != null) {
 			place(leave, lx, py + ph - pad - 14 - 20, leftW - 4, 18);
@@ -156,7 +169,7 @@ public final class LootPauseMenu {
 		int cx = px + pad + leftW + gap;
 		int cw = pw - pad * 2 - leftW - gap - (rightW > 0 ? rightW + gap : 0);
 		int headH = 30;
-		int smallY = py + ph - pad - 18;
+		int smallY = small.isEmpty() ? py + ph - pad + 6 : py + ph - pad - 18; // ohne Leiste reichen die Kacheln bis unten
 		int tilesTop = py + pad + headH + 6;
 		int cols = 3, rows = (tiles.size() + cols - 1) / cols;
 		int tw = (cw - (cols - 1) * 6) / cols;
@@ -167,7 +180,7 @@ public final class LootPauseMenu {
 			widgets.add(t.button());
 			all.add(t);
 		}
-		int sw = (cw - (small.size() - 1) * 4) / small.size();
+		int sw = small.isEmpty() ? 0 : (cw - (small.size() - 1) * 4) / small.size();
 		for (int i = 0; i < small.size(); i++) {
 			Slot t = small.get(i);
 			place(t.button(), cx + i * (sw + 4), smallY, sw, 18);

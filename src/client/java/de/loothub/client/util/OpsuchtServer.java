@@ -23,6 +23,12 @@ public final class OpsuchtServer {
 	private OpsuchtServer() {
 	}
 
+	/** Mit OPSUCHT verbunden (Serveradresse enthält „opsucht“)? */
+	public static boolean connected() {
+		var srv = Minecraft.getInstance().getCurrentServer();
+		return srv != null && srv.ip != null && srv.ip.toLowerCase(Locale.ROOT).contains("opsucht");
+	}
+
 	/** Aktueller Ort, z. B. „CB1“ oder „CB3 · Farmwelt“; leer, wenn unbekannt. */
 	public static String current() {
 		long now = System.currentTimeMillis();
