@@ -184,6 +184,20 @@ public final class Lootlauncher {
 		mapping.setKey(key);
 	}
 
+	/** Läuft gerade ein Iris-Shaderpack? */
+	public static boolean shadersOn() {
+		if (!FabricLoader.getInstance().isModLoaded("iris")) {
+			return false;
+		}
+		try {
+			Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+			Object api = apiClass.getMethod("getInstance").invoke(null);
+			return (boolean) apiClass.getMethod("isShaderPackInUse").invoke(api);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** Iris-Shader an/aus – egal welches Shaderpack gewählt ist. Ohne Iris passiert nichts. */
 	public static void toggleShaders() {
 		if (!FabricLoader.getInstance().isModLoaded("iris")) {

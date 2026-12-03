@@ -56,119 +56,308 @@ public final class LootPauseMenu {
 		return w.getMessage().getContents() instanceof TranslatableContents t ? t.getKey() : "";
 	}
 
+	/** Ein Platz im Menü: echter Knopf darunter (für Klicks und Tastatur), gezeichnet wird er vom {@link Skin}. */
+	private record Slot(AbstractWidget button, int kind, String title, String sub, net.minecraft.world.item.Item icon) {
+	}
+
+	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3;
+
 	private static void layout(Minecraft client, Screen screen, int w, int h) {
 		List<AbstractWidget> widgets = Screens.getButtons(screen);
 		List<AbstractWidget> game = new ArrayList<>();
+		AbstractWidget leave = null;
 		for (AbstractWidget wd : widgets) {
+			if (wd instanceof net.minecraft.client.gui.components.StringWidget) {
+				wd.visible = false; // Titel „Spielmenü“ – steht jetzt im eigenen Kopf
+				continue;
+			}
 			if (!(wd instanceof Button)) {
 				continue;
 			}
-			if (HIDDEN.contains(key(wd))) {
+			String k = key(wd);
+			if (HIDDEN.contains(k)) {
 				wd.visible = false;
 				wd.active = false;
+				continue;
+			}
+			if (k.equals("menu.disconnect") || k.equals("menu.returnToMenu") || k.equals("menu.quit")) {
+				leave = wd;
 				continue;
 			}
 			game.add(wd);
 		}
 
-		List<Button> loot = new ArrayList<>();
+		// Kacheln (Lootlauncher)
+		List<Slot> tiles = new ArrayList<>();
 		int online = de.loothub.client.friends.Friends.onlineCount();
-		loot.add(Button.builder(online > 0 ? Component.translatable("loothub.pause.friends_online", online)
-				: Component.translatable("loothub.pause.friends"),
-				b -> client.setScreen(new de.loothub.client.friends.FriendsScreen())).build());
-		loot.add(Button.builder(Component.translatable("loothub.pause.menu"),
-				b -> client.setScreen(new de.loothub.client.jobs.JobHistoryScreen())).build());
-		loot.add(Button.builder(Component.translatable("loothub.tab.cosmetics"),
-				b -> client.setScreen(new CosmeticsScreen())).build());
-		if (WidgetConfig.get().streamerMode) {
-			loot.add(Button.builder(Component.translatable("loothub.tab.streamer"),
-					b -> client.setScreen(new de.loothub.client.streamer.StreamerScreen())).build());
-		}
-		loot.add(Button.builder(Component.translatable("loothub.mods.button"),
-				b -> client.setScreen(new ModManagerScreen(screen))).build());
+		tiles.add(tile(Component.translatable("loothub.pause.friends").getString(),
+				Component.translatable("loothub.pause.sub.friends", online).getString(), net.minecraft.world.item.Items.CAKE,
+				b -> client.setScreen(new de.loothub.client.friends.FriendsScreen())));
+		tiles.add(tile("Loothub", Component.translatable("loothub.pause.sub.menu").getString(),
+				net.minecraft.world.item.Items.NETHER_STAR, b -> client.setScreen(new de.loothub.client.jobs.JobHistoryScreen())));
+		tiles.add(tile(Component.translatable("loothub.tab.cosmetics").getString(),
+				Component.translatable("loothub.pause.sub.cosmetics").getString(), net.minecraft.world.item.Items.ARMOR_STAND,
+				b -> client.setScreen(new CosmeticsScreen())));
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
-			loot.add(Button.builder(Component.translatable("loothub.pause.shader"), b -> {
-				client.setScreen(null);
-				Lootlauncher.toggleShaders();
-			}).build());
+			tiles.add(tile(Component.translatable("loothub.pause.sub.shader_title").getString(),
+					Component.translatable(Lootlauncher.shadersOn() ? "loothub.mods.on" : "loothub.mods.off").getString(),
+					net.minecraft.world.item.Items.GLOWSTONE_DUST, b -> {
+						client.setScreen(null);
+						Lootlauncher.toggleShaders();
+					}));
 		}
-		loot.add(Button.builder(Component.translatable("loothub.alltag.tab.cmdkeys"),
-				b -> client.setScreen(new de.loothub.client.quick.CommandKeysScreen(screen))).build());
-		loot.add(Button.builder(Component.translatable("loothub.info.title"),
-				b -> client.setScreen(new de.loothub.client.quick.InfoHudScreen(screen))).build());
-		loot.add(Button.builder(Component.translatable("loothub.pause.hud"),
-				b -> client.setScreen(new HudLayoutScreen(screen))).build());
-		loot.add(Button.builder(Component.translatable("loothub.pause.launcher"), b -> Lootlauncher.focusLauncher()).build());
-		loot.add(Button.builder(Component.translatable("loothub.pause.switch_off"), b -> {
+		tiles.add(tile(Component.translatable("loothub.info.title").getString(),
+				Component.translatable("loothub.pause.sub.info").getString(), net.minecraft.world.item.Items.COMPASS,
+				b -> client.setScreen(new de.loothub.client.quick.InfoHudScreen(screen))));
+		tiles.add(tile("Mods", Component.translatable("loothub.pause.sub.mods").getString(), net.minecraft.world.item.Items.COMPARATOR,
+				b -> client.setScreen(new ModManagerScreen(screen))));
+		if (WidgetConfig.get().streamerMode) {
+			tiles.add(tile(Component.translatable("loothub.tab.streamer").getString(), "Twitch",
+					net.minecraft.world.item.Items.AMETHYST_CLUSTER, b -> client.setScreen(new de.loothub.client.streamer.StreamerScreen())));
+		}
+		// kleine Leiste darunter
+		List<Slot> small = new ArrayList<>();
+		small.add(smallSlot(Component.translatable("loothub.alltag.tab.cmdkeys").getString(),
+				b -> client.setScreen(new de.loothub.client.quick.CommandKeysScreen(screen))));
+		small.add(smallSlot(Component.translatable("loothub.pause.hud").getString(), b -> client.setScreen(new HudLayoutScreen(screen))));
+		small.add(smallSlot(Component.translatable("loothub.pause.launcher").getString(), b -> Lootlauncher.focusLauncher()));
+		small.add(smallSlot(Component.translatable("loothub.pause.switch_off").getString(), b -> {
 			WidgetConfig.get().lootPauseMenu = false;
 			WidgetConfig.get().save();
 			client.setScreen(screen); // neu aufbauen, diesmal normal
-		}).build());
+		}));
 
-		int rows = Math.max(game.size(), loot.size());
-		// Zeilen bei wenig Platz enger setzen, damit alles auf den Bildschirm passt
-		int row = Math.max(14, Math.min(ROW, (h - 4 - 50) / Math.max(1, rows)));
-		int btnH = Math.min(BTN_H, row - 2);
-		int pw = COL_W * 2 + 30;
-		int ph = 28 + rows * row + 22;
-		int px = (w - pw) / 2;
-		int py = Math.max(52, (h - ph) / 2 + 10);
-		if (py + ph > h - 4) {
-			py = Math.max(4, h - 4 - ph);
-		}
-		int lx = px + 10, rx = px + pw - 10 - COL_W, top = py + 24;
+		// Maße: links Spiel, Mitte Kacheln, rechts Vorschau (fällt auf kleinen Bildschirmen weg)
+		int pw = Math.min(w - 12, 600);
+		int leftW = Math.max(110, Math.min(140, pw / 4));
+		int rightW = pw >= 470 ? Math.min(140, pw / 4) : 0;
+		int pad = 8, gap = 8;
+		int ph = Math.min(h - 12, 280);
+		int px = (w - pw) / 2, py = (h - ph) / 2;
+		List<Slot> all = new ArrayList<>();
 
-		// Rahmen zuerst einfügen, damit er hinter den Knöpfen gezeichnet wird
-		widgets.add(0, new Panel(px, py, pw, ph, lx, rx));
-		for (int i = 0; i < game.size(); i++) {
-			AbstractWidget b = game.get(i);
-			b.setX(lx);
-			b.setY(top + i * row);
-			b.setWidth(COL_W);
-			b.setHeight(btnH);
+		// links: Spielknöpfe
+		int lx = px + pad, ly = py + pad + 22;
+		int rowH = Math.max(14, Math.min(20, (ph - pad * 2 - 22 - 14 - 22) / Math.max(1, game.size())));
+		for (AbstractWidget b : game) {
+			place(b, lx, ly, leftW - 4, rowH - 2);
+			all.add(new Slot(b, GAME, b.getMessage().getString(), "", null));
+			ly += rowH;
 		}
-		for (int i = 0; i < loot.size(); i++) {
-			Button b = loot.get(i);
-			b.setX(rx);
-			b.setY(top + i * row);
-			b.setWidth(COL_W);
-			b.setHeight(btnH);
-			widgets.add(b);
+		if (leave != null) {
+			place(leave, lx, py + ph - pad - 14 - 20, leftW - 4, 18);
+			all.add(new Slot(leave, DANGER, leave.getMessage().getString(), "", null));
 		}
+
+		// Mitte: Kopf, Kacheln, kleine Leiste
+		int cx = px + pad + leftW + gap;
+		int cw = pw - pad * 2 - leftW - gap - (rightW > 0 ? rightW + gap : 0);
+		int headH = 30;
+		int smallY = py + ph - pad - 18;
+		int tilesTop = py + pad + headH + 6;
+		int cols = 3, rows = (tiles.size() + cols - 1) / cols;
+		int tw = (cw - (cols - 1) * 6) / cols;
+		int th = Math.max(26, (smallY - 6 - tilesTop - (rows - 1) * 6) / rows);
+		for (int i = 0; i < tiles.size(); i++) {
+			Slot t = tiles.get(i);
+			place(t.button(), cx + (i % cols) * (tw + 6), tilesTop + (i / cols) * (th + 6), tw, th);
+			widgets.add(t.button());
+			all.add(t);
+		}
+		int sw = (cw - (small.size() - 1) * 4) / small.size();
+		for (int i = 0; i < small.size(); i++) {
+			Slot t = small.get(i);
+			place(t.button(), cx + i * (sw + 4), smallY, sw, 18);
+			widgets.add(t.button());
+			all.add(t);
+		}
+		// Zeichnung über allem (die echten Knöpfe liegen darunter und bekommen die Klicks)
+		widgets.add(new Skin(px, py, pw, ph, leftW, rightW, cx, cw, headH, all));
 	}
 
-	/** Rahmen und Überschriften (zeichnet nur, reagiert nicht auf Klicks). */
-	private static final class Panel extends AbstractWidget {
-		private final int lx, rx;
+	private static void place(AbstractWidget b, int x, int y, int w, int h) {
+		b.setX(x);
+		b.setY(y);
+		b.setWidth(w);
+		b.setHeight(h);
+	}
 
-		Panel(int x, int y, int w, int h, int lx, int rx) {
+	private static Slot tile(String title, String sub, net.minecraft.world.item.Item icon, Button.OnPress press) {
+		return new Slot(Button.builder(Component.literal(title), press).build(), TILE, title, sub, icon);
+	}
+
+	private static Slot smallSlot(String title, Button.OnPress press) {
+		return new Slot(Button.builder(Component.literal(title), press).build(), SMALL, title, "", null);
+	}
+
+	/** Das ganze Menü in Loothub-Optik: Leiste, Kopf, Kacheln, Vorschau. Zeichnet nur, reagiert nicht auf Klicks. */
+	private static final class Skin extends AbstractWidget {
+		private final int leftW, rightW, cx, cw, headH;
+		private final List<Slot> slots;
+		private final long openedAt = System.currentTimeMillis();
+		private float angle = 200.0F;
+		private long lastFrame = System.currentTimeMillis();
+
+		Skin(int x, int y, int w, int h, int leftW, int rightW, int cx, int cw, int headH, List<Slot> slots) {
 			super(x, y, w, h, Component.empty());
-			this.lx = lx;
-			this.rx = rx;
+			this.leftW = leftW;
+			this.rightW = rightW;
+			this.cx = cx;
+			this.cw = cw;
+			this.headH = headH;
+			this.slots = slots;
 			this.active = false;
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
-			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-			var font = Minecraft.getInstance().font;
-			g.fill(x - 1, y - 1, x + w + 1, y + h + 1, Theme.bg(LoothubScreen.RED_DARK));
-			g.fill(x, y, x + w, y + h, Theme.bg(0xE6140B0D));
-			g.fill(x + 4, y + 3, x + w - 4, y + 4, LoothubScreen.RED);
-			g.drawString(font, Component.translatable("loothub.pause.col_game"), lx, y + 10, LoothubScreen.MUTED, false);
-			g.drawString(font, Component.translatable("loothub.pause.col_loot"), rx, y + 10, 0xFFE2A13B, false);
-			String info = info();
-			g.drawString(font, info, x + (w - font.width(info)) / 2, y + h - 14, LoothubScreen.FAINT, false);
+		public boolean isMouseOver(double mx, double my) {
+			return false; // Klicks gehen an die Knöpfe darunter
 		}
 
-		private static String info() {
+		@Override
+		protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
+			var font = Minecraft.getInstance().font;
+			boolean modern = MenuSkin.modern();
+			int accent = modern ? MenuSkin.M_ACCENT : LoothubScreen.RED;
+			int panel = modern ? 0xF4121418 : Theme.bg(0xF0140B0D);
+			int side = modern ? 0xFF16191F : 0xFF1A0F12;
+			int card = modern ? 0xFF1B2230 : 0xFF24161A;
+			int cardHover = modern ? 0xFF243049 : 0xFF33202A;
+			int edge = modern ? 0xFF2A3550 : LoothubScreen.RED_DARK;
+			int text = 0xFFE8EAF0, muted = 0xFF8A8F9C;
+			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+			// beim Öffnen weich einblenden
+			float a = Math.min(1F, (System.currentTimeMillis() - openedAt) / 180F);
+			g.fill(0, 0, g.guiWidth(), g.guiHeight(), ((int) (0x70 * a) << 24));
+			MenuSkin.round(g, x, y, w, h, panel);
+			// links: Leiste
+			int pad = 8;
+			MenuSkin.round(g, x + 4, y + 4, leftW, h - 8, side);
+			g.fill(x + pad, y + pad + 2, x + pad + 10, y + pad + 12, accent);
+			g.drawString(font, "Lootlauncher", x + pad + 14, y + pad + 3, text, false);
+			String foot = footer();
+			if (font.width(foot) > leftW - 10) {
+				foot = font.plainSubstrByWidth(foot, leftW - 14) + "…";
+			}
+			g.drawString(font, foot, x + pad, y + h - pad - 9, muted, false);
+			for (Slot s : slots) {
+				AbstractWidget b = s.button();
+				int bx = b.getX(), by = b.getY(), bw = b.getWidth(), bh = b.getHeight();
+				boolean hover = b.active && mx >= bx && mx < bx + bw && my >= by && my < by + bh || b.isFocused();
+				switch (s.kind()) {
+					case GAME, DANGER -> {
+						if (hover) {
+							g.fill(bx, by, bx + bw, by + bh, modern ? 0xFF2A3550 : 0xFF3A2228);
+							g.fill(bx, by, bx + 2, by + bh, accent);
+						}
+						int col = !b.active ? 0xFF5A5E68 : s.kind() == DANGER ? 0xFFE26A6A : hover ? text : 0xFFB8BCC8;
+						String t = fit(font, s.title(), bw - 10);
+						g.drawString(font, t, bx + 7, by + (bh - 8) / 2, col, false);
+					}
+					case TILE -> {
+						MenuSkin.round(g, bx - 1, by - 1, bw + 2, bh + 2, hover ? accent : edge);
+						MenuSkin.round(g, bx, by, bw, bh, hover ? cardHover : card);
+						boolean roomy = bh >= 36;
+						if (s.icon() != null) {
+							g.renderItem(new net.minecraft.world.item.ItemStack(s.icon()), bx + 6, by + (roomy ? 5 : (bh - 16) / 2));
+						}
+						int tx = roomy ? bx + 6 : bx + 26;
+						int ty = roomy ? by + bh - 21 : by + (bh - 18) / 2;
+						g.drawString(font, fit(font, s.title(), bw - (tx - bx) - 4), tx, ty, text, false);
+						g.drawString(font, fit(font, s.sub(), bw - (tx - bx) - 4), tx, ty + 10, muted, false);
+					}
+					default -> {
+						MenuSkin.round(g, bx, by, bw, bh, hover ? cardHover : side);
+						String t = fit(font, s.title(), bw - 6);
+						g.drawString(font, t, bx + (bw - font.width(t)) / 2, by + (bh - 8) / 2, hover ? text : 0xFFB8BCC8, false);
+					}
+				}
+			}
+			// Kopf: Begrüßung und laufende Quest
+			Minecraft mc = Minecraft.getInstance();
+			int hy = y + pad;
+			MenuSkin.round(g, cx, hy, cw, headH, side);
+			g.fill(cx + 6, hy + 6, cx + 24, hy + 24, accent);
+			String initial = mc.getUser().getName().isEmpty() ? "?" : mc.getUser().getName().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+			g.drawString(font, initial, cx + 15 - font.width(initial) / 2, hy + 11, 0xFFFFFFFF, false);
+			String welcome = Component.translatable("loothub.pause.welcome", mc.getUser().getName()).getString();
+			g.drawString(font, fit(font, welcome, cw - 36), cx + 30, hy + 6, text, false);
+			String quest = de.loothub.client.progress.Progress.questLine();
+			String line = quest != null ? Component.translatable("loothub.pause.quest", quest).getString()
+					: "Lootlauncher " + Lootlauncher.version();
+			g.drawString(font, fit(font, line, cw - 36), cx + 30, hy + 17, muted, false);
+			// rechts: Charakter und Werte von heute
+			if (rightW > 0) {
+				int rx = x + w - 4 - rightW;
+				MenuSkin.round(g, rx, y + 4, rightW, h - 8, side);
+				int statsH = 4 * 11 + 6;
+				int boxY = y + pad, boxH = h - pad * 2 - statsH - 4;
+				MenuSkin.round(g, rx + 4, boxY, rightW - 8, boxH, card);
+				long now = System.currentTimeMillis();
+				angle = (angle + Math.min(0.1F, (now - lastFrame) / 1000F) * 25F) % 360F;
+				lastFrame = now;
+				if (boxH > 40) {
+					de.loothub.client.cosmetics.CosmeticsPreviewScreen.drawPlayer(g, angle, rx + 4, boxY, rx + rightW - 4, boxY + boxH);
+				}
+				long[] today = today();
+				int sy = boxY + boxH + 6;
+				g.drawString(font, Component.translatable("loothub.pause.today"), rx + 8, sy, muted, false);
+				sy += 11;
+				sy = stat(g, font, rx, rightW, sy, Component.translatable("loothub.pause.playtime").getString(),
+						today[0] >= 60 ? (today[0] / 60) + " h " + (today[0] % 60) + " min" : today[0] + " min", text, muted);
+				sy = stat(g, font, rx, rightW, sy, Component.translatable("loothub.pause.jobmoney").getString(),
+						Fmt.compact(today[1]) + " $", text, muted);
+				stat(g, font, rx, rightW, sy, Component.translatable("loothub.pause.jobxp").getString(), Fmt.compact(today[2]), text, muted);
+			}
+			if (a < 1F) {
+				// weiches Einblenden: anfangs ein dunkler Schleier über dem Menü
+				g.fill(x, y, x + w, y + h, ((int) (0xC0 * (1F - a)) << 24) | 0x0A0C10);
+			}
+		}
+
+		private static int stat(GuiGraphics g, net.minecraft.client.gui.Font font, int rx, int rw, int sy, String label, String value,
+				int text, int muted) {
+			g.drawString(font, fit(font, label, rw - 16 - font.width(value) - 4), rx + 8, sy, muted, false);
+			g.drawString(font, value, rx + rw - 8 - font.width(value), sy, text, false);
+			return sy + 11;
+		}
+
+		private static String fit(net.minecraft.client.gui.Font font, String s, int max) {
+			if (s == null || max <= 0) {
+				return "";
+			}
+			return font.width(s) <= max ? s : font.plainSubstrByWidth(s, Math.max(0, max - font.width("…"))) + "…";
+		}
+
+		/** Heute: {Spielzeit in Minuten, Job-Verdienst, Job-XP}. */
+		private static long[] today() {
+			long playMin = de.loothub.client.stats.StatsStore.sum(de.loothub.client.stats.StatsStore.Range.TODAY)
+					.getOrDefault("general.active_time", 0L) / 60_000L;
+			long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+			double money = 0, xp = 0;
+			for (var s : de.loothub.client.jobs.JobHistory.all()) {
+				if (s.end >= dayStart) {
+					money += s.money();
+					xp += s.xp();
+				}
+			}
+			return new long[]{playMin, (long) Math.max(0, money), (long) Math.max(0, xp)};
+		}
+
+		private static String footer() {
 			Minecraft mc = Minecraft.getInstance();
 			List<String> parts = new ArrayList<>();
-			if (mc.getCurrentServer() != null) {
+			String srv = de.loothub.client.util.OpsuchtServer.current();
+			if (srv != null && !srv.isEmpty()) {
+				parts.add(srv);
+			} else if (mc.getCurrentServer() != null) {
 				parts.add(mc.getCurrentServer().ip);
 			}
-			parts.add(mc.getUser().getName());
-			parts.add("Lootlauncher " + Lootlauncher.version());
+			parts.add(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")));
+			int online = de.loothub.client.friends.Friends.onlineCount();
+			if (online > 0) {
+				parts.add(Component.translatable("loothub.pause.sub.friends", online).getString());
+			}
 			return String.join(" · ", parts);
 		}
 

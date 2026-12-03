@@ -218,6 +218,26 @@ public final class Progress {
 		drawPins(g, mc.font, pins, -1, -1);
 	}
 
+	/** Erste angeheftete Quest als Zeile („300 Blöcke abbauen · 212 / 300“) oder null. */
+	public static String questLine() {
+		try {
+			java.util.List<Object[]> pins = pinnedQuests();
+			if (!enabled() || pins.isEmpty()) {
+				return null;
+			}
+			JsonObject q = (JsonObject) pins.get(0)[1];
+			String stat = q.get("stat").getAsString();
+			long goal = q.get("goal").getAsLong();
+			if (q.get("done").getAsBoolean()) {
+				return Texts.goal(stat, goal).getString() + " · ✔";
+			}
+			long have = Math.min(goal, liveHave(stat, q.get("have").getAsLong()));
+			return Texts.goal(stat, goal).getString() + " · " + Texts.value(stat, have) + " / " + Texts.value(stat, goal);
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
 	public static final int PIN_W = 160;
 
 	public static int pinHeight(int n) {

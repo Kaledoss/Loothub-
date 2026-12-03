@@ -75,7 +75,19 @@ public class CosmeticsPreviewScreen extends Screen {
 		}
 		int x0 = 20, x1 = width - 20, y0 = 36, y1 = height - 36;
 		// Platz für Mini-Mes und Haustiere rundherum: etwa 4,5 Blöcke breit, 3 hoch
-		float size = Math.min((x1 - x0) / 4.6F, (y1 - y0) / 3.0F);
+		draw(g, angle, x0, y0, x1, y1, Math.min((x1 - x0) / 4.6F, (y1 - y0) / 3.0F));
+	}
+
+	/** Eigener Spieler mit Cosmetics in einem Kasten, langsam drehend (z. B. im Lootlauncher-Esc-Menü). */
+	public static void drawPlayer(GuiGraphics g, float angle, int x0, int y0, int x1, int y1) {
+		draw(g, angle, x0, y0, x1, y1, Math.min((x1 - x0) / 2.6F, (y1 - y0) / 2.4F));
+	}
+
+	private static void draw(GuiGraphics g, float angle, int x0, int y0, int x1, int y1, float size) {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		if (minecraft.player == null) {
+			return;
+		}
 		EntityRenderState st;
 		rendering = true;
 		try {
