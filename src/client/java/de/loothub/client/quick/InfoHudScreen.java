@@ -18,8 +18,9 @@ public class InfoHudScreen extends Screen {
 	private record Row(String key, boolean sub, Supplier<Boolean> get, Consumer<Boolean> set) {
 	}
 
-	private static final int ROW = 18;
-	private static final int OPT_H = 14;
+	private static final int OPT_H = 16;
+	/** Zeilenabstand – passt sich der Bildschirmhöhe an, damit nichts übereinanderliegt. */
+	private int row = 22;
 
 	private final Screen parent;
 	private final List<Row> rows;
@@ -47,35 +48,54 @@ public class InfoHudScreen extends Screen {
 	protected void init() {
 		pw = Math.min(320, width - 20);
 		px = (width - pw) / 2;
-		ph = Math.min(height - 20, 30 + rows.size() * ROW + 34);
+		row = Math.max(18, Math.min(22, (height - 20 - 30 - 34) / rows.size()));
+		ph = Math.min(height - 20, 30 + rows.size() * row + 34);
 		py = (height - ph) / 2;
-		int bw = 70, bx = px + pw - 10 - bw;
 		for (int i = 0; i < rows.size(); i++) {
-			if (openRow >= 0 && i > openRow && i <= openRow + 2) {
-				continue; // liegt unter der offenen Auswahlliste
-			}
 			Row r = rows.get(i);
 			int idx = i;
-			int ry = py + 26 + i * ROW;
 			addRenderableWidget(Button.builder(Component.translatable(r.get().get() ? "loothub.mods.on" : "loothub.mods.off")
-					.copy().append(" ▾"), b -> {
-						openRow = openRow == idx ? -1 : idx;
-						rebuildWidgets();
-					}).bounds(bx, ry + 2, bw, 16).build());
-		}
-		if (openRow >= 0) {
-			Row r = rows.get(openRow);
-			int oy = py + 26 + openRow * ROW + 18;
-			addRenderableWidget(Button.builder(Component.translatable("loothub.mods.on"), b -> pick(r, true))
-					.bounds(bx, oy, bw, OPT_H).build());
-			addRenderableWidget(Button.builder(Component.translatable("loothub.mods.off"), b -> pick(r, false))
-					.bounds(bx, oy + OPT_H, bw, OPT_H).build());
+					.copy().append(" ▾"), b -> openRow = openRow == idx ? -1 : idx)
+					.bounds(bx(), rowY(i) + 1, BW, 16).build());
 		}
 		int by = py + ph - 24;
 		addRenderableWidget(Button.builder(Component.translatable("loothub.pause.hud"),
 				b -> minecraft.setScreen(new de.loothub.client.HudLayoutScreen(this))).bounds(px + 10, by, 120, 16).build());
 		addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
 				.bounds(px + pw - 90, by, 80, 16).build());
+	}
+
+	private static final int BW = 70;
+
+	private int bx() {
+		return px + pw - 10 - BW;
+	}
+
+	private int rowY(int i) {
+		return py + 26 + i * row;
+	}
+
+	/** Obere Kante der offenen Auswahlliste – klappt nach oben auf, wenn unten kein Platz ist. */
+	private int listY() {
+		int below = rowY(openRow) + 18;
+		return below + 2 * OPT_H <= py + ph - 28 ? below : rowY(openRow) - 2 * OPT_H;
+	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent e, boolean doubleClick) {
+		if (openRow >= 0) {
+			int x = bx(), y = listY();
+			if (e.x() >= x && e.x() < x + BW && e.y() >= y && e.y() < y + 2 * OPT_H) {
+				pick(rows.get(openRow), e.y() < y + OPT_H);
+				return true;
+			}
+			int by = rowY(openRow) + 1;
+			if (!(e.x() >= x && e.x() < x + BW && e.y() >= by && e.y() < by + 16)) {
+				openRow = -1; // daneben geklickt: Liste schließen
+				return true;
+			}
+		}
+		return super.mouseClicked(e, doubleClick);
 	}
 
 	private void pick(Row r, boolean on) {
@@ -99,11 +119,25 @@ public class InfoHudScreen extends Screen {
 		g.drawString(font, getTitle(), px + 10, py + 10, LoothubScreen.TEXT, false);
 		for (int i = 0; i < rows.size(); i++) {
 			Row r = rows.get(i);
-			int ry = py + 26 + i * ROW;
+			int ry = rowY(i);
 			int x = px + (r.sub() ? 22 : 10);
 			int color = r.sub() ? LoothubScreen.MUTED : LoothubScreen.TEXT;
 			g.drawString(font, (r.sub() ? "· " : "") + Component.translatable("loothub.info.row." + r.key()).getString(),
 					x, ry + 5, color, false);
+		}
+		// offene Auswahlliste über allem: deutlich abgesetzt, aktuelle Wahl markiert
+		if (openRow >= 0) {
+			boolean cur = rows.get(openRow).get().get();
+			int x = bx(), y = listY();
+			g.fill(x - 1, y - 1, x + BW + 1, y + 2 * OPT_H + 1, LoothubScreen.RED);
+			for (int k = 0; k < 2; k++) {
+				boolean on = k == 0;
+				int oy = y + k * OPT_H;
+				boolean hover = mx >= x && mx < x + BW && my >= oy && my < oy + OPT_H;
+				g.fill(x, oy, x + BW, oy + OPT_H, hover ? 0xFF3A2A2C : 0xFF1A1012);
+				String t = (on == cur ? "✔ " : "") + Component.translatable(on ? "loothub.mods.on" : "loothub.mods.off").getString();
+				g.drawCenteredString(font, t, x + BW / 2, oy + 4, on ? 0xFF55E06A : 0xFFE26A6A);
+			}
 		}
 	}
 
