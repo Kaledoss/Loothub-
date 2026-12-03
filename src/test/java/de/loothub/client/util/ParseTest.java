@@ -39,4 +39,15 @@ class ParseTest {
 				Parse.fishCatch("Du hast Roher Lachs in der Seltenheit Vanilla gefangen"));
 		assertNull(Parse.fishCatch("Du hast einen Erfolg freigeschaltet"));
 	}
+
+	@org.junit.jupiter.api.Test
+	void specialCatch() {
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Megalodon Zahn", "", "ARTEFAKTE"},
+				Parse.fishCatch("Hidden OPSUCHT » Du hast Megalodon Zahn in der Seltenheit ARTEFAKTE gefangen."));
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Weltenbummler", "Artefakte"}, Parse.specialCatch("ARTEFAKTE"));
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Weltenbummler", "Seltene Lebewesen"},
+				Parse.specialCatch("SELTENE LEBEWESEN"));
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Magische Fische", "Verzaubert"}, Parse.specialCatch("Verzaubert"));
+		org.junit.jupiter.api.Assertions.assertNull(Parse.specialCatch("Episch"));
+	}
 }

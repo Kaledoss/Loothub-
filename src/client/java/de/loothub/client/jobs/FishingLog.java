@@ -167,7 +167,8 @@ public final class FishingLog {
 	/** Server-Meldung („OPSUCHT » …“) – kein Spieler, der den Satz selbst in den Chat schreibt? */
 	private static boolean fromServer(String plain, int at) {
 		String prefix = plain.substring(0, at).strip();
-		return prefix.isEmpty() || prefix.matches("(?i)opsucht\\s*[»>:]");
+		// davor darf ein einzelnes Wort stehen (z. B. eine Chat-Markierung wie „Hidden“), aber kein Spielername
+		return prefix.isEmpty() || prefix.matches("(?i)(?:\\S+\\s+)?opsucht\\s*[»>:]");
 	}
 
 	/** Ist das eine Fang-Meldung (für den Chat-Filter)? */
@@ -222,6 +223,14 @@ public final class FishingLog {
 			size = got[1];
 		}
 		rarity = got[2];
+		// Sonderfang („in der Seltenheit ARTEFAKTE“): Kategorie als Seltenheit, Unterkategorie statt Größe – wie im Fanglager
+		String[] special = de.loothub.client.util.Parse.specialCatch(rarity);
+		if (special != null) {
+			rarity = special[0];
+			if (size.isEmpty()) {
+				size = special[1];
+			}
+		}
 		long now = System.currentTimeMillis();
 		if (plain.equals(lastLine) && now - lastText < 500) {
 			return; // doppelt zugestellt

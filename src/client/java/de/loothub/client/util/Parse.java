@@ -51,6 +51,29 @@ public final class Parse {
 			"Du hast (.+?) (?:mit|in) der Seltenheit (.+?) gefangen", Pattern.CASE_INSENSITIVE);
 
 	/** Fang-Meldung → {Fisch, Größe ("" wenn keine), Seltenheit}, sonst null. */
+	/**
+	 * Sonderfänge melden im Chat nur die Unterkategorie als „Seltenheit“ (z. B. „ARTEFAKTE“). Ergebnis
+	 * {Kategorie, Unterkategorie} wie im Fanglager – z. B. {"Weltenbummler", "Artefakte"} – oder null bei normalen Fängen.
+	 */
+	public static String[] specialCatch(String rarity) {
+		String r = rarity == null ? "" : rarity.strip().toLowerCase(java.util.Locale.ROOT);
+		String cat = switch (r) {
+			case "artefakte", "piraterie", "seltene lebewesen", "wertvolles" -> "Weltenbummler";
+			case "verzaubert" -> "Magische Fische";
+			default -> null;
+		};
+		if (cat == null) {
+			return null;
+		}
+		StringBuilder b = new StringBuilder();
+		boolean start = true;
+		for (char c : r.toCharArray()) {
+			b.append(start ? Character.toUpperCase(c) : c);
+			start = c == ' ' || c == '-';
+		}
+		return new String[]{cat, b.toString()};
+	}
+
 	public static String[] fishCatch(String line) {
 		Matcher m = FULL.matcher(line);
 		if (m.find()) {
