@@ -137,6 +137,13 @@ vec3 shadedLight(out float litOut) {
 #endif
 
 void main() {
+#if defined CLOUD_MASK && defined SOFT_CLOUDS
+	// tagsueber uebernehmen die eigenen weichen Wolken; nachts bleiben die bisherigen Wolken (weicher Uebergang in der Daemmerung)
+	float cloudDay = smoothstep(-0.06, 0.14, dot(normalize(sunPosition), normalize(upPosition)));
+	if (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) < cloudDay) {
+		discard;
+	}
+#endif
 #if defined SKY && defined CUSTOM_STARS && defined MC_RENDER_STAGE_STARS
 	if (renderStage == MC_RENDER_STAGE_STARS) {
 		discard; // eigene Sterne statt der Vanilla-Sterne
@@ -352,6 +359,10 @@ void main() {
 #else
 	gl_FragData[1] = vec4(emissive, 0.0, 0.0, 1.0);
 #endif
+#elif defined WATER
+	/* RENDERTARGETS: 0,2 */
+	gl_FragData[0] = color;
+	gl_FragData[1] = vec4(isWater > 0.5 ? 0.25 : 0.0, 0.0, 0.0, isWater > 0.5 ? 1.0 : 0.0); // Wasser fuer die Spiegelung
 #elif defined CLOUD_MASK
 	/* RENDERTARGETS: 0,2 */
 	gl_FragData[0] = color;

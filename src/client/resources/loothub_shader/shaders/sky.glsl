@@ -132,3 +132,56 @@ vec3 nightSkyDir(vec3 dir, vec3 sunWorld, float sunH, float rain) {
 vec3 nightSky(mat4 modelViewInverse, vec3 sunView, float sunH, float rain) {
 	return nightSkyDir(skyDir(modelViewInverse), normalize(mat3(modelViewInverse) * sunView), sunH, rain);
 }
+
+// ---------------------------------------------------------------- Tageshimmel (Fassung 12)
+
+// Weiche Wolkendecke: die Blickrichtung trifft eine Ebene hoch oben; Dichte aus Rauschen, Schatten aus einer zweiten
+// Probe ein Stueck Richtung Sonne (dichter dort = Licht muss durch mehr Wolke = dunkler). Ergebnis: rgb + Deckkraft.
+// In der Daemmerung blendet die Decke aus, nachts ist sie unsichtbar (Nachthimmel unveraendert).
+vec4 softClouds(vec3 dir, vec3 lightW, float sunH, vec3 skyCol, float rain) {
+	float day = smoothstep(-0.06, 0.14, sunH);
+	if (dir.y <= 0.0 || day <= 0.0) {
+		return vec4(0.0);
+	}
+	vec2 uv = dir.xz / (dir.y + 0.08) * 1.4;
+	float t = frameTimeCounter * 0.010;
+	vec3 p = vec3(uv + vec2(t, t * 0.35), t * 0.25);
+	float base = fbm(p * 0.85);
+	float fine = vnoise(p * 5.0 + 11.0);
+	float cover = mix(0.62, 0.42, CLOUD_AMOUNT) - rain * 0.12;
+	float dens = smoothstep(cover, cover + 0.24, base + (fine - 0.5) * 0.10);
+	if (dens <= 0.001) {
+		return vec4(0.0);
+	}
+	// Licht von der Seite der Sonne: zwei Proben in Richtung Sonne (auf der Ebene)
+	vec2 ls = normalize(lightW.xz + vec2(1e-4)) * 0.28;
+	float s1 = smoothstep(cover, cover + 0.30, fbm((p + vec3(ls, 0.0)) * 0.85));
+	float s2 = smoothstep(cover, cover + 0.30, fbm((p + vec3(ls * 2.2, 0.0)) * 0.85));
+	float shadow = clamp(s1 * 0.6 + s2 * 0.4, 0.0, 1.0);
+	float light = exp(-shadow * 1.6) * (1.0 - 0.30 * dens);
+
+	// Farben: Sonnenseite warmweiss (tief stehend golden), Schattenseite kuehles Grau mit etwas Himmelsfarbe
+	vec3 sunCol = mix(vec3(1.0, 0.68, 0.45), vec3(1.0, 0.98, 0.94), smoothstep(0.02, 0.35, sunH));
+	vec3 shadeCol = mix(vec3(0.46, 0.50, 0.58), skyCol * 0.85, 0.35) * (1.0 - rain * 0.3);
+	vec3 col = mix(shadeCol, sunCol * 1.05, light);
+	// heller Rand, wo duenne Wolke vor der Sonne steht
+	float toward = max(dot(dir, lightW), 0.0);
+	col += sunCol * pow(toward, 10.0) * (1.0 - dens) * 0.8;
+	col *= mix(0.45, 1.0, day);
+
+	// zum Horizont hin weich in den Dunst
+	float a = dens * smoothstep(0.0, 0.16, dir.y) * day * (1.0 - rain * 0.25);
+	return vec4(col, clamp(a, 0.0, 0.97));
+}
+
+// Heller, leicht dunstiger Streifen am Horizont – nur am Tag
+vec3 horizonHaze(vec3 col, vec3 dir, float sunH, vec3 skyCol, vec3 fogCol, float rain) {
+	float day = smoothstep(-0.02, 0.18, sunH);
+	if (day <= 0.0 || HORIZON_HAZE <= 0.0) {
+		return col;
+	}
+	float band = exp(-abs(dir.y) * 9.0);
+	vec3 bright = mix(fogCol, vec3(luma(skyCol) * 1.35 + 0.18), 0.55);
+	bright = mix(bright, vec3(0.92, 0.94, 0.97), 0.25) * mix(0.75, 1.0, day);
+	return mix(col, bright, clamp(band * HORIZON_HAZE * day * (1.0 - rain * 0.4), 0.0, 0.85));
+}

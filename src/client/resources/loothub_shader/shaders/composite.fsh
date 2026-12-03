@@ -5,6 +5,8 @@
 
 uniform sampler2D colortex0;
 uniform sampler2D depthtex0;
+uniform sampler2D depthtex1;
+uniform mat4 gbufferModelView;
 uniform sampler2D colortex2;
 uniform mat4 gbufferModelViewInverse;
 uniform vec3 sunPosition;
@@ -44,6 +46,92 @@ void main() {
 			color = mix(color, fill, w);
 		}
 	}
+
+	// Tageshimmel: weiche Wolken und heller Dunst am Horizont (nur wo Himmel zu sehen ist; nachts unveraendert)
+	float sunHC = dot(normalize(sunPosition), normalize(upPosition));
+	vec3 lightW = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+	if (isEyeInWater == 0 && depth >= 1.0 && !cloud) {
+		vec3 dir = skyDir(gbufferModelViewInverse);
+		color = horizonHaze(color, dir, sunHC, skyColor, fogColor, rainStrength);
+#ifdef SOFT_CLOUDS
+		vec4 cl = softClouds(dir, lightW, sunHC, skyColor, rainStrength);
+		color = mix(color, cl.rgb, cl.a);
+#endif
+	}
+
+#ifdef WATER_SSR
+	// Wasser spiegelt die Umgebung: vom Wasser aus dem gespiegelten Blick im Bild folgen, bis er auf etwas trifft;
+	// trifft er nichts, spiegelt sich der Tageshimmel mit den Wolken
+	float d1 = texture2D(depthtex1, texcoord).r;
+	if (isEyeInWater == 0 && abs(maskV - 0.25) < 0.08 && depth < d1) {
+		vec4 vp4 = gbufferProjectionInverse * vec4(texcoord * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+		vec3 vp = vp4.xyz / vp4.w;
+		vec3 wp = mat3(gbufferModelViewInverse) * vp;
+		vec3 camW = (gbufferModelViewInverse * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		vec3 worldXZ = wp + camW;
+		float dist0 = length(vp);
+		// sanfte Wellen (in der Ferne glatt)
+		float tt = frameTimeCounter;
+		float calm = 1.0 - smoothstep(8.0, 64.0, dist0);
+		vec2 wv = vec2(sin(worldXZ.x * 0.9 + tt * 1.3) + 0.5 * sin(worldXZ.z * 1.7 - tt * 1.9),
+				cos(worldXZ.z * 0.8 + tt * 1.1) + 0.5 * cos(worldXZ.x * 1.5 + tt * 1.7)) * 0.035 * WATER_WAVES * calm;
+		vec3 nW = normalize(vec3(wv.x, 1.0, wv.y));
+		vec3 nV = mat3(gbufferModelView) * nW;
+		vec3 v = normalize(vp);
+		vec3 r = normalize(reflect(v, nV));
+		float facing = clamp(dot(-v, nV), 0.0, 1.0);
+		float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+
+		vec3 refl = vec3(0.0);
+		float hit = 0.0;
+		{
+			vec3 pos = vp;
+			float stepLen = 0.6 + dist0 * 0.02;
+			vec3 stepv = r * stepLen;
+			for (int i = 0; i < 28; i++) {
+				pos += stepv;
+				vec4 sp = gbufferProjection * vec4(pos, 1.0);
+				if (sp.w <= 0.0) {
+					break;
+				}
+				vec2 uv = sp.xy / sp.w * 0.5 + 0.5;
+				if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+					break;
+				}
+				float sd = texture2D(depthtex1, uv).r;
+				if (sd < 1.0) {
+					vec4 sv = gbufferProjectionInverse * vec4(uv * 2.0 - 1.0, sd * 2.0 - 1.0, 1.0);
+					float sceneZ = sv.z / sv.w;
+					float diff = sceneZ - pos.z; // > 0: Szene liegt vor dem Strahl
+					if (diff > 0.0 && diff < stepLen * 2.5 + 0.5) {
+						// Rand des Bildes weich ausblenden
+						vec2 e = smoothstep(0.0, 0.08, uv) * smoothstep(0.0, 0.08, 1.0 - uv);
+						hit = e.x * e.y;
+						refl = texture2D(colortex0, uv).rgb;
+						break;
+					}
+				}
+				stepv *= 1.12;
+				stepLen *= 1.12;
+			}
+		}
+		vec3 rW = mat3(gbufferModelViewInverse) * r;
+		if (hit < 1.0) {
+			// Himmel in der Spiegelung (gleicher Verlauf, Dunst und Wolken wie oben)
+			vec3 sk = skyGradient(rW, skyColor, fogColor);
+			sk = horizonHaze(sk, rW, sunHC, skyColor, fogColor, rainStrength);
+#ifdef SOFT_CLOUDS
+			vec4 cr = softClouds(rW, lightW, sunHC, skyColor, rainStrength);
+			sk = mix(sk, cr.rgb, cr.a);
+#endif
+			// nur am Tag ergaenzen; nachts bleibt die bisherige Spiegelung aus dem Wasser-Schritt
+			float dayR = smoothstep(-0.02, 0.18, sunHC);
+			refl = mix(mix(color, sk, dayR), refl, hit);
+		}
+		float amount = clamp(fresnel * WATER_REFLECT * 1.1, 0.0, 0.9) * mix(0.55, 1.0, hit);
+		color = mix(color, refl, amount);
+	}
+#endif
 
 	// Unter Wasser: Wasser schluckt mit der Entfernung erst Rot, dann Gruen; die Sicht truebt weich ein
 	if (isEyeInWater == 1) {
