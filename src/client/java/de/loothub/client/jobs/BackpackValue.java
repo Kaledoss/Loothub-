@@ -396,21 +396,26 @@ public final class BackpackValue {
 		if (lore == null) {
 			return null;
 		}
-		String size = "", rarity = "";
+		String size = "", rarity = "", category = "";
 		boolean fishy = false;
 		for (Component line : lore.lines()) {
 			String t = line.getString().strip();
 			String low = t.toLowerCase(Locale.ROOT);
 			if (low.startsWith("kategorie:")) {
 				fishy = true;
+				category = t.substring(t.indexOf(':') + 1).strip();
 			} else if (low.startsWith("größe:")) {
 				size = t.substring(t.indexOf(':') + 1).strip();
-			} else if (FishingLog.known(low)) {
+			} else if (FishingLog.knownRarities().contains(low)) {
 				rarity = t;
 			}
 		}
 		if (!fishy) {
 			return null;
+		}
+		if (rarity.isEmpty()) {
+			// Sonderfänge (Weltenbummler, Magische Fische, ???) haben keine normale Seltenheit – dann zählt die Kategorie
+			rarity = category;
 		}
 		return new Stack(st.getHoverName().getString().strip(), size, rarity, st.getCount());
 	}
@@ -493,7 +498,7 @@ public final class BackpackValue {
 
 	private static boolean paysShards(String rarity) {
 		String r = rarity.strip().toLowerCase(Locale.ROOT);
-		return r.equals("trödel") || r.equals("schatz") || r.equals("wertvolles");
+		return r.equals("trödel") || r.equals("schatz") || r.equals("wertvolles") || r.equals("weltenbummler");
 	}
 
 	/** Bekannte OPShard-Preise, falls die Preistabelle sie (noch) nicht hat. */

@@ -147,13 +147,14 @@ public final class FishingLog {
 	/** Steht die Seltenheit in der bekannten Liste? */
 	public static boolean known(String rarity) {
 		String r = rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT);
-		return ORDER.contains(r) || r.equals("wertvolles");
+		return ORDER.contains(r) || r.equals("wertvolles") || r.equals("weltenbummler") || r.equals("magische fische")
+				|| r.equals("???");
 	}
 
 	/** Rang der Seltenheit (0 = gewöhnlich/unbekannt). */
 	public static int rank(String rarity) {
 		String r = rarity == null ? "" : rarity.strip().toLowerCase(Locale.ROOT);
-		if (r.equals("wertvolles")) {
+		if (r.equals("wertvolles") || r.equals("weltenbummler")) {
 			return ORDER.indexOf("schatz"); // „Wertvolles“ (z. B. Bernstein-Juwel) zählt wie ein Schatz
 		}
 		return Math.max(0, ORDER.indexOf(r));

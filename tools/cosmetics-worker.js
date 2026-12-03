@@ -785,6 +785,11 @@ function fishParse(text) {
 }
 const FISH_RARITIES = new Set(["trödel", "schatz", "häufig", "episch", "legendär", "spektakulär", "sensationell"]);
 const FISH_SIZES = new Set(["", "klein", "mittel", "groß", "riesig"]);
+/** Bekannte Seltenheit oder eine Sonderfang-Kategorie (Weltenbummler, Magische Fische, ???). */
+function fishRarityOk(rarity) {
+	return FISH_RARITIES.has(rarity)
+		|| (rarity.length <= 30 && /^[\p{L}\p{N} ?'\-]+$/u.test(rarity) && rarity !== "vanilla");
+}
 /** Neue Fang-Arten eines Spielers in die gemeinsame Liste (je Spieler und Art nur einmal gezählt). */
 async function lhFishKnown(db, d, list) {
 	if (!Array.isArray(list) || !list.length) return;
@@ -794,7 +799,7 @@ async function lhFishKnown(db, d, list) {
 		if (!Array.isArray(e) || e.length < 3) continue;
 		const fish = String(e[0] || "").trim().slice(0, 40), size = String(e[1] || "").trim().toLowerCase(),
 			rarity = String(e[2] || "").trim().toLowerCase();
-		if (!fish || !/^[\p{L}\p{N} '\-]+$/u.test(fish) || !FISH_SIZES.has(size) || !FISH_RARITIES.has(rarity)) continue;
+		if (!fish || !/^[\p{L}\p{N} '\-]+$/u.test(fish) || !FISH_SIZES.has(size) || !fishRarityOk(rarity)) continue;
 		const key = `${fish.toLowerCase()}|${size}|${rarity}`;
 		if (mine.has(key)) continue;
 		mine.add(key);
@@ -1112,7 +1117,7 @@ const LH_BOARDS = ["points", "ach", "login", "dquests", "wquests", "blocks", "pl
 const LH_DROP_MIN_PLAY = { d: 30, w: 180, m: 600, a: 1200 }; // Mindest-Spielminuten für „am wenigsten weggeworfen“
 const LH_PERIODS = ["d", "w", "m"]; // täglich, wöchentlich, monatlich (dazu „a“ = gesamt)
 /** Stand dieses Workers – die Mod zeigt Admins einen Hinweis, wenn er älter ist als sie erwartet. Bei jeder Änderung erhöhen. */
-const WORKER_VERSION = 25;
+const WORKER_VERSION = 26;
 
 let lhReady = false;
 async function lhInit(db) {
