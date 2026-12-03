@@ -77,12 +77,26 @@ public final class Parse {
 	public static String[] fishCatch(String line) {
 		Matcher m = FULL.matcher(line);
 		if (m.find()) {
-			return new String[]{m.group(1).strip(), m.group(2).strip(), m.group(3).strip()};
+			return new String[]{fishName(m.group(1)), m.group(2).strip(), m.group(3).strip()};
 		}
 		Matcher n = NO_SIZE.matcher(line);
 		if (n.find()) {
-			return new String[]{n.group(1).strip(), "", n.group(2).strip()};
+			return new String[]{fishName(n.group(1)), "", n.group(2).strip()};
 		}
 		return null;
+	}
+
+	/** Fischname ohne Verzierungen davor/dahinter (z. B. Sterne bei verzauberten Fängen: „⭐ Qualle ⭐“ → „Qualle“). */
+	static String fishName(String raw) {
+		String s = raw.strip();
+		int a = 0, b = s.length();
+		while (a < b && !Character.isLetterOrDigit(s.codePointAt(a))) {
+			a += Character.charCount(s.codePointAt(a));
+		}
+		while (b > a && !Character.isLetterOrDigit(s.codePointBefore(b))) {
+			b -= Character.charCount(s.codePointBefore(b));
+		}
+		String t = s.substring(a, b).strip();
+		return t.isEmpty() ? s : t;
 	}
 }

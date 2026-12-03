@@ -49,5 +49,9 @@ class ParseTest {
 				Parse.specialCatch("SELTENE LEBEWESEN"));
 		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Magische Fische", "Verzaubert"}, Parse.specialCatch("Verzaubert"));
 		org.junit.jupiter.api.Assertions.assertNull(Parse.specialCatch("Episch"));
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Qualle", "", "VERZAUBERT"},
+				Parse.fishCatch("[20:26:56] OPSUCHT » Du hast \u2B50 Qualle \u2B50 in der Seltenheit VERZAUBERT gefangen."));
+		org.junit.jupiter.api.Assertions.assertArrayEquals(new String[]{"Qualle", "", "VERZAUBERT"},
+				Parse.fishCatch("OPSUCHT » Du hast \u272F Qualle \u272F in der Seltenheit VERZAUBERT gefangen."));
 	}
 }

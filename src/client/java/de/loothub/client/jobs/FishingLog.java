@@ -167,8 +167,8 @@ public final class FishingLog {
 	/** Server-Meldung („OPSUCHT » …“) – kein Spieler, der den Satz selbst in den Chat schreibt? */
 	private static boolean fromServer(String plain, int at) {
 		String prefix = plain.substring(0, at).strip();
-		// davor darf ein einzelnes Wort stehen (z. B. eine Chat-Markierung wie „Hidden“), aber kein Spielername
-		return prefix.isEmpty() || prefix.matches("(?i)(?:\\S+\\s+)?opsucht\\s*[»>:]");
+		// davor dürfen bis zu zwei Wörter stehen (Uhrzeit „[20:26:56]“, Markierung „Hidden“), aber kein „Rang | Name“
+		return prefix.isEmpty() || prefix.matches("(?i)(?:[^\\s|]+\\s+){0,2}opsucht\\s*[»>:]");
 	}
 
 	/** Ist das eine Fang-Meldung (für den Chat-Filter)? */
