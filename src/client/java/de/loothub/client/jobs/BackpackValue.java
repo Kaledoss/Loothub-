@@ -322,6 +322,17 @@ public final class BackpackValue {
 		save();
 	}
 
+	/** „SELTENE LEBEWESEN“ → „Seltene Lebewesen“. */
+	private static String title(String t) {
+		StringBuilder b = new StringBuilder();
+		boolean start = true;
+		for (char c : t.toLowerCase(Locale.ROOT).toCharArray()) {
+			b.append(start ? Character.toUpperCase(c) : c);
+			start = c == ' ' || c == '-';
+		}
+		return b.toString();
+	}
+
 	private static String stackKey(Stack s) {
 		return (s.fish + "|" + s.size + "|" + s.rarity).toLowerCase(Locale.ROOT);
 	}
@@ -396,11 +407,15 @@ public final class BackpackValue {
 		if (lore == null) {
 			return null;
 		}
-		String size = "", rarity = "", category = "";
+		String size = "", rarity = "", category = "", sub = "";
 		boolean fishy = false;
 		for (Component line : lore.lines()) {
 			String t = line.getString().strip();
 			String low = t.toLowerCase(Locale.ROOT);
+			if (!t.isEmpty() && t.length() <= 30 && !t.contains(":") && t.equals(t.toUpperCase(Locale.ROOT))
+					&& t.chars().anyMatch(Character::isLetter) && !FishingLog.knownRarities().contains(low)) {
+				sub = title(t); // Unterkategorie eines Sonderfangs, z. B. „WERTVOLLES“ oder „SELTENE LEBEWESEN“
+			}
 			if (low.startsWith("kategorie:")) {
 				fishy = true;
 				category = t.substring(t.indexOf(':') + 1).strip();
@@ -414,8 +429,12 @@ public final class BackpackValue {
 			return null;
 		}
 		if (rarity.isEmpty()) {
-			// Sonderfänge (Weltenbummler, Magische Fische, ???) haben keine normale Seltenheit – dann zählt die Kategorie
+			// Sonderfänge (Weltenbummler, Magische Fische, ???) haben keine normale Seltenheit: die Kategorie zählt als
+			// Seltenheit, die Unterkategorie (Piraterie, Seltene Lebewesen, Artefakte, Wertvolles …) steht statt der Größe
 			rarity = category;
+			if (size.isEmpty()) {
+				size = sub;
+			}
 		}
 		return new Stack(st.getHoverName().getString().strip(), size, rarity, st.getCount());
 	}
