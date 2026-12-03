@@ -77,9 +77,16 @@ public abstract class LoothubScreen extends Screen {
 				case STREAMER -> c.streamerMode;
 				case POKEDEX -> c.pokedexPage;
 				case BUILD -> de.loothub.client.bau.Build.present(); // nur mit Litematica
+				// mit dem Lootlauncher-Esc-Menü liegen die Cosmetics dort statt im Loothub-Menü
+				case COSMETICS -> !inLauncherMenu();
 				default -> true;
 			};
 		}
+	}
+
+	/** Lootlauncher mit eigenem Esc-Menü: Einstellungen wie die Cosmetics sind dann dort statt im Loothub-Menü. */
+	public static boolean inLauncherMenu() {
+		return Lootlauncher.ACTIVE && de.loothub.client.jobs.WidgetConfig.get().lootPauseMenu;
 	}
 
 	protected final Page page;
