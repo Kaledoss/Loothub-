@@ -36,6 +36,7 @@ public final class LootPauseMenu {
 		if (!Lootlauncher.ACTIVE) {
 			return;
 		}
+		de.loothub.client.util.Guard.tick("LootPauseMenu", mc -> LoothubScreen.forgetReturnIfClosed());
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
 			if (!(screen instanceof PauseScreen pause) || !pause.showsPauseMenu()) {
 				return;
@@ -92,9 +93,9 @@ public final class LootPauseMenu {
 				wd.active = false;
 				Button lh = k.equals("gui.advancements")
 						? Button.builder(Component.translatable("loothub.lh.tab.ach"),
-								b -> client.setScreen(de.loothub.client.progress.ProgressScreen.achievements())).build()
+								b -> LoothubScreen.openFrom(screen, de.loothub.client.progress.ProgressScreen.achievements())).build()
 						: Button.builder(Component.translatable("loothub.tab.stats"),
-								b -> client.setScreen(new de.loothub.client.stats.StatsScreen())).build();
+								b -> LoothubScreen.openFrom(screen, new de.loothub.client.stats.StatsScreen())).build();
 				replaced.add(lh);
 				game.add(lh);
 				continue;
@@ -107,15 +108,15 @@ public final class LootPauseMenu {
 		int online = de.loothub.client.friends.Friends.onlineCount();
 		tiles.add(tile(Component.translatable("loothub.pause.friends").getString(),
 				Component.translatable("loothub.pause.sub.friends", online).getString(), net.minecraft.world.item.Items.CAKE,
-				b -> client.setScreen(new de.loothub.client.friends.FriendsScreen())));
+				b -> LoothubScreen.openFrom(screen, new de.loothub.client.friends.FriendsScreen())));
 		tiles.add(tile("Loothub", Component.translatable("loothub.pause.sub.menu").getString(),
-				net.minecraft.world.item.Items.NETHER_STAR, b -> client.setScreen(new de.loothub.client.jobs.JobHistoryScreen())));
+				net.minecraft.world.item.Items.NETHER_STAR, b -> LoothubScreen.openFrom(screen, new de.loothub.client.jobs.JobHistoryScreen())));
 		tiles.add(tile(Component.translatable("loothub.tab.quests").getString(),
 				Component.translatable("loothub.pause.sub.extras").getString(), net.minecraft.world.item.Items.EXPERIENCE_BOTTLE,
-				b -> client.setScreen(new de.loothub.client.progress.ProgressScreen())));
+				b -> LoothubScreen.openFrom(screen, new de.loothub.client.progress.ProgressScreen())));
 		tiles.add(tile(Component.translatable("loothub.tab.cosmetics").getString(),
 				Component.translatable("loothub.pause.sub.cosmetics").getString(), net.minecraft.world.item.Items.ARMOR_STAND,
-				b -> client.setScreen(new CosmeticsScreen())));
+				b -> LoothubScreen.openFrom(screen, new CosmeticsScreen())));
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
 			tiles.add(tile(Component.translatable("loothub.pause.sub.shader_title").getString(),
 					Component.translatable(Lootlauncher.shadersOn() ? "loothub.mods.on" : "loothub.mods.off").getString(),
@@ -131,7 +132,7 @@ public final class LootPauseMenu {
 				b -> client.setScreen(new ModManagerScreen(screen))));
 		if (WidgetConfig.get().streamerMode) {
 			tiles.add(tile(Component.translatable("loothub.tab.streamer").getString(), "Twitch",
-					net.minecraft.world.item.Items.AMETHYST_CLUSTER, b -> client.setScreen(new de.loothub.client.streamer.StreamerScreen())));
+					net.minecraft.world.item.Items.AMETHYST_CLUSTER, b -> LoothubScreen.openFrom(screen, new de.loothub.client.streamer.StreamerScreen())));
 		}
 		// kleine Leiste darunter
 		List<Slot> small = new ArrayList<>();

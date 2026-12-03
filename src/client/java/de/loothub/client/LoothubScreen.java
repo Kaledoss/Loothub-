@@ -84,6 +84,29 @@ public abstract class LoothubScreen extends Screen {
 		}
 	}
 
+	/** Aus diesem Menü (z. B. dem Esc-Menü) geöffnet: Esc führt dorthin zurück statt ins Spiel. */
+	private static Screen returnTo;
+
+	/** Loothub-Seite aus einem anderen Menü öffnen – Esc bringt einen dann in dieses Menü zurück. */
+	public static void openFrom(Screen from, Screen target) {
+		returnTo = from;
+		Minecraft.getInstance().setScreen(target);
+	}
+
+	@Override
+	public void onClose() {
+		Screen back = returnTo;
+		returnTo = null;
+		Minecraft.getInstance().setScreen(back);
+	}
+
+	/** Ist kein Menü mehr offen (ins Spiel zurück), gilt der Rückweg nicht mehr. */
+	public static void forgetReturnIfClosed() {
+		if (returnTo != null && Minecraft.getInstance().screen == null) {
+			returnTo = null;
+		}
+	}
+
 	/** Lootlauncher mit eigenem Esc-Menü: Einstellungen wie die Cosmetics sind dann dort statt im Loothub-Menü. */
 	public static boolean inLauncherMenu() {
 		return Lootlauncher.ACTIVE && de.loothub.client.jobs.WidgetConfig.get().lootPauseMenu;
