@@ -80,6 +80,10 @@ public final class LootPauseMenu {
 				b -> client.setScreen(new de.loothub.client.jobs.JobHistoryScreen())).build());
 		loot.add(Button.builder(Component.translatable("loothub.tab.cosmetics"),
 				b -> client.setScreen(new CosmeticsScreen())).build());
+		if (WidgetConfig.get().streamerMode) {
+			loot.add(Button.builder(Component.translatable("loothub.tab.streamer"),
+					b -> client.setScreen(new de.loothub.client.streamer.StreamerScreen())).build());
+		}
 		loot.add(Button.builder(Component.translatable("loothub.mods.button"),
 				b -> client.setScreen(new ModManagerScreen(screen))).build());
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris")) {
