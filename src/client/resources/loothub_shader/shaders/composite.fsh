@@ -85,10 +85,12 @@ void main() {
 		vec3 refl = vec3(0.0);
 		float hit = 0.0;
 		{
+			// Strahl schrittweise verfolgen; Treffer nur auf Dingen UEBER Wasser (der Beckenboden unter der
+			// Oberflaeche zaehlt nicht – sonst tauchen mitten im Wasser verzerrte Flecken vom Boden auf)
 			vec3 pos = vp;
-			float stepLen = 0.6 + dist0 * 0.02;
+			float stepLen = 0.35 + dist0 * 0.015;
 			vec3 stepv = r * stepLen;
-			for (int i = 0; i < 28; i++) {
+			for (int i = 0; i < 40; i++) {
 				pos += stepv;
 				vec4 sp = gbufferProjection * vec4(pos, 1.0);
 				if (sp.w <= 0.0) {
@@ -99,20 +101,34 @@ void main() {
 					break;
 				}
 				float sd = texture2D(depthtex1, uv).r;
-				if (sd < 1.0) {
+				if (sd < 1.0 && texture2D(depthtex0, uv).r >= sd - 0.00002) {
 					vec4 sv = gbufferProjectionInverse * vec4(uv * 2.0 - 1.0, sd * 2.0 - 1.0, 1.0);
-					float sceneZ = sv.z / sv.w;
-					float diff = sceneZ - pos.z; // > 0: Szene liegt vor dem Strahl
-					if (diff > 0.0 && diff < stepLen * 2.5 + 0.5) {
+					float diff = sv.z / sv.w - pos.z; // > 0: Szene liegt vor dem Strahl
+					if (diff > 0.0 && diff < stepLen * 1.6 + 0.3) {
+						// Treffer verfeinern (halbieren), damit Kanten nicht treppig und verschoben wirken
+						vec3 a = pos - stepv, b = pos;
+						for (int j = 0; j < 5; j++) {
+							vec3 m = (a + b) * 0.5;
+							vec4 mp = gbufferProjection * vec4(m, 1.0);
+							vec2 muv = mp.xy / mp.w * 0.5 + 0.5;
+							vec4 mv = gbufferProjectionInverse * vec4(muv * 2.0 - 1.0, texture2D(depthtex1, muv).r * 2.0 - 1.0, 1.0);
+							if (mv.z / mv.w - m.z > 0.0) {
+								b = m;
+							} else {
+								a = m;
+							}
+						}
+						vec4 bp = gbufferProjection * vec4(b, 1.0);
+						uv = clamp(bp.xy / bp.w * 0.5 + 0.5, 0.0, 1.0);
 						// Rand des Bildes weich ausblenden
-						vec2 e = smoothstep(0.0, 0.08, uv) * smoothstep(0.0, 0.08, 1.0 - uv);
+						vec2 e = smoothstep(0.0, 0.1, uv) * smoothstep(0.0, 0.1, 1.0 - uv);
 						hit = e.x * e.y;
 						refl = texture2D(colortex0, uv).rgb;
 						break;
 					}
 				}
-				stepv *= 1.12;
-				stepLen *= 1.12;
+				stepv *= 1.09;
+				stepLen *= 1.09;
 			}
 		}
 		vec3 rW = mat3(gbufferModelViewInverse) * r;

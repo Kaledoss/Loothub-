@@ -251,11 +251,12 @@ void main() {
 		vec3 lightNow = color.rgb / max(texture2D(gtexture, texcoord).rgb * glcolor.rgb, vec3(0.05)); // Licht an dieser Stelle
 		float lum = clamp(luma(lightNow), 0.05, 1.5);
 		vec3 shallow = mix(tint, vec3(0.35, 0.85, 0.85), 0.35) * 1.05 * lum;
-		vec3 deep = tint * vec3(0.18, 0.32, 0.48) * lum;
+		// tief: dunkles Blaugruen statt kraeftigem Blau, damit die Spiegelung zur Geltung kommt
+		vec3 deep = mix(tint * vec3(0.18, 0.32, 0.48), vec3(0.03, 0.07, 0.09), 0.45) * lum;
 		vec3 body = mix(shallow, deep, absorb);
 		// etwas Textur behalten, aber ruhiger als Vanilla
 		body *= mix(1.0, luma(texture2D(gtexture, texcoord).rgb) * 1.6, 0.25 * (1.0 - far01));
-		float alpha = mix(0.30, 0.94, absorb);
+		float alpha = mix(0.28, 0.88, absorb);
 
 		// Schaum am Ufer und an flachen Stellen
 		float foam = 0.0;
