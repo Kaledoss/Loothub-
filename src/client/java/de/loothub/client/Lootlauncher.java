@@ -37,6 +37,7 @@ public final class Lootlauncher {
 	private static KeyMapping friendsKey;
 	private static KeyMapping shaderKey;
 	private static KeyMapping focusKey;
+	private static KeyMapping zoomKey;
 	/** /lootmods öffnet die Mod-Verwaltung erst im nächsten Tick – sonst schließt der Chat sie gleich wieder. */
 	private static volatile boolean openMods;
 
@@ -61,6 +62,10 @@ public final class Lootlauncher {
 				"key.loothub.friends", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		shaderKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 				"key.loothub.shader_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		// Zoom: in Loothub+ ohne Taste, mit dem Lootlauncher standardmäßig auf C (im Launcher frei belegbar)
+		zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.loothub.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		de.loothub.client.quick.Zoom.setKey(zoomKey);
 		if (ACTIVE && "maximized".equals(System.getProperty("lootlauncher.window"))) {
 			// Fenster maximieren (im Launcher einstellbar) – erst wenn das Spiel läuft: vorher ist GLFW noch nicht
 			// gestartet, und jeder GLFW-Aufruf ließe Minecraft beim Start abstürzen
@@ -94,6 +99,7 @@ public final class Lootlauncher {
 		}
 
 		de.loothub.client.util.Guard.tick("Lootlauncher", mc -> {
+			de.loothub.client.quick.Zoom.tick(mc);
 			if (openMods && mc.screen == null) {
 				openMods = false;
 				mc.setScreen(new ModManagerScreen(null));
@@ -148,6 +154,13 @@ public final class Lootlauncher {
 			apply(keys, "open_friends", friendsKey);
 			apply(keys, "toggle_shader", shaderKey);
 			apply(keys, "focus_launcher", focusKey);
+			apply(keys, "zoom", zoomKey);
+			// liegt „Schnellleiste speichern“ auf derselben Taste wie der Zoom, dort die Taste freigeben
+			net.minecraft.client.Options o = net.minecraft.client.Minecraft.getInstance().options;
+			if (!zoomKey.isUnbound() && o.keySaveHotbarActivator.same(zoomKey)) {
+				o.keySaveHotbarActivator.setKey(InputConstants.UNKNOWN);
+				o.save();
+			}
 			KeyMapping.resetMapping();
 			de.loothub.Loothub.LOGGER.info("Loothub: Hotkeys aus dem Lootlauncher {} übernommen", version());
 		} catch (RuntimeException | java.io.IOException e) {

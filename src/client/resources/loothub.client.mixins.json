@@ -43,7 +43,9 @@
 		"LevelRendererFirstPersonMixin",
 		"CommandTraceMixin",
 		"HotbarAnimMixin",
-		"InvAnimMixin"
+		"InvAnimMixin",
+		"ZoomFovMixin",
+		"ZoomScrollMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
