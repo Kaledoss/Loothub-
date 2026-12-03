@@ -67,6 +67,7 @@ public final class LootPauseMenu {
 		List<AbstractWidget> game = new ArrayList<>();
 		AbstractWidget leave = null;
 		boolean opsucht = de.loothub.client.util.OpsuchtServer.connected();
+		List<Button> replaced = new ArrayList<>();
 		for (AbstractWidget wd : widgets) {
 			if (wd instanceof net.minecraft.client.gui.components.StringWidget) {
 				wd.visible = false; // Titel „Spielmenü“ – steht jetzt im eigenen Kopf
@@ -76,14 +77,26 @@ public final class LootPauseMenu {
 				continue;
 			}
 			String k = key(wd);
-			// auf OPSUCHT braucht man Fortschritte und Statistiken von Minecraft nicht – dort stehen die Loothub-Knöpfe
-			if (HIDDEN.contains(k) || opsucht && (k.equals("gui.advancements") || k.equals("gui.stats"))) {
+			if (HIDDEN.contains(k)) {
 				wd.visible = false;
 				wd.active = false;
 				continue;
 			}
 			if (k.equals("menu.disconnect") || k.equals("menu.returnToMenu") || k.equals("menu.quit")) {
 				leave = wd;
+				continue;
+			}
+			// auf OPSUCHT: statt Fortschritten und Statistik von Minecraft die von Loothub
+			if (opsucht && (k.equals("gui.advancements") || k.equals("gui.stats"))) {
+				wd.visible = false;
+				wd.active = false;
+				Button lh = k.equals("gui.advancements")
+						? Button.builder(Component.translatable("loothub.lh.tab.ach"),
+								b -> client.setScreen(de.loothub.client.progress.ProgressScreen.achievements())).build()
+						: Button.builder(Component.translatable("loothub.tab.stats"),
+								b -> client.setScreen(new de.loothub.client.stats.StatsScreen())).build();
+				replaced.add(lh);
+				game.add(lh);
 				continue;
 			}
 			game.add(wd);
@@ -143,22 +156,12 @@ public final class LootPauseMenu {
 
 		// links: Spielknöpfe
 		int lx = px + pad, ly = py + pad + 22;
-		int leftRows = game.size() + (opsucht ? small.size() : 0);
-		int rowH = Math.max(14, Math.min(20, (ph - pad * 2 - 22 - 14 - 22) / Math.max(1, leftRows)));
+		int rowH = Math.max(14, Math.min(20, (ph - pad * 2 - 22 - 14 - 22) / Math.max(1, game.size())));
+		widgets.addAll(replaced);
 		for (AbstractWidget b : game) {
 			place(b, lx, ly, leftW - 4, rowH - 2);
 			all.add(new Slot(b, GAME, b.getMessage().getString(), "", null));
 			ly += rowH;
-		}
-		if (opsucht) {
-			// Loothub-Knöpfe an die Stelle von Fortschritte/Statistiken (statt der Leiste unter den Kacheln)
-			for (Slot t : small) {
-				place(t.button(), lx, ly, leftW - 4, rowH - 2);
-				widgets.add(t.button());
-				all.add(new Slot(t.button(), GAME, t.title(), "", null));
-				ly += rowH;
-			}
-			small.clear();
 		}
 		if (leave != null) {
 			place(leave, lx, py + ph - pad - 14 - 20, leftW - 4, 18);
