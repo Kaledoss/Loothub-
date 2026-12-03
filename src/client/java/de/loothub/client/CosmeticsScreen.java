@@ -36,7 +36,8 @@ public class CosmeticsScreen extends LoothubScreen {
 		COMPANIONS("loothub.cosmetics.tab.companions"),
 		PETS("loothub.cosmetics.tab.pets"),
 		BODY("loothub.cosmetics.tab.body"),
-		EFFECTS("loothub.cosmetics.tab.effects");
+		EFFECTS("loothub.cosmetics.tab.effects"),
+		OUTFITS("loothub.cosmetics.tab.outfits");
 
 		final String key;
 
@@ -383,6 +384,47 @@ public class CosmeticsScreen extends LoothubScreen {
 						v -> c.footsteps = v);
 				sections.add(new Section(y, 54, "loothub.cosmetics.footsteps", "loothub.cosmetics.footsteps.desc"));
 				y += 54 + GAP;
+			}
+			case OUTFITS -> {
+				// Neues Kostüm-Set aus der aktuellen Auswahl
+				int fw = Math.max(80, cr - descX - 8);
+				EditBox name = new EditBox(font, descX, y + 22, Math.min(150, fw / 2), 16,
+						Component.translatable("loothub.outfit.name"));
+				name.setMaxLength(24);
+				name.setHint(Component.translatable("loothub.outfit.name"));
+				addRenderableWidget(name);
+				addRenderableWidget(Button.builder(Component.translatable("loothub.outfit.save"), b -> {
+					if (de.loothub.client.cosmetics.Outfits.save(name.getValue())) {
+						rebuildWidgets();
+					}
+				}).bounds(descX + Math.min(150, fw / 2) + 4, y + 22, Math.min(160, fw / 2 - 4), 16).build());
+				sections.add(new Section(y, 46, "loothub.outfit.new", "loothub.outfit.new.desc"));
+				y += 46 + GAP;
+				// Gespeicherte Sets
+				java.util.List<de.loothub.client.cosmetics.Outfits.Outfit> list = de.loothub.client.cosmetics.Outfits.all();
+				int h = 26 + Math.max(1, list.size()) * 20;
+				int ry = y + 22;
+				for (de.loothub.client.cosmetics.Outfits.Outfit o : list) {
+					boolean worn = de.loothub.client.cosmetics.Outfits.worn(o);
+					Component label = Component.literal((worn ? "✔ " : "") + o.name);
+					Button wear = addRenderableWidget(Button.builder(label, b -> {
+						de.loothub.client.cosmetics.Outfits.apply(o.name);
+						rebuildWidgets();
+					}).bounds(descX, ry, Math.min(150, fw / 2), 16).build());
+					wear.active = !worn;
+					addRenderableWidget(Button.builder(Component.translatable("loothub.outfit.overwrite"), b -> {
+						de.loothub.client.cosmetics.Outfits.save(o.name);
+						rebuildWidgets();
+					}).bounds(descX + Math.min(150, fw / 2) + 4, ry, 90, 16).build());
+					addRenderableWidget(Button.builder(Component.literal("✕"), b -> {
+						de.loothub.client.cosmetics.Outfits.delete(o.name);
+						rebuildWidgets();
+					}).bounds(descX + Math.min(150, fw / 2) + 98, ry, 16, 16).build());
+					ry += 20;
+				}
+				sections.add(new Section(y, h, "loothub.outfit.list", list.isEmpty() ? "loothub.outfit.list.empty"
+						: "loothub.outfit.list.desc"));
+				y += h + GAP;
 			}
 		}
 	}

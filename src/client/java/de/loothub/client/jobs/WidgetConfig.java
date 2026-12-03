@@ -198,6 +198,12 @@ public final class WidgetConfig {
 	public java.util.List<String> settingsFavs = new java.util.ArrayList<>();
 	/** Zeitpunkt der neuesten gelesenen Freundes-Neuigkeit (Zahl am Knopf zeigt nur neuere). */
 	public long friendsFeedRead;
+	/** Kostüm-Sets: gespeicherte Cosmetics-Auswahlen. */
+	public java.util.List<de.loothub.client.cosmetics.Outfits.Outfit> outfits = new java.util.ArrayList<>();
+	/** Eigene Tagesziele und ihre Anzeige im Spiel. */
+	public java.util.List<de.loothub.client.progress.DailyGoals.Goal> dailyGoals = new java.util.ArrayList<>();
+	public boolean dailyGoalsHud = false;
+	public double dailyGoalX = 1.0, dailyGoalY = 0.3;
 	/** Position der Freundes-Meldungen (Anteil der freien Bildschirmbreite/-höhe). */
 	public double friendAlertX = 0.5, friendAlertY = 0.12;
 	/** Befehls-Tasten (Taste → Befehl), siehe CommandKeys. */
