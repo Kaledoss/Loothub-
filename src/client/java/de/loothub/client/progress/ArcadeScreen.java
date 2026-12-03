@@ -191,6 +191,7 @@ abstract class ArcadeScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawCenteredString(font, getTitle(), width / 2, fy - 26, 0xFFF2C14E);
 		g.drawCenteredString(font, scoreText(), width / 2, fy - 14, 0xFFFFFFFF);
 		g.fill(fx - 2, fy - 2, fx + fw + 2, fy + fh + 2, LoothubScreen.RED);

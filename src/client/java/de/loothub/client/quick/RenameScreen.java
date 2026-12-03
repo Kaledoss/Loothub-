@@ -186,7 +186,7 @@ public class RenameScreen extends Screen {
 		int pw = panelW();
 		int ph = 162;
 		// Fenster im Loothub-Stil
-		g.fill(px, py, px + pw, py + ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
+		de.loothub.client.MenuSkin.round(g, px, py, pw, ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 		Pulse.outline(g, px, py, pw, ph);
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 		g.drawString(font, getTitle(), px + 10, py + 10, LoothubScreen.RED, false);
@@ -228,6 +228,8 @@ public class RenameScreen extends Screen {
 			g.drawString(font, Component.translatable("loothub.rename.preview"), tx, py - 4, LoothubScreen.FAINT, false);
 			g.setTooltipForNextFrame(font, tip, tx - 12, py + 18);
 		}
+		// Knöpfe zuletzt abgerundet darüber (das Fenster wird hier nach den Knöpfen gezeichnet)
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 	}
 
 	@Override

@@ -149,6 +149,7 @@ public class AdminPlayerScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float d) {
 		super.render(g, mx, my, d);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawCenteredString(font, title, width / 2, 10, 0xFFF2C14E);
 		int x = px + 10, inner = pw - 20;
 		g.drawString(font, status, x + 214, py + 14, 0xFFFFFFFF);

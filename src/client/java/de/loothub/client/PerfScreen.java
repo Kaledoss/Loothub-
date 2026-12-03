@@ -29,6 +29,7 @@ public class PerfScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float d) {
 		super.render(g, mx, my, d);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFFFF);
 		List<Perf.Entry> list = Perf.snapshot();
 		double total = 0;

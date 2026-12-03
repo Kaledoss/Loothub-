@@ -53,6 +53,7 @@ public class PlayerCardScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int w = 320, h = 214;
 		int x = (width - w) / 2, y = height / 2 - 107;
 		if (MenuSkin.on()) {

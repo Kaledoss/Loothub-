@@ -1217,8 +1217,8 @@ public class ProgressScreen extends LoothubScreen {
 		List<String> opts = options(s);
 		int x = btn.getX(), y = btn.getY() + 17, w = btn.getWidth();
 		g.nextStratum();
-		g.fill(x - 1, y - 1, x + w + 1, y + opts.size() * 12 + 1, de.loothub.client.Palette.c(RED_DARK));
-		g.fill(x, y, x + w, y + opts.size() * 12, 0xFF150D0F);
+		de.loothub.client.MenuSkin.round(g, x - 1, y - 1, w + 2, opts.size() * 12 + 2, de.loothub.client.Palette.c(RED_DARK));
+		de.loothub.client.MenuSkin.round(g, x, y, w, opts.size() * 12, 0xFF150D0F);
 		for (int i = 0; i < opts.size(); i++) {
 			String o = opts.get(i);
 			int ry = y + i * 12;

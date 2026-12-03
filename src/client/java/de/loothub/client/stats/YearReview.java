@@ -198,6 +198,7 @@ public final class YearReview {
 		@Override
 		public void render(GuiGraphics g, int mx, int my, float delta) {
 			super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 			Data d = data;
 			int cx = width / 2;
 			g.drawCenteredString(font, Component.translatable("loothub.year.title", d.year).withStyle(ChatFormatting.BOLD), cx, 10, 0xFFF2C14E);
@@ -247,8 +248,8 @@ public final class YearReview {
 			g.fill(0, 0, width, height, 0xC0000000);
 			int cols = 3, tw = Math.min(170, (width - 40) / cols);
 			int pw = cols * tw + 20, px = width / 2 - pw / 2, py = 4, ph = height - 34 - py;
-			g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, de.loothub.client.Theme.bg(de.loothub.client.LoothubScreen.RED_DARK));
-			g.fill(px, py, px + pw, py + ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
+			de.loothub.client.MenuSkin.round(g, px - 1, py - 1, pw + 2, ph + 2, de.loothub.client.Theme.bg(de.loothub.client.LoothubScreen.RED_DARK));
+			de.loothub.client.MenuSkin.round(g, px, py, pw, ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 			g.fill(px + 4, py + 2, px + pw - 4, py + 3, de.loothub.client.LoothubScreen.RED);
 		}
 

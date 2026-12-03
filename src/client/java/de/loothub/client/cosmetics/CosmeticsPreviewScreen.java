@@ -62,6 +62,7 @@ public class CosmeticsPreviewScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		long now = System.currentTimeMillis();
 		float dt = Math.min(0.1F, (now - lastFrame) / 1000.0F);
 		lastFrame = now;

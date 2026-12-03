@@ -162,6 +162,7 @@ public class ChatComposerScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int w = Math.min(420, width - 40);
 		int x = (width - w) / 2;
 		g.drawCenteredString(font, title, width / 2, box.getY() - 14, 0xFFFFFFFF);

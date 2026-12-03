@@ -39,6 +39,7 @@ final class CalendarScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int cx = width / 2;
 		g.drawCenteredString(font, title, cx, 12, 0xFFFFFFFF);
 		JsonObject c = cal();

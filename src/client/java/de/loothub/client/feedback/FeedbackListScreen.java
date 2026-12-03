@@ -200,6 +200,7 @@ public class FeedbackListScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		if (bigShot && shotTex != null) {
 			g.nextStratum();
 			g.fill(0, 0, width, height, 0xE0000000);

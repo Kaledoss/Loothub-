@@ -58,6 +58,7 @@ final class MgBoardScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int cx = width / 2, top = height / 2 - 120;
 		int w = 260, x = cx - w / 2;
 		g.fill(x - 6, top - 6, x + w + 6, height / 2 + 106, 0xE0100A0C);

@@ -104,14 +104,15 @@ public class CommandKeysScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
 		g.fill(0, 0, width, height, 0xC0000000);
-		g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, Theme.bg(LoothubScreen.RED_DARK));
-		g.fill(px, py, px + pw, py + ph, Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
+		de.loothub.client.MenuSkin.round(g, px - 1, py - 1, pw + 2, ph + 2, Theme.bg(LoothubScreen.RED_DARK));
+		de.loothub.client.MenuSkin.round(g, px, py, pw, ph, Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawString(font, getTitle(), px + 10, py + 10, LoothubScreen.TEXT, false);
 		g.drawString(font, font.plainSubstrByWidth(Component.translatable("loothub.cmdkeys.hint").getString(), pw - 160),
 				px + 146, py + 30, LoothubScreen.MUTED, false);

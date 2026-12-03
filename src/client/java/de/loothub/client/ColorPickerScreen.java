@@ -113,6 +113,7 @@ public class ColorPickerScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawString(font, getTitle(), (width - font.width(getTitle())) / 2, y0 - 18, 0xFFFFFFFF, true);
 
 		// Sättigung (x) / Helligkeit (y)

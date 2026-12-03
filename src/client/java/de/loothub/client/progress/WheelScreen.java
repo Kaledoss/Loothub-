@@ -149,6 +149,7 @@ final class WheelScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		long now = System.currentTimeMillis();
 		float dt = last == 0 ? 0 : Math.min(0.1F, (now - last) / 1000.0F);
 		last = now;

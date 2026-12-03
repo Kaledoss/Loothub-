@@ -174,7 +174,7 @@ public class SignEditorScreen extends Screen {
 	public void render(GuiGraphics g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
 		int px = panelX(), py = panelY(), pw = panelW(), ph = 200;
-		g.fill(px, py, px + pw, py + ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
+		de.loothub.client.MenuSkin.round(g, px, py, pw, ph, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(0xF0140B0D)));
 		Pulse.outline(g, px, py, pw, ph);
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 		g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, QUILL, px + 9, py + 7, 0f, 0f, 11, 14, 49, 64, 49, 64);
@@ -201,6 +201,8 @@ public class SignEditorScreen extends Screen {
 		}
 		// Links: Vorschau des Schildes
 		drawPreview(g, px - 24);
+		// Knöpfe zuletzt abgerundet darüber (das Fenster wird hier nach den Knöpfen gezeichnet)
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 	}
 
 	/** Holzschild mit den vier Zeilen, wie es im Spiel aussieht. */

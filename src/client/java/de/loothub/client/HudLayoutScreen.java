@@ -174,6 +174,7 @@ public class HudLayoutScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		if (alignButton != null) {
 			alignButton.visible = selected != null && selected.key().equals("loothub.hud.bossbar");
 		}

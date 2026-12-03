@@ -338,8 +338,8 @@ public class AlltagScreen extends LoothubScreen {
 			g.nextStratum();
 			int x = soundButton.getX(), y = soundButton.getY() + 17, w = soundButton.getWidth();
 			String[] opts = de.loothub.client.Sounds.TIMER_SOUNDS;
-			g.fill(x - 1, y - 1, x + w + 1, y + opts.length * DD_ROW + 1, de.loothub.client.Palette.c(RED));
-			g.fill(x, y, x + w, y + opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
+			de.loothub.client.MenuSkin.round(g, x - 1, y - 1, w + 2, opts.length * DD_ROW + 2, de.loothub.client.Palette.c(RED));
+			de.loothub.client.MenuSkin.round(g, x, y, w, opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 			for (int i = 0; i < opts.length; i++) {
 				int ry = y + i * DD_ROW;
 				boolean hover = mouseX >= x && mouseX < x + w && mouseY >= ry && mouseY < ry + DD_ROW;
@@ -355,8 +355,8 @@ public class AlltagScreen extends LoothubScreen {
 			g.nextStratum();
 			int x = modeButton.getX(), y = modeButton.getY() + 17, w = modeButton.getWidth();
 			String[] opts = {"interval", "daily"};
-			g.fill(x - 1, y - 1, x + w + 1, y + opts.length * DD_ROW + 1, de.loothub.client.Palette.c(RED));
-			g.fill(x, y, x + w, y + opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
+			de.loothub.client.MenuSkin.round(g, x - 1, y - 1, w + 2, opts.length * DD_ROW + 2, de.loothub.client.Palette.c(RED));
+			de.loothub.client.MenuSkin.round(g, x, y, w, opts.length * DD_ROW, de.loothub.client.Palette.c(0xF0140B0D));
 			for (int i = 0; i < opts.length; i++) {
 				int ry = y + i * DD_ROW;
 				boolean hover = mouseX >= x && mouseX < x + w && mouseY >= ry && mouseY < ry + DD_ROW;

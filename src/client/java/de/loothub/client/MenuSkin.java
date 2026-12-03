@@ -153,6 +153,38 @@ public final class MenuSkin {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, GEM, cx - 5, y - 4, 10, 9);
 	}
 
+	/**
+	 * Vanilla-Knöpfe eines Loot-Fensters als flache, abgerundete Knöpfe übermalen – in jedem Thema (Modern in Blau-Grau,
+	 * sonst in den Loothub-Farben). Direkt nach {@code super.render} aufrufen, vor eigenen Auswahllisten.
+	 */
+	public static void roundButtons(GuiGraphics g, Font font, net.minecraft.client.gui.screens.Screen screen) {
+		g.nextStratum();
+		for (var c : screen.children()) {
+			// ohne Beschriftung = eigens gezeichnete Felder (Farbfelder, Item-Plätze) – die bleiben, wie sie sind
+			if (!(c instanceof Button b) || !b.visible || b.getHeight() < 10 || b.getMessage().getString().isEmpty()) {
+				continue;
+			}
+			int x = b.getX(), y = b.getY(), w = b.getWidth(), h = b.getHeight();
+			boolean hover = b.isHoveredOrFocused();
+			if (modern()) {
+				round(g, x, y, w, h, !b.active ? M_BTN_OFF : hover ? M_BTN_HOVER : M_BTN);
+				if (hover && b.active) {
+					g.fill(x + 2, y + h - 1, x + w - 2, y + h, M_ACCENT);
+				}
+			} else {
+				int red = de.loothub.client.LoothubScreen.RED, dark = de.loothub.client.LoothubScreen.RED_DARK;
+				roundBorder(g, x, y, w, h, !b.active ? 0xFF1E1416 : hover ? 0xFF3A2228 : 0xFF2A1A1E,
+						!b.active ? 0xFF3A2A2C : hover ? red : dark);
+			}
+			int max = w - 8;
+			Component msg = b.getMessage();
+			Component shown = font.width(msg) > max
+					? Component.literal(font.plainSubstrByWidth(msg.getString(), Math.max(0, max - font.width("…"))) + "…") : msg;
+			int color = b.active ? (modern() ? M_TEXT : 0xFFFFFFFF) : (modern() ? 0xFF5A606C : 0xFF8E8284);
+			g.drawString(font, shown, x + (w - font.width(shown)) / 2, y + (h - 8) / 2, color, false);
+		}
+	}
+
 	/** Vanilla-Knöpfe des Fensters mit den Leder-Knöpfen übermalen (Beschriftung neu darüber). */
 	public static void skinButtons(GuiGraphics g, Font font, Iterable<? extends net.minecraft.client.gui.components.Renderable> widgets) {
 		for (var r : widgets) {

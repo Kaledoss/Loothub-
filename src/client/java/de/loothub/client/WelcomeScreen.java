@@ -177,4 +177,10 @@ public class WelcomeScreen extends Screen {
 		PACKS.forEach(p -> k.add(p.key()));
 		return k;
 	}
+
+	@Override
+	public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float delta) {
+		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this); // flache, abgerundete Knöpfe wie im Loothub-Menü
+	}
 }

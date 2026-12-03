@@ -108,14 +108,15 @@ public class InfoHudScreen extends Screen {
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
 		g.fill(0, 0, width, height, 0xA0000000);
-		g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, Theme.bg(LoothubScreen.RED_DARK));
-		g.fill(px, py, px + pw, py + ph, Theme.bg(0xF0140B0D));
+		de.loothub.client.MenuSkin.round(g, px - 1, py - 1, pw + 2, ph + 2, Theme.bg(LoothubScreen.RED_DARK));
+		de.loothub.client.MenuSkin.round(g, px, py, pw, ph, Theme.bg(0xF0140B0D));
 		g.fill(px + 4, py + 3, px + pw - 4, py + 4, LoothubScreen.RED);
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawString(font, getTitle(), px + 10, py + 10, LoothubScreen.TEXT, false);
 		for (int i = 0; i < rows.size(); i++) {
 			Row r = rows.get(i);
@@ -129,7 +130,7 @@ public class InfoHudScreen extends Screen {
 		if (openRow >= 0) {
 			boolean cur = rows.get(openRow).get().get();
 			int x = bx(), y = listY();
-			g.fill(x - 1, y - 1, x + BW + 1, y + 2 * OPT_H + 1, LoothubScreen.RED);
+			de.loothub.client.MenuSkin.round(g, x - 1, y - 1, BW + 2, 2 * OPT_H + 2, LoothubScreen.RED);
 			for (int k = 0; k < 2; k++) {
 				boolean on = k == 0;
 				int oy = y + k * OPT_H;

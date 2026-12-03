@@ -125,4 +125,10 @@ public class FeedbackScreen extends Screen {
 			g.drawString(font, Component.translatable("loothub.feedback.shot.ready"), x + 10, y + 178, 0xFF55E06A, false);
 		}
 	}
+
+	@Override
+	public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float delta) {
+		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this); // flache, abgerundete Knöpfe wie im Loothub-Menü
+	}
 }

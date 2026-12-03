@@ -122,4 +122,10 @@ public class WhatsNewScreen extends Screen {
 			g.drawCenteredString(font, foot, x + w / 2, y + 2, LoothubScreen.FAINT);
 		}
 	}
+
+	@Override
+	public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float delta) {
+		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this); // flache, abgerundete Knöpfe wie im Loothub-Menü
+	}
 }

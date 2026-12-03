@@ -121,6 +121,7 @@ final class GiftScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int cx = width / 2, cy = height / 2;
 		int top = mode == Mode.TALER ? cy - 72 : cy - 50;
 		g.drawCenteredString(font, Component.translatable(mode == Mode.TALER ? "loothub.lh.taler.title" : "loothub.lh.gift.title"), cx, top,

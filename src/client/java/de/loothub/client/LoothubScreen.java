@@ -221,6 +221,8 @@ public abstract class LoothubScreen extends Screen {
 			MenuSkin.skinButtons(g, font, children().stream()
 					.filter(c -> c instanceof net.minecraft.client.gui.components.Renderable)
 					.map(c -> (net.minecraft.client.gui.components.Renderable) c).toList());
+		} else {
+			MenuSkin.roundButtons(g, font, this); // schlichtes Menü: flache, abgerundete Knöpfe
 		}
 	}
 
@@ -235,11 +237,12 @@ public abstract class LoothubScreen extends Screen {
 		}
 
 		// Rahmen (doppelt: außen dunkelrot, innen schwarz)
-		g.fill(frameX - 1, frameY - 1, frameX + frameW + 1, frameY + frameH + 1, de.loothub.client.Theme.bg(RED_DARK));
-		g.fill(frameX, frameY, frameX + frameW, frameY + frameH, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(FRAME_BG)));
+		MenuSkin.round(g, frameX - 1, frameY - 1, frameW + 2, frameH + 2, de.loothub.client.Theme.bg(RED_DARK));
+		MenuSkin.round(g, frameX, frameY, frameW, frameH, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(FRAME_BG)));
 
-		// Titelleiste
-		g.fill(frameX, frameY, frameX + frameW, frameY + TITLE_H, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(TITLE_BG)));
+		// Titelleiste (oben abgerundet wie das Fenster)
+		MenuSkin.round(g, frameX, frameY, frameW, TITLE_H, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(TITLE_BG)));
+		g.fill(frameX, frameY + TITLE_H - 3, frameX + frameW, frameY + TITLE_H, de.loothub.client.Theme.bg(de.loothub.client.Palette.c(TITLE_BG)));
 		g.fill(frameX, frameY + TITLE_H - 1, frameX + frameW, frameY + TITLE_H, RED);
 		Component title = Component.literal("LOOTHUB").withStyle(ChatFormatting.BOLD)
 				.append(Component.literal("+").withStyle(ChatFormatting.BOLD))

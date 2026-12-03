@@ -60,6 +60,7 @@ public class QuickButtonsScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float delta) {
 		super.render(g, mx, my, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		g.drawString(font, getTitle(), (width - font.width(getTitle())) / 2, 14, 0xFFFFFFFF, true);
 		Component hint = Component.translatable("loothub.quickedit.hint");
 		g.drawString(font, hint, (width - font.width(hint)) / 2, 26, LoothubScreen.FAINT, false);
@@ -224,6 +225,7 @@ public class QuickButtonsScreen extends Screen {
 		@Override
 		public void render(GuiGraphics g, int mx, int my, float delta) {
 			super.render(g, mx, my, delta);
+			de.loothub.client.MenuSkin.roundButtons(g, font, this);
 			g.drawString(font, getTitle(), (width - font.width(getTitle())) / 2, 12, 0xFFFFFFFF, true);
 			g.drawString(font, Component.translatable("loothub.quickedit.name"), nameBox.getX(), nameBox.getY() - 10, LoothubScreen.MUTED, false);
 			g.drawString(font, Component.translatable("loothub.quickedit.command"), cmdBox.getX(), cmdBox.getY() - 10, LoothubScreen.MUTED, false);

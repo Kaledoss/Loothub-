@@ -137,6 +137,7 @@ public class BackupScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float pt) {
 		super.render(g, mx, my, pt);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int w = Math.min(420, width - 20), x = (width - w) / 2;
 		g.drawCenteredString(font, title, width / 2, 14, 0xFFFFFFFF);
 		g.drawCenteredString(font, Component.translatable("loothub.backup.info"), width / 2, 27, 0xFFA0A0A0);

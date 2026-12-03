@@ -78,6 +78,7 @@ final class DuoScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		super.render(g, mouseX, mouseY, delta);
+		de.loothub.client.MenuSkin.roundButtons(g, font, this);
 		int cx = width / 2, cy = height / 2;
 		g.drawCenteredString(font, getTitle(), cx, cy - 50, 0xFFF2C14E);
 		int y = cy - 36;
