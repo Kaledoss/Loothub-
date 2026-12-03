@@ -95,6 +95,9 @@ public final class LootPauseMenu {
 				b -> client.setScreen(new de.loothub.client.friends.FriendsScreen())));
 		tiles.add(tile("Loothub", Component.translatable("loothub.pause.sub.menu").getString(),
 				net.minecraft.world.item.Items.NETHER_STAR, b -> client.setScreen(new de.loothub.client.jobs.JobHistoryScreen())));
+		tiles.add(tile(Component.translatable("loothub.tab.quests").getString(),
+				Component.translatable("loothub.pause.sub.extras").getString(), net.minecraft.world.item.Items.EXPERIENCE_BOTTLE,
+				b -> client.setScreen(new de.loothub.client.progress.ProgressScreen())));
 		tiles.add(tile(Component.translatable("loothub.tab.cosmetics").getString(),
 				Component.translatable("loothub.pause.sub.cosmetics").getString(), net.minecraft.world.item.Items.ARMOR_STAND,
 				b -> client.setScreen(new CosmeticsScreen())));
