@@ -916,6 +916,9 @@ public final class StatsTracker {
 			return; // dieser Mob wurde schon gezählt
 		}
 		String key = killKey(t);
+		if (de.loothub.client.jobs.WidgetConfig.get().notMobs.contains(key.substring("killed.".length()))) {
+			return; // als „kein Mob“ markiert (z. B. ein Pet): weder Kill noch Loot
+		}
 		StatsStore.add(key, 1);
 		RECENT_KILLS.addFirst(new Kill(key.substring("killed.".length()), System.currentTimeMillis(), t.x(), t.y(), t.z()));
 		while (RECENT_KILLS.size() > 24) {

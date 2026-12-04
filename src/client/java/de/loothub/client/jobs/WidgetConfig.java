@@ -65,6 +65,8 @@ public final class WidgetConfig {
 	public boolean durabilityNumbers = true;
 	/** Keine Splitter-Partikel beim Abbauen und Draufschlagen. */
 	public boolean noBreakParticles = false;
+	/** Keine Mobs, sondern z. B. Pets (Statistik-Schlüssel wie „~Baby Yoda“): werden nicht als Kill gezählt und ausgeblendet. */
+	public java.util.Set<String> notMobs = new java.util.HashSet<>(java.util.List.of("~Baby Yoda"));
 	/** Gedroppte Items liegen ruhig auf dem Boden statt zu schweben und sich zu drehen. */
 	public boolean flatItems = false;
 	/** Frisch gedroppte Items die ersten 2 Sekunden unsichtbar. */

@@ -169,6 +169,17 @@ public class StatsScreen extends LoothubScreen {
 		}
 		clearButton = addRenderableWidget(Button.builder(Component.translatable("loothub.stats.clear"), b -> onClear())
 				.bounds(cr - 130, y2, 130, 16).build());
+		if (category == Category.MOBS && (showHiddenMobs || !de.loothub.client.jobs.WidgetConfig.get().notMobs.isEmpty())) {
+			// als „kein Mob“ ausgeblendete (z. B. Pets) anzeigen, um sie per Rechtsklick wieder einzublenden
+			Component hl = Component.translatable(showHiddenMobs ? "loothub.stats.notmob.back" : "loothub.stats.notmob.show",
+					de.loothub.client.jobs.WidgetConfig.get().notMobs.size());
+			int hw = font.width(hl) + 12;
+			addRenderableWidget(Button.builder(hl, b -> {
+				showHiddenMobs = !showHiddenMobs;
+				scroll = 0;
+				rebuildWidgets();
+			}).bounds(cr - 130 - 4 - hw, y2, hw, 16).build());
+		}
 
 		tableX = cl;
 		tableY = y2 + 22;
@@ -278,6 +289,9 @@ public class StatsScreen extends LoothubScreen {
 		BLOCK, ITEM, MOB, PLANT
 	}
 
+	/** In der Mob-Liste statt der Mobs die als „kein Mob“ ausgeblendeten zeigen. */
+	private static boolean showHiddenMobs;
+
 	private List<Row> buildRows(String[] prefixes, Kind kind) {
 		int[] cols = new int[prefixes.length];
 		for (int i = 0; i < cols.length; i++) {
@@ -321,6 +335,9 @@ public class StatsScreen extends LoothubScreen {
 			if (kind == Kind.PLANT && !isPlantId(e.getKey())) {
 				continue;
 			}
+			if (kind == Kind.MOB && de.loothub.client.jobs.WidgetConfig.get().notMobs.contains(e.getKey()) != showHiddenMobs) {
+				continue; // als „kein Mob“ markiert (z. B. Pet) – nur in der Liste der ausgeblendeten
+			}
 			String name = name(e.getKey(), kind);
 			if (!q.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(q) && !e.getKey().contains(q.replace(' ', '_'))) {
 				continue;
@@ -348,10 +365,12 @@ public class StatsScreen extends LoothubScreen {
 
 	private long total(String prefix) {
 		boolean blocks = prefix.equals("mined.") || prefix.equals("placed.");
+		boolean mobs = prefix.equals("killed.") || prefix.equals("mobloot.");
 		long sum = 0;
 		for (Map.Entry<String, Long> e : sums.entrySet()) {
 			if (e.getKey().startsWith(prefix)
-					&& (!blocks || isRealBlock(e.getKey().substring(prefix.length())))) {
+					&& (!blocks || isRealBlock(e.getKey().substring(prefix.length())))
+					&& (!mobs || !de.loothub.client.jobs.WidgetConfig.get().notMobs.contains(e.getKey().substring(prefix.length())))) {
 				sum += e.getValue();
 			}
 		}
@@ -754,10 +773,10 @@ public class StatsScreen extends LoothubScreen {
 		}
 		g.disableScissor();
 		if (hoveredRow != null && category == Category.MOBS) {
-			List<net.minecraft.util.FormattedCharSequence> tip = lootTooltip(hoveredRow);
-			if (!tip.isEmpty()) {
-				g.setTooltipForNextFrame(font, tip, mx, my);
-			}
+			List<net.minecraft.util.FormattedCharSequence> tip = new ArrayList<>(lootTooltip(hoveredRow));
+			tip.add(Component.translatable(showHiddenMobs ? "loothub.stats.notmob.restore" : "loothub.stats.notmob.hint")
+					.withStyle(net.minecraft.ChatFormatting.DARK_GRAY).getVisualOrderText());
+			g.setTooltipForNextFrame(font, tip, mx, my);
 		}
 
 		int contentH = rows.size() * ROW_H;
@@ -822,6 +841,22 @@ public class StatsScreen extends LoothubScreen {
 				return true;
 			}
 			return false;
+		}
+		// Rechtsklick auf einen Mob: „ist kein Mob“ (z. B. ein Pet) ausblenden bzw. wieder einblenden
+		if (category == Category.MOBS && event.button() == 1 && event.x() >= tableX && event.x() < tableX + tableW) {
+			int top = tableY + 16;
+			int i = (int) ((event.y() - top + scroll) / ROW_H);
+			if (event.y() >= top && event.y() < tableY + tableH - 1 && i >= 0 && i < rows.size()) {
+				String id = rows.get(i).id();
+				java.util.Set<String> set = de.loothub.client.jobs.WidgetConfig.get().notMobs;
+				if (!set.remove(id)) {
+					set.add(id);
+				}
+				de.loothub.client.jobs.WidgetConfig.get().save();
+				seenVersion = -1;
+				refresh();
+				return true;
+			}
 		}
 		// Klick auf eine Spaltenüberschrift sortiert danach (nochmal klicken = umgekehrt)
 		if (category != Category.GENERAL && event.button() == 0
