@@ -19,6 +19,8 @@ uniform float far;
 uniform int isEyeInWater;
 uniform float nightVision;
 uniform float rainStrength;
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
 
 varying vec2 texcoord;
 
@@ -165,6 +167,25 @@ void main() {
 		}
 		// mit Nachtsicht etwas weiter sehen (gut ein Drittel), aber nicht glasklar
 		float clear = UNDERWATER_FOG * (1.0 - 0.35 * clamp(nightVision, 0.0, 1.0));
+#ifdef CAUSTICS
+		// Lichtmuster: zwei bewegte Wellenlinien-Netze auf allem, was man unter Wasser sieht (tagsüber, nah am stärksten)
+		if (depth < 1.0) {
+			vec4 vw2 = gbufferProjectionInverse * vec4(texcoord * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+			vec3 wp = mat3(gbufferModelViewInverse) * (vw2.xyz / vw2.w) + cameraPosition;
+			vec2 p = wp.xz * 0.9 + wp.y * 0.25;
+			float t = frameTimeCounter * 0.8;
+			float c = 0.0;
+			for (int i = 0; i < 2; i++) {
+				vec2 q = p * (1.0 + float(i) * 0.7) + vec2(float(i) * 3.1, float(i) * 1.7);
+				q += vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t * 0.9)) * 0.6;
+				float v = abs(sin(q.x * 1.7 + sin(q.y * 1.1 + t * 0.7)) + sin(q.y * 1.9 + sin(q.x * 1.3 - t * 0.6)));
+				c += pow(clamp(1.0 - v * 0.6, 0.0, 1.0), 6.0);
+			}
+			float day = smoothstep(-0.05, 0.25, dot(normalize(sunPosition), normalize(upPosition))) * (1.0 - rainStrength * 0.7);
+			float near = exp(-dist * 0.06);
+			color *= 1.0 + c * 0.55 * day * near * vec3(0.85, 1.0, 0.95);
+		}
+#endif
 		vec3 absorb = exp(-dist * vec3(0.10, 0.04, 0.025) * clear);
 		float murk = 1.0 - exp(-dist * 0.05 * clear);
 		color = mix(color * absorb, wc, murk);

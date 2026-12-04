@@ -58,7 +58,10 @@ public final class LootPauseMenu {
 	}
 
 	/** Ein Platz im Menü: echter Knopf darunter (für Klicks und Tastatur), gezeichnet wird er vom {@link Skin}. */
-	private record Slot(AbstractWidget button, int kind, String title, String sub, net.minecraft.world.item.Item icon) {
+	private record Slot(AbstractWidget button, int kind, String title, String sub, net.minecraft.world.item.Item icon, int badge) {
+		Slot(AbstractWidget button, int kind, String title, String sub, net.minecraft.world.item.Item icon) {
+			this(button, kind, title, sub, icon, 0);
+		}
 	}
 
 	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3;
@@ -106,9 +109,12 @@ public final class LootPauseMenu {
 		// Kacheln (Lootlauncher)
 		List<Slot> tiles = new ArrayList<>();
 		int online = de.loothub.client.friends.Friends.onlineCount();
-		tiles.add(tile(Component.translatable("loothub.pause.friends").getString(),
+		Slot friendsTile = tile(Component.translatable("loothub.pause.friends").getString(),
 				Component.translatable("loothub.pause.sub.friends", online).getString(), net.minecraft.world.item.Items.CAKE,
-				b -> LoothubScreen.openFrom(screen, new de.loothub.client.friends.FriendsScreen())));
+				b -> LoothubScreen.openFrom(screen, new de.loothub.client.friends.FriendsScreen()));
+		// ungelesene Freundes-Neuigkeiten als roter Zähler auf der Kachel
+		tiles.add(new Slot(friendsTile.button(), TILE, friendsTile.title(), friendsTile.sub(), friendsTile.icon(),
+				de.loothub.client.friends.Friends.unread()));
 		tiles.add(tile("Loothub", Component.translatable("loothub.pause.sub.menu").getString(),
 				net.minecraft.world.item.Items.NETHER_STAR, b -> LoothubScreen.openFrom(screen, new de.loothub.client.jobs.JobHistoryScreen())));
 		tiles.add(tile(Component.translatable("loothub.tab.quests").getString(),
@@ -285,6 +291,12 @@ public final class LootPauseMenu {
 						int ty = roomy ? by + bh - 21 : by + (bh - 18) / 2;
 						g.drawString(font, fit(font, s.title(), bw - (tx - bx) - 4), tx, ty, text, false);
 						g.drawString(font, fit(font, s.sub(), bw - (tx - bx) - 4), tx, ty + 10, muted, false);
+						if (s.badge() > 0) {
+							String n = s.badge() > 99 ? "99+" : Integer.toString(s.badge());
+							int nw = Math.max(11, font.width(n) + 6);
+							MenuSkin.round(g, bx + bw - nw - 3, by + 3, nw, 11, 0xFFE23B3B);
+							g.drawString(font, n, bx + bw - 3 - nw + (nw - font.width(n)) / 2, by + 5, 0xFFFFFFFF, false);
+						}
 					}
 					default -> {
 						MenuSkin.round(g, bx, by, bw, bh, hover ? cardHover : side);
@@ -297,12 +309,17 @@ public final class LootPauseMenu {
 			Minecraft mc = Minecraft.getInstance();
 			int hy = y + pad;
 			MenuSkin.round(g, cx, hy, cw, headH, side);
-			g.fill(cx + 6, hy + 6, cx + 24, hy + 24, accent);
-			String initial = mc.getUser().getName().isEmpty() ? "?" : mc.getUser().getName().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
-			g.drawString(font, initial, cx + 15 - font.width(initial) / 2, hy + 11, 0xFFFFFFFF, false);
+			g.fill(cx + 5, hy + 5, cx + 25, hy + 25, accent); // Rahmen um den Kopf
+			if (mc.player != null) {
+				net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g, mc.player.getSkin(), cx + 6, hy + 6, 18);
+			}
 			String welcome = Component.translatable("loothub.pause.welcome", mc.getUser().getName()).getString();
 			g.drawString(font, fit(font, welcome, cw - 36), cx + 30, hy + 6, text, false);
-			String quest = de.loothub.client.progress.Progress.questLine();
+			if (System.currentTimeMillis() - questAt > 1000) {
+				questAt = System.currentTimeMillis();
+				questCache = de.loothub.client.progress.Progress.questLine();
+			}
+			String quest = questCache;
 			String line = quest != null ? Component.translatable("loothub.pause.quest", quest).getString()
 					: "Lootlauncher " + Lootlauncher.version();
 			g.drawString(font, fit(font, line, cw - 36), cx + 30, hy + 17, muted, false);
@@ -349,8 +366,22 @@ public final class LootPauseMenu {
 			return font.width(s) <= max ? s : font.plainSubstrByWidth(s, Math.max(0, max - font.width("…"))) + "…";
 		}
 
-		/** Heute: {Spielzeit in Minuten, Job-Verdienst, Job-XP}. */
+		private static String questCache;
+		private static long questAt;
+		private static long[] todayCache;
+		private static long todayAt;
+
+		/** Heute: {Spielzeit in Minuten, Job-Verdienst, Job-XP} – höchstens einmal pro Sekunde neu gerechnet. */
 		private static long[] today() {
+			long now = System.currentTimeMillis();
+			if (todayCache == null || now - todayAt > 1000) {
+				todayAt = now;
+				todayCache = computeToday();
+			}
+			return todayCache;
+		}
+
+		private static long[] computeToday() {
 			long playMin = de.loothub.client.stats.StatsStore.sum(de.loothub.client.stats.StatsStore.Range.TODAY)
 					.getOrDefault("general.active_time", 0L) / 60_000L;
 			long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -364,7 +395,19 @@ public final class LootPauseMenu {
 			return new long[]{playMin, (long) Math.max(0, money), (long) Math.max(0, xp)};
 		}
 
+		private static String footerCache;
+		private static long footerAt;
+
 		private static String footer() {
+			long now = System.currentTimeMillis();
+			if (footerCache == null || now - footerAt > 1000) {
+				footerAt = now;
+				footerCache = computeFooter();
+			}
+			return footerCache;
+		}
+
+		private static String computeFooter() {
 			Minecraft mc = Minecraft.getInstance();
 			List<String> parts = new ArrayList<>();
 			String srv = de.loothub.client.util.OpsuchtServer.current();

@@ -112,3 +112,5 @@ option.HORIZON_HAZE=Heller Horizont
 option.HORIZON_HAZE.comment=Heller, leicht dunstiger Streifen am Horizont (nur tagsüber).
 option.WATER_SSR=Wasser: Umgebung spiegeln
 option.WATER_SSR.comment=Wasser spiegelt neben dem Himmel auch Landschaft, Bäume und Spieler. Kostet etwas Leistung.
+option.CAUSTICS=Unter Wasser: Lichtmuster
+option.CAUSTICS.comment=Flimmernde Lichtmuster auf Boden und W\u00e4nden, wenn man unter Wasser ist (tags\u00fcber).

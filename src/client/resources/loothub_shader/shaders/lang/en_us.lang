@@ -110,3 +110,5 @@ option.HORIZON_HAZE=Bright horizon
 option.HORIZON_HAZE.comment=Bright, slightly hazy band at the horizon (daytime only).
 option.WATER_SSR=Water: reflect surroundings
 option.WATER_SSR.comment=Water reflects terrain, trees and players as well as the sky. Costs some performance.
+option.CAUSTICS=Underwater: caustics
+option.CAUSTICS.comment=Shimmering light patterns on the floor and walls while underwater (daytime).
