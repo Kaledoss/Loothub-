@@ -112,3 +112,7 @@ option.WATER_SSR=Water: reflect surroundings
 option.WATER_SSR.comment=Water reflects terrain, trees and players as well as the sky. Costs some performance.
 option.CAUSTICS=Underwater: caustics
 option.CAUSTICS.comment=Shimmering light patterns on the floor and walls while underwater (daytime).
+option.PUDDLES=Puddles after rain
+option.PUDDLES.comment=After rain, open ground looks wet and reflects the sky in places.
+option.ORE_GLOW=Glowing ores
+option.ORE_GLOW.comment=The colored bits in ores glow slightly. Visible surfaces only \u2013 nothing shows through walls.

@@ -10,6 +10,7 @@ uniform vec3 fogColor;
 uniform float fogStart;
 uniform float fogEnd;
 uniform float rainStrength;
+uniform float wetness;
 uniform int isEyeInWater;
 uniform float far;
 uniform vec3 sunPosition;
@@ -53,6 +54,7 @@ varying vec3 viewPos;
 varying vec3 worldPos;
 varying float isWater;
 varying float isIce;
+varying float isOre;
 varying vec4 spriteBox;
 #endif
 
@@ -194,6 +196,8 @@ void main() {
 	float core = smoothstep(0.18, 0.5, luma(color.rgb));
 	color.rgb *= core;
 #endif
+	vec3 albedo = color.rgb; // Texturfarbe vor dem Licht (fuer leuchtende Erze)
+	float glowMask = emissive;
 	float lit = 0.0;
 #ifdef LIT
 #ifdef SHADED
@@ -305,6 +309,37 @@ void main() {
 #endif
 #endif
 
+#if defined SURFACE && !defined WATER
+	if (isOre > 0.5 && ORE_GLOW > 0.0) {
+		// nur die farbigen Erzstuecke (kraeftige Farbe), nicht der graue Stein drumherum
+		float mx = max(albedo.r, max(albedo.g, albedo.b)), mn = min(albedo.r, min(albedo.g, albedo.b));
+		float sat = mx > 0.01 ? (mx - mn) / mx : 0.0;
+		float g = smoothstep(0.22, 0.48, sat) * ORE_GLOW;
+		color.rgb = max(color.rgb, albedo * g * 0.85);
+		glowMask = max(glowMask, g * 0.6);
+	}
+#endif
+#if defined SURFACE && !defined WATER && defined PUDDLES
+	if (wetness > 0.01 && isEyeInWater == 0) {
+		// nach Regen: offene, nach oben zeigende Flaechen werden dunkler und glaenzen, in Mulden mit Spiegelung
+		vec3 nW = mat3(gbufferModelViewInverse) * normalize(normalView);
+		float skyOpen = smoothstep(0.85, 0.95, lmcoord.y);
+		float up = smoothstep(0.85, 0.98, nW.y);
+		vec2 q = worldPos.xz * 0.35;
+		float nse = sin(q.x * 1.7 + sin(q.y * 0.9)) * sin(q.y * 1.3 + sin(q.x * 1.1)) * 0.5 + 0.5;
+		float puddle = smoothstep(0.55, 0.75, nse) * up;
+		float wet = wetness * skyOpen * up;
+		if (wet > 0.001) {
+			vec3 v = normalize(viewPos);
+			vec3 n = normalize(normalView);
+			float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(-v, n), 0.0, 1.0), 5.0);
+			float day = smoothstep(-0.05, 0.2, sunHeight());
+			vec3 refl = mix(fogColor, skyColor, 0.6) * (0.35 + 0.65 * day);
+			color.rgb *= 1.0 - 0.25 * wet; // nasser Boden ist dunkler
+			color.rgb = mix(color.rgb, refl, clamp(fresnel * (0.25 + 0.75 * puddle) * wet, 0.0, 0.8));
+		}
+	}
+#endif
 #if defined SURFACE && defined ICE_FX
 	if (isIce > 0.5 && isEyeInWater == 0) {
 		// Eis: kuehl und klar, spiegelt den Himmel, glaenzt in der Sonne, einzelne Kristalle funkeln
@@ -358,7 +393,7 @@ void main() {
 #elif defined ALWAYS_GLOW
 	gl_FragData[1] = vec4(1.0, 0.0, 0.0, 1.0);
 #else
-	gl_FragData[1] = vec4(emissive, 0.0, 0.0, 1.0);
+	gl_FragData[1] = vec4(glowMask, 0.0, 0.0, 1.0);
 #endif
 #elif defined WATER
 	/* RENDERTARGETS: 0,2 */

@@ -114,3 +114,7 @@ option.WATER_SSR=Wasser: Umgebung spiegeln
 option.WATER_SSR.comment=Wasser spiegelt neben dem Himmel auch Landschaft, Bäume und Spieler. Kostet etwas Leistung.
 option.CAUSTICS=Unter Wasser: Lichtmuster
 option.CAUSTICS.comment=Flimmernde Lichtmuster auf Boden und W\u00e4nden, wenn man unter Wasser ist (tags\u00fcber).
+option.PUDDLES=Pf\u00fctzen nach Regen
+option.PUDDLES.comment=Nach Regen gl\u00e4nzen offene B\u00f6den nass und spiegeln stellenweise den Himmel.
+option.ORE_GLOW=Erze leuchten
+option.ORE_GLOW.comment=Die farbigen St\u00fccke in Erzen leuchten leicht. Nur sichtbare Fl\u00e4chen \u2013 man sieht nichts durch W\u00e4nde.

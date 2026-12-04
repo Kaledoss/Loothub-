@@ -59,6 +59,12 @@ public class ProgressScreen extends LoothubScreen {
 		super(Page.QUESTS);
 	}
 
+	/** Loothub Extras gleich mit dem Reiter „Quests“ öffnen. */
+	public static ProgressScreen quests() {
+		tab = Tab.QUESTS;
+		return new ProgressScreen();
+	}
+
 	/** Loothub Extras gleich mit dem Reiter „Erfolge“ öffnen. */
 	public static ProgressScreen achievements() {
 		tab = Tab.ACH;

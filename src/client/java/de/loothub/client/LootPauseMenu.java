@@ -64,7 +64,7 @@ public final class LootPauseMenu {
 		}
 	}
 
-	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3;
+	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3, QUEST = 4;
 
 	private static void layout(Minecraft client, Screen screen, int w, int h) {
 		List<AbstractWidget> widgets = Screens.getButtons(screen);
@@ -197,6 +197,13 @@ public final class LootPauseMenu {
 			widgets.add(t.button());
 			all.add(t);
 		}
+		// Quest-Zeile im Kopf: Klick öffnet die Quests
+		Button questBtn = Button.builder(Component.translatable("loothub.lh.tab.quests"),
+				b -> LoothubScreen.openFrom(screen, de.loothub.client.progress.ProgressScreen.quests())).build();
+		place(questBtn, cx + 28, py + pad + 15, cw - 32, 11);
+		questBtn.active = de.loothub.client.progress.Progress.questLine() != null;
+		widgets.add(questBtn);
+		all.add(new Slot(questBtn, QUEST, "", "", null));
 		// Zeichnung über allem (die echten Knöpfe liegen darunter und bekommen die Klicks)
 		widgets.add(new Skin(px, py, pw, ph, leftW, rightW, cx, cw, headH, all));
 	}
@@ -298,6 +305,9 @@ public final class LootPauseMenu {
 							g.drawString(font, n, bx + bw - 3 - nw + (nw - font.width(n)) / 2, by + 5, 0xFFFFFFFF, false);
 						}
 					}
+					case QUEST -> {
+						questHover = hover && b.active; // wird im Kopf gezeichnet
+					}
 					default -> {
 						MenuSkin.round(g, bx, by, bw, bh, hover ? cardHover : side);
 						String t = fit(font, s.title(), bw - 6);
@@ -322,7 +332,11 @@ public final class LootPauseMenu {
 			String quest = questCache;
 			String line = quest != null ? Component.translatable("loothub.pause.quest", quest).getString()
 					: "Lootlauncher " + Lootlauncher.version();
-			g.drawString(font, fit(font, line, cw - 36), cx + 30, hy + 17, muted, false);
+			String shown = fit(font, line, cw - 36);
+			g.drawString(font, shown, cx + 30, hy + 17, questHover ? text : muted, false);
+			if (questHover) {
+				g.fill(cx + 30, hy + 26, cx + 30 + font.width(shown), hy + 27, accent); // anklickbar: öffnet die Quests
+			}
 			// rechts: Charakter und Werte von heute
 			if (rightW > 0) {
 				int rx = x + w - 4 - rightW;
@@ -366,6 +380,7 @@ public final class LootPauseMenu {
 			return font.width(s) <= max ? s : font.plainSubstrByWidth(s, Math.max(0, max - font.width("…"))) + "…";
 		}
 
+		private boolean questHover;
 		private static String questCache;
 		private static long questAt;
 		private static long[] todayCache;
