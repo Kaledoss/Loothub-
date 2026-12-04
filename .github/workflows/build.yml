@@ -15,11 +15,11 @@ jobs:
         run: ./gradlew genSources --no-daemon 2>&1 | tail -40 || true
       - name: dump
         run: |
-          J=$(find ~/.gradle -name "*minecraft*sources*.jar" | grep -i merged | head -1); [ -z "$J" ] && J=$(find ~/.gradle -name "*sources*.jar" | grep -i minecraft | head -1)
+          find ~/.gradle . -name "*sources.jar" 2>/dev/null | grep -i minecraft | head; J=$(find ~/.gradle . -name "*sources.jar" 2>/dev/null | grep -i "minecraft" | grep -i "clientonly\|client" | head -1)
           echo "JAR=$J"
-          mkdir s && cd s && unzip -q "$J" 'net/minecraft/client/renderer/entity/ItemEntityRenderer.java' 'net/minecraft/client/multiplayer/ClientLevel.java' 'net/minecraft/client/particle/ParticleEngine.java' 'net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java' 'net/minecraft/client/renderer/entity/EntityRenderer.java' || true
+          mkdir s && cd s && for j in $(find ~/.gradle .. -name "*sources.jar" 2>/dev/null | grep -i minecraft); do unzip -qo "$j" 'net/minecraft/client/renderer/entity/*.java' 'net/minecraft/client/multiplayer/ClientLevel.java' 'net/minecraft/client/particle/ParticleEngine.java' 'net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java' 'net/minecraft/world/entity/item/ItemEntity.java' 2>/dev/null || true; done; true || unzip -q "$J" 'net/minecraft/client/renderer/entity/ItemEntityRenderer.java' 'net/minecraft/client/multiplayer/ClientLevel.java' 'net/minecraft/client/particle/ParticleEngine.java' 'net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java' 'net/minecraft/client/renderer/entity/EntityRenderer.java' || true
           echo "=====IER"; cat net/minecraft/client/renderer/entity/ItemEntityRenderer.java
           echo "=====STATE"; cat net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java
           echo "=====CL"; grep -n "Destroy\|Breaking\|crack\|destroy" net/minecraft/client/multiplayer/ClientLevel.java
           echo "=====PE"; grep -n "public void destroy\|public void crack\|void destroy\|void crack" net/minecraft/client/particle/ParticleEngine.java
-          echo "=====ER"; grep -n "shouldRender" net/minecraft/client/renderer/entity/EntityRenderer.java
+          echo "=====ER"; grep -n "shouldRender" net/minecraft/client/renderer/entity/EntityRenderer.java; echo "=====IE"; grep -n "getSpin\|bobOffset\|public float bob" net/minecraft/world/entity/item/ItemEntity.java
