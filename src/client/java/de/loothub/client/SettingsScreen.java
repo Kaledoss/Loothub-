@@ -124,6 +124,8 @@ public class SettingsScreen extends LoothubScreen {
 
 	public SettingsScreen() {
 		super(Page.SETTINGS);
+		home = true; // beim Öffnen immer die Übersicht
+		scroll = 0;
 	}
 
 	@Override
