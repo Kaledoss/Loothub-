@@ -63,6 +63,10 @@ public final class WidgetConfig {
 	public java.util.List<String> chatFilterWords = new java.util.ArrayList<>();
 	/** Haltbarkeit als Zahl im Slot. */
 	public boolean durabilityNumbers = true;
+	/** Keine Splitter-Partikel beim Abbauen und Draufschlagen. */
+	public boolean noBreakParticles = false;
+	/** Gedroppte Items liegen ruhig auf dem Boden statt zu schweben und sich zu drehen. */
+	public boolean flatItems = false;
 	/** Wegwerf-Schutz: wertvolle Items erst beim zweiten Q (bzw. zweiten Wurf) fallen lassen. */
 	public boolean dropProtection = true;
 	/** Warnung, wenn ein Item neben einem liegt, aber wegen vollem Inventar nicht aufgesammelt wird. */
@@ -472,6 +476,8 @@ public final class WidgetConfig {
 		chatFilter = false;
 		customChat = false;
 		durabilityNumbers = false;
+		noBreakParticles = false;
+		flatItems = false;
 		dropProtection = false;
 		pickupWarning = false;
 		foodHud = false;

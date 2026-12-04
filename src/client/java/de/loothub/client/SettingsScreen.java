@@ -612,6 +612,10 @@ public class SettingsScreen extends LoothubScreen {
 							() -> c.dropProtection, v -> c.dropProtection = v);
 					y = card(y, 40, "loothub.settings.pickup_warning", "loothub.settings.pickup_warning.tooltip",
 							() -> c.pickupWarning, v -> c.pickupWarning = v);
+					y = card(y, 40, "loothub.settings.no_break_particles", "loothub.settings.no_break_particles.tooltip",
+							() -> c.noBreakParticles, v -> c.noBreakParticles = v);
+					y = card(y, 40, "loothub.settings.flat_items", "loothub.settings.flat_items.tooltip",
+							() -> c.flatItems, v -> c.flatItems = v);
 				}
 				y = section(y, INV_SUBS[2]);
 				{

@@ -6,6 +6,8 @@
 		"WindowTitleMixin",
 		"WindowSetTitleMixin",
 		"BossBarMoveMixin",
+		"BreakParticlesMixin",
+		"FlatItemsMixin",
 		"SidebarMoveMixin",
 		"ItemDisplayAccessor",
 		"SlotAccessor",
