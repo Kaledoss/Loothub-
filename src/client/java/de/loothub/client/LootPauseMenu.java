@@ -64,7 +64,14 @@ public final class LootPauseMenu {
 		}
 	}
 
-	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3, QUEST = 4;
+	private static final int GAME = 0, DANGER = 1, TILE = 2, SMALL = 3, QUEST = 4, GROUP = 5, CHIP = 6;
+
+	/** OPSUCHT-Server-Schnellwahl: Gruppe, Befehlsanfang, Anzahl. */
+	private static final String[][] SERVERS = {{"CB", "cb", "6"}, {"Farmwelt", "farm-", "12"}, {"Nether", "nether-", "2"},
+			{"End", "end-", "2"}};
+	/** Aufgeklappte Gruppe der Schnellwahl (-1 = keine); bleibt nur beim Neuaufbau durch einen Klick erhalten. */
+	private static int openGroup = -1;
+	private static boolean rebuilding;
 
 	private static void layout(Minecraft client, Screen screen, int w, int h) {
 		List<AbstractWidget> widgets = Screens.getButtons(screen);
@@ -181,6 +188,46 @@ public final class LootPauseMenu {
 		int headH = 30;
 		int smallY = small.isEmpty() ? py + ph - pad + 6 : py + ph - pad - 18; // ohne Leiste reichen die Kacheln bis unten
 		int tilesTop = py + pad + headH + 6;
+		if (!rebuilding) {
+			openGroup = -1;
+		}
+		rebuilding = false;
+		List<Slot> chips = new ArrayList<>();
+		if (opsucht) {
+			// Server-Schnellwahl: vier Gruppen; ein Klick klappt die Nummern auf, eine Nummer schickt „/server …“
+			String cur = de.loothub.client.util.OpsuchtServer.current().toLowerCase(java.util.Locale.ROOT);
+			int gw = (cw - 3 * 4) / 4;
+			for (int gi = 0; gi < SERVERS.length; gi++) {
+				final int idx = gi;
+				String[] grp = SERVERS[gi];
+				boolean here = cur.contains(grp[0].toLowerCase(java.util.Locale.ROOT)) || grp[1].equals("cb") && cur.matches(".*\\bcb\\s*\\d.*");
+				Button gb = Button.builder(Component.literal(grp[0] + " ▾"), b -> {
+					openGroup = openGroup == idx ? -1 : idx;
+					rebuilding = true;
+					client.setScreen(screen);
+				}).build();
+				place(gb, cx + gi * (gw + 4), tilesTop, gw, 16);
+				widgets.add(gb);
+				all.add(new Slot(gb, GROUP, grp[0] + " ▾", here ? "here" : (openGroup == gi ? "open" : ""), null));
+			}
+			if (openGroup >= 0) {
+				String[] grp = SERVERS[openGroup];
+				int n = Integer.parseInt(grp[2]);
+				int perRow = 6, chw = (cw - (perRow - 1) * 4) / perRow;
+				for (int k = 1; k <= n; k++) {
+					String cmd = "server " + grp[1] + k;
+					Button cb = Button.builder(Component.literal(Integer.toString(k)), b -> {
+						client.setScreen(null);
+						if (client.player != null) {
+							client.player.connection.sendCommand(cmd); // nur auf deinen Klick
+						}
+					}).build();
+					place(cb, cx + ((k - 1) % perRow) * (chw + 4), tilesTop + 20 + ((k - 1) / perRow) * 20, chw, 16);
+					chips.add(new Slot(cb, CHIP, Integer.toString(k), grp[0], null));
+				}
+			}
+			tilesTop += 22;
+		}
 		int cols = 3, rows = (tiles.size() + cols - 1) / cols;
 		int tw = (cw - (cols - 1) * 6) / cols;
 		int th = Math.max(26, (smallY - 6 - tilesTop - (rows - 1) * 6) / rows);
@@ -197,6 +244,18 @@ public final class LootPauseMenu {
 			widgets.add(t.button());
 			all.add(t);
 		}
+		if (!chips.isEmpty()) {
+			// aufgeklappte Nummern liegen über den Kacheln: die darunter solange nicht anklickbar
+			for (Slot t : all) {
+				if (t.kind() == TILE || t.kind() == SMALL) {
+					t.button().active = false;
+				}
+			}
+			// echte Knöpfe der Nummern VOR den Kacheln einreihen, damit sie den Klick bekommen
+			for (Slot c : chips) {
+				widgets.add(0, c.button());
+			}
+		}
 		// Quest-Zeile im Kopf: Klick öffnet die Quests
 		Button questBtn = Button.builder(Component.translatable("loothub.lh.tab.quests"),
 				b -> LoothubScreen.openFrom(screen, de.loothub.client.progress.ProgressScreen.quests())).build();
@@ -205,6 +264,7 @@ public final class LootPauseMenu {
 		widgets.add(questBtn);
 		all.add(new Slot(questBtn, QUEST, "", "", null));
 		// Zeichnung über allem (die echten Knöpfe liegen darunter und bekommen die Klicks)
+		all.addAll(chips); // zuletzt gezeichnet = obenauf
 		widgets.add(new Skin(px, py, pw, ph, leftW, rightW, cx, cw, headH, all));
 	}
 
@@ -273,6 +333,7 @@ public final class LootPauseMenu {
 				foot = font.plainSubstrByWidth(foot, leftW - 14) + "…";
 			}
 			g.drawString(font, foot, x + pad, y + h - pad - 9, muted, false);
+			boolean chipPanel = false;
 			for (Slot s : slots) {
 				AbstractWidget b = s.button();
 				int bx = b.getX(), by = b.getY(), bw = b.getWidth(), bh = b.getHeight();
@@ -304,6 +365,32 @@ public final class LootPauseMenu {
 							MenuSkin.round(g, bx + bw - nw - 3, by + 3, nw, 11, 0xFFE23B3B);
 							g.drawString(font, n, bx + bw - 3 - nw + (nw - font.width(n)) / 2, by + 5, 0xFFFFFFFF, false);
 						}
+					}
+					case GROUP -> {
+						boolean here = s.sub().equals("here"), isOpen = s.sub().equals("open");
+						MenuSkin.round(g, bx, by, bw, bh, here ? accent : hover || isOpen ? cardHover : card);
+						String t = fit(font, s.title(), bw - 6);
+						g.drawString(font, t, bx + (bw - font.width(t)) / 2, by + (bh - 8) / 2, here ? 0xFF04203F : text, false);
+					}
+					case CHIP -> {
+						if (!chipPanel) {
+							chipPanel = true;
+							int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, maxX = 0, maxY = 0;
+							for (Slot c : slots) {
+								if (c.kind() == CHIP) {
+									minX = Math.min(minX, c.button().getX());
+									minY = Math.min(minY, c.button().getY());
+									maxX = Math.max(maxX, c.button().getX() + c.button().getWidth());
+									maxY = Math.max(maxY, c.button().getY() + c.button().getHeight());
+								}
+							}
+							MenuSkin.round(g, minX - 5, minY - 5, maxX - minX + 10, maxY - minY + 10, accent);
+							MenuSkin.round(g, minX - 4, minY - 4, maxX - minX + 8, maxY - minY + 8, side);
+						}
+						MenuSkin.round(g, bx, by, bw, bh, hover ? accent : card);
+						String t = s.sub() + " " + s.title();
+						t = font.width(t) <= bw - 4 ? t : s.title();
+						g.drawString(font, t, bx + (bw - font.width(t)) / 2, by + (bh - 8) / 2, hover ? 0xFF04203F : text, false);
 					}
 					case QUEST -> {
 						questHover = hover && b.active; // wird im Kopf gezeichnet
