@@ -1,167 +1,25 @@
-# Baut Loothub+ bei jedem Push und stellt die fertige Mod bereit:
-#  - als Release "Neueste Version" (Tab "Releases" im Repository) – direkt herunterladbar
-#  - zusätzlich als Artefakt im jeweiligen Actions-Lauf
 name: build
 on:
   push:
-    branches: ['**']  # Versions-Tags (v1.1.0 …) lösen keinen Build aus
-    # Nur der Server (Worker) geändert: keine neue Mod-Version bauen und veröffentlichen
-    paths-ignore:
-      - 'tools/cosmetics-worker.js'
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
+    branches: ['src-dump']
 jobs:
-  build:
+  dump:
     runs-on: ubuntu-24.04
     steps:
-      - name: Repository auschecken
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
-          fetch-depth: 0  # ganze Historie, damit die Änderungsliste seit dem letzten Release erstellt werden kann
-      - name: Gradle-Wrapper prüfen
-        uses: gradle/actions/wrapper-validation@v6
-      - name: JDK einrichten
-        uses: actions/setup-java@v5
-        with:
-          java-version: '25'  # Loom braucht Java 25 zum Bauen; die Mod selbst zielt weiter auf Java 21
+          java-version: '25'
           distribution: 'temurin'
-      - name: Ludo-Kugelsymbole übernehmen (einmalig)
-        if: hashFiles('tools/ludo_orbs.txt') != '' && github.ref == 'refs/heads/main'
+      - name: genSources
+        run: ./gradlew genSources --no-daemon -q || ./gradlew genSources --no-daemon -q
+      - name: dump
         run: |
-          pip install --quiet pillow
-          python3 tools/fetch_ludo_orbs.py tools/ludo_orbs.txt src/main/resources/assets/loothub/textures/gui
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git rm -q tools/ludo_orbs.txt
-          git add src/main/resources/assets/loothub/textures/gui/orb_*.png
-          git commit -q -m "Eigene Kugelsymbole (Ludo) als Texturen gespeichert [skip ci]"
-          git push origin HEAD:main
-      - name: Ludo-Flügel übernehmen (einmalig)
-        if: hashFiles('tools/ludo_wings.txt') != '' && github.ref == 'refs/heads/main'
-        run: |
-          pip install --quiet pillow
-          python3 tools/fetch_ludo_wings.py tools/ludo_wings.txt src/main/resources/assets/loothub/textures/entity
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git rm -q tools/ludo_wings.txt
-          git add src/main/resources/assets/loothub/textures/entity/wing_*.png
-          git commit -q -m "Flügel-Texturen (Ludo) gespeichert [skip ci]"
-          git push origin HEAD:main
-      - name: Ludo-GUI-Bilder übernehmen (einmalig)
-        if: hashFiles('tools/ludo_gui.txt') != '' && github.ref == 'refs/heads/main'
-        run: |
-          pip install --quiet pillow
-          python3 tools/fetch_ludo_gui.py tools/ludo_gui.txt src/main/resources/assets/loothub/textures/gui
-          git config user.name "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git rm -q tools/ludo_gui.txt
-          git add src/main/resources/assets/loothub/textures/gui/*.png
-          git commit -q -m "GUI-Bilder (Ludo) gespeichert [skip ci]"
-          git push origin HEAD:main
-      - name: Gradle-Wrapper ausführbar machen
-        run: chmod +x ./gradlew
-      - name: Version bestimmen
-        id: ver
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # Offizielle Versionen zählen lückenlos weiter: letzte veröffentlichte Version + 1 (1.0.74 → 1.0.75).
-        # Testversionen (Zweig „test“) zählen getrennt: 1.0.75-test.1, 1.0.75-test.2 … – sie verbrauchen keine
-        # offizielle Nummer, und die Update-Funktion stuft sie unter der fertigen 1.0.75 ein.
-        run: |
-          LAST=$(gh api "repos/${{ github.repository }}/releases/tags/latest" -q .name 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
-          [ -n "$LAST" ] || LAST="1.0.${{ github.run_number }}"
-          NEXT="${LAST%.*}.$(( ${LAST##*.} + 1 ))"
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            VERSION="$NEXT"
-            # Sprung auf eine neue Reihe (z. B. 1.1.0): .github/release-version, gilt nur, wenn sie höher ist
-            if [ -f .github/release-version ]; then
-              WANT=$(tr -d ' \r\n' < .github/release-version)
-              if [ -n "$WANT" ] && [ "$WANT" != "$NEXT" ] && [ "$(printf '%s\n%s\n' "$NEXT" "$WANT" | sort -V | tail -1)" = "$WANT" ]; then VERSION="$WANT"; fi
-            fi
-          elif [ "${{ github.ref }}" = "refs/heads/test" ]; then
-            # Optional eigene Testreihe: .github/test-base (z. B. 1.0.82), gilt nur, wenn sie höher ist
-            if [ -f .github/test-base ]; then
-              BASE=$(tr -d ' \r\n' < .github/test-base)
-              if [ -n "$BASE" ] && [ "$(printf '%s\n%s\n' "$NEXT" "$BASE" | sort -V | tail -1)" = "$BASE" ]; then NEXT="$BASE"; fi
-            fi
-            PREV=$(gh api "repos/${{ github.repository }}/releases/tags/test-build" -q .name 2>/dev/null | grep -oE "$NEXT-test\.[0-9]+" | grep -oE '[0-9]+$' || true)
-            VERSION="$NEXT-test.$(( ${PREV:-0} + 1 ))"
-          else
-            VERSION="$NEXT-dev.${{ github.run_number }}"
-          fi
-          echo "Version: $VERSION"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Bauen
-        run: ./gradlew build --stacktrace -Pversion=${{ steps.ver.outputs.version }}
-      - name: Mod-Datei bereitstellen (ohne -sources)
-        run: |
-          mkdir -p dist
-          find build/libs -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
-          ls -l dist
-      - name: Als Artefakt hochladen
-        uses: actions/upload-artifact@v7
-        with:
-          name: Loothub-Mod
-          path: dist/
-      - name: Testversion bereitstellen (Zweig „test“, als Vorabversion – die Update-Funktion sieht sie nicht)
-        if: github.ref == 'refs/heads/test'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build dist/*.jar --prerelease \
-            --title "Testversion ${{ steps.ver.outputs.version }}" \
-            --notes "Nur zum Testen – nicht über die Update-Funktion verteilt." \
-            --target "$GITHUB_SHA"
-          # Zusätzlich als eigene Testversion v<Version> für die Versionsauswahl im Lootlauncher (die letzten 2 bleiben)
-          V="${{ steps.ver.outputs.version }}"
-          gh release create "v$V" dist/*.jar --prerelease --latest=false \
-            --title "Loothub+ $V (Test)" \
-            --notes "Testversion – im Lootlauncher unter Einstellungen → Loothub+ → Version wählbar." \
-            --target "$GITHUB_SHA" || true
-          gh api "repos/${{ github.repository }}/releases?per_page=100" \
-            -q '[.[] | select(.prerelease and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-test\\.[0-9]+$")))] | .[].tag_name' \
-            | sort -V -r | tail -n +3 | while read -r T; do gh release delete "$T" --yes || true; done
-      - name: Release "Neueste Version" aktualisieren
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Änderungen seit dem vorigen Release (Commit-Überschriften) – die Mod zeigt sie im Chat an
-          OLD=$(gh api "repos/${{ github.repository }}/git/ref/tags/latest" -q .object.sha 2>/dev/null || true)
-          if [ -n "$OLD" ] && git cat-file -e "$OLD" 2>/dev/null; then RANGE="$OLD..$GITHUB_SHA"; else RANGE="-n 10 $GITHUB_SHA"; fi
-          # Geschriebener Changelog („Add:“, „Remove:“, „Fix:“ in den Commit-Texten) hat Vorrang vor den Überschriften
-          git log --no-merges --format='%B' $RANGE > bodies.txt
-          : > notes.md
-          for K in Add Remove Fix; do
-            grep -iE "^[[:space:]]*$K[[:space:]]*:" bodies.txt | sed -E "s/^[[:space:]]*[A-Za-z]+[[:space:]]*:[[:space:]]*/- $K: /" >> notes.md || true
-          done
-          [ -s notes.md ] || git log --no-merges --format='- %s' $RANGE > notes.md
-          [ -s notes.md ] || echo "- Kleinere Verbesserungen" > notes.md
-          printf '\nFür Minecraft 1.21.11 (Fabric). Benötigt Fabric API 0.141.6+1.21.11.\n' >> notes.md
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest dist/*.jar \
-            --title "Loothub+ ${{ steps.ver.outputs.version }}" \
-            --notes-file notes.md \
-            --target "$GITHUB_SHA"
-          # Zusätzlich als eigenes Release v<Version> für die Versionsauswahl im Lootlauncher (die letzten 3 bleiben;
-          # ältere Releases werden gelöscht, ihre Versions-Tags bleiben für den Changelog erhalten)
-          V="${{ steps.ver.outputs.version }}"
-          gh release create "v$V" dist/*.jar --latest=false \
-            --title "Loothub+ $V" \
-            --notes-file notes.md \
-            --target "$GITHUB_SHA" || true
-          gh api "repos/${{ github.repository }}/releases?per_page=100" \
-            -q '[.[] | select((.prerelease | not) and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))] | .[].tag_name' \
-            | sort -V -r | tail -n +4 | while read -r T; do gh release delete "$T" --yes || true; done
-          # Einmalig fehlende Versions-Tags nachtragen (Zeilen „v1.0.84 <sha>“)
-          if [ -f .github/backfill-tags ]; then
-            while read -r T S; do
-              [ -n "$T" ] && gh api "repos/${{ github.repository }}/git/refs" -f ref="refs/tags/$T" -f sha="$S" >/dev/null 2>&1 || true
-            done < .github/backfill-tags
-          fi
-          # Jede Version als Tag merken (für die Versionsnummern im Changelog der Mod)
-          gh api "repos/${{ github.repository }}/git/refs" -f ref="refs/tags/v${{ steps.ver.outputs.version }}" -f sha="$GITHUB_SHA" || true
+          J=$(find ~/.gradle -name "*minecraft*sources*.jar" | grep -i merged | head -1); [ -z "$J" ] && J=$(find ~/.gradle -name "*sources*.jar" | grep -i minecraft | head -1)
+          echo "JAR=$J"
+          mkdir s && cd s && unzip -q "$J" 'net/minecraft/client/renderer/entity/ItemEntityRenderer.java' 'net/minecraft/client/multiplayer/ClientLevel.java' 'net/minecraft/client/particle/ParticleEngine.java' 'net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java' 'net/minecraft/client/renderer/entity/EntityRenderer.java' || true
+          echo "=====IER"; cat net/minecraft/client/renderer/entity/ItemEntityRenderer.java
+          echo "=====STATE"; cat net/minecraft/client/renderer/entity/state/ItemEntityRenderState.java
+          echo "=====CL"; grep -n "Destroy\|Breaking\|crack\|destroy" net/minecraft/client/multiplayer/ClientLevel.java
+          echo "=====PE"; grep -n "public void destroy\|public void crack\|void destroy\|void crack" net/minecraft/client/particle/ParticleEngine.java
+          echo "=====ER"; grep -n "shouldRender" net/minecraft/client/renderer/entity/EntityRenderer.java
