@@ -149,9 +149,19 @@ public class SettingsScreen extends LoothubScreen {
 				tab = t;
 				scroll = 0;
 				rebuildWidgets();
+				int on = 0, all = 0;
+				boolean fresh = false;
 				for (Card cd : cards) {
 					idx.add(new Result(t, cd.titleKey(), cd.descKey(), cd.y() - top));
+					if (cd.toggle() != null) {
+						all++;
+						on += cd.toggle().get().getAsBoolean() ? 1 : 0;
+					}
+					fresh |= isNew(cd.titleKey());
 				}
+				TAB_ON[t.ordinal()] = on;
+				TAB_ALL[t.ordinal()] = all;
+				TAB_NEW[t.ordinal()] = fresh;
 			}
 			tab = saved;
 			scroll = savedScroll;
@@ -201,20 +211,59 @@ public class SettingsScreen extends LoothubScreen {
 				}
 			}
 		}
-		for (Tab t : Tab.values()) {
-			int n = searching() ? matchCount(t) : -1;
-			Component label = n < 0 ? Component.translatable(t.key)
-					: Component.translatable(t.key).append(Component.literal(" (" + n + ")").withStyle(n > 0 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
-			Button tb = Button.builder(label, b -> {
-				tab = t;
-				scroll = 0;
-				rebuildWidgets();
-			}).bounds(tabX, ct, tabW, 16).build();
-			tb.active = t != tab && n != 0;
-			addRenderableWidget(tb);
-			tabX += tabW + 3;
+		tiles.clear();
+		chipList.clear();
+		boolean showHome = home && !searching() && !indexing;
+		if (searching()) {
+			// Suche/Favoriten: Reiter mit Trefferzahl wie bisher
+			for (Tab t : Tab.values()) {
+				int n = searching() ? matchCount(t) : -1;
+				Component label = n < 0 ? Component.translatable(t.key)
+						: Component.translatable(t.key).append(Component.literal(" (" + n + ")").withStyle(n > 0 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
+				Button tb = Button.builder(label, b -> {
+					tab = t;
+					scroll = 0;
+					rebuildWidgets();
+				}).bounds(tabX, ct, tabW, 16).build();
+				tb.active = t != tab && n != 0;
+				addRenderableWidget(tb);
+				tabX += tabW + 3;
+			}
+		} else if (!showHome && !indexing) {
+			// Kategorie: zurück zur Übersicht
+			addRenderableWidget(Button.builder(Component.translatable("loothub.settings.home.back"), b -> goHome())
+					.bounds(cl, ct, 74, 16).build());
 		}
-		top = ct + TAB_H;
+		if (showHome) {
+			// Startseite: Kacheln je Kategorie (+ Favoriten)
+			int cols = cw >= 330 ? 3 : 2;
+			int tw = (cw - (cols - 1) * 6) / cols, th = 40;
+			int ty0 = ct + TAB_H;
+			Tab[] all = Tab.values();
+			for (int i = 0; i <= all.length; i++) {
+				int x = cl + (i % cols) * (tw + 6), y = ty0 + (i / cols) * (th + 6);
+				if (y + th > cb) {
+					break;
+				}
+				final Tab t = i < all.length ? all[i] : null;
+				Button tb = Button.builder(t != null ? Component.translatable(t.key) : Component.translatable("loothub.settings.home.favs"), b -> {
+					if (t == null) {
+						favOnly = true;
+					} else {
+						tab = t;
+					}
+					home = false;
+					scroll = 0;
+					rebuildWidgets();
+				}).bounds(x, y, tw, th).build();
+				addRenderableWidget(tb);
+				tiles.add(new Tile(tb, t));
+			}
+			top = cb; // keine Liste darunter
+			contentH = 0;
+			return;
+		}
+		top = ct + TAB_H + (searching() || indexing ? 0 : 20); // in einer Kategorie: Zeile mit Sprungmarken
 		int y = top - scroll;
 		int contentStart = y;
 
@@ -894,6 +943,143 @@ public class SettingsScreen extends LoothubScreen {
 		if (cards.isEmpty() && searching()) {
 			versionY = -10000;
 		}
+		if (!searching() && !indexing) {
+			// Sprungmarken zu den Gruppen dieser Kategorie
+			List<Object[]> marks = new ArrayList<>();
+			if (!groups.isEmpty()) {
+				for (Group gr : groups) {
+					marks.add(new Object[]{gr.y(), gr.key()});
+				}
+			} else {
+				marks.addAll(sections);
+			}
+			int mx = cl, my = ct + TAB_H;
+			for (Object[] mk : marks) {
+				int offset = (int) mk[0] - (top - scroll);
+				Component label = Component.translatable((String) mk[1]);
+				int w = font.width(label) + 12;
+				if (mx + w > cr) {
+					break;
+				}
+				Button chip = Button.builder(label, b -> {
+					scroll = Math.max(0, Math.min(maxScroll(), offset));
+					rebuildWidgets();
+				}).bounds(mx, my, w, 14).build();
+				addRenderableWidget(chip);
+				chipList.add(new Object[]{chip, offset});
+				mx += w + 4;
+			}
+		}
+	}
+
+	/** Startseite der Einstellungen (Kacheln) statt der Reiter-Leiste. */
+	private static boolean home = true;
+	private static final int[] TAB_ON = new int[Tab.values().length], TAB_ALL = new int[Tab.values().length];
+	private static final boolean[] TAB_NEW = new boolean[Tab.values().length];
+
+	private record Tile(Button button, Tab tab) {
+	}
+
+	private final List<Tile> tiles = new ArrayList<>();
+	/** Sprungmarken: {Knopf, Abstand vom Anfang}. */
+	private final List<Object[]> chipList = new ArrayList<>();
+
+	private void goHome() {
+		home = true;
+		favOnly = false;
+		scroll = 0;
+		index = null; // Zahlen „x von y an“ neu zählen
+		rebuildWidgets();
+	}
+
+	private static net.minecraft.world.item.Item tileIcon(Tab t) {
+		if (t == null) {
+			return net.minecraft.world.item.Items.NETHER_STAR;
+		}
+		return switch (t) {
+			case GENERAL -> net.minecraft.world.item.Items.COMPARATOR;
+			case LOOK -> net.minecraft.world.item.Items.PAINTING;
+			case PACK -> net.minecraft.world.item.Items.ITEM_FRAME;
+			case CHAT -> net.minecraft.world.item.Items.WRITABLE_BOOK;
+			case INVENTORY -> net.minecraft.world.item.Items.CHEST;
+			case JOBS -> net.minecraft.world.item.Items.FISHING_ROD;
+			case EXTRAS -> net.minecraft.world.item.Items.JUKEBOX;
+		};
+	}
+
+	/** Kacheln der Startseite über die Knöpfe zeichnen (Icon, Titel, Stichworte, „x von y an“). */
+	private void renderTiles(GuiGraphics g, int mouseX, int mouseY) {
+		if (tiles.isEmpty()) {
+			return;
+		}
+		g.nextStratum();
+		boolean modern = MenuSkin.modern();
+		int accent = modern ? MenuSkin.M_ACCENT : RED;
+		int card = modern ? 0xFF1B2230 : de.loothub.client.Theme.bg(0xFF24161A);
+		int cardHover = modern ? 0xFF243049 : de.loothub.client.Theme.bg(0xFF33202A);
+		int edge = modern ? 0xFF2A3550 : de.loothub.client.Theme.bg(RED_DARK);
+		for (Tile t : tiles) {
+			Button b = t.button();
+			int x = b.getX(), y = b.getY(), w = b.getWidth(), h = b.getHeight();
+			boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+			MenuSkin.round(g, x - 1, y - 1, w + 2, h + 2, hover ? accent : edge);
+			MenuSkin.round(g, x, y, w, h, hover ? cardHover : card);
+			g.renderItem(new net.minecraft.world.item.ItemStack(tileIcon(t.tab())), x + 6, y + (h - 16) / 2);
+			String title = (t.tab() != null ? Component.translatable(t.tab().key) : Component.translatable("loothub.settings.home.favs")).getString();
+			String sub;
+			if (t.tab() == null) {
+				sub = Component.translatable("loothub.settings.home.favs.sub", WidgetConfig.get().settingsFavs.size()).getString();
+			} else {
+				int i = t.tab().ordinal();
+				sub = Component.translatable("loothub.settings.home.sub." + t.tab().name().toLowerCase(java.util.Locale.ROOT)).getString();
+				if (TAB_ALL[i] > 0) {
+					sub += " · " + Component.translatable("loothub.settings.home.count", TAB_ON[i], TAB_ALL[i]).getString();
+				}
+			}
+			int tx = x + 28, max = w - 32;
+			g.drawString(font, fitText(title, max), tx, y + h / 2 - 10, TEXT, false);
+			g.drawString(font, fitText(sub, max), tx, y + h / 2 + 2, de.loothub.client.Palette.c(MUTED), false);
+			if (t.tab() != null && TAB_NEW[t.tab().ordinal()]) {
+				String n = Component.translatable("loothub.settings.home.new").getString();
+				int nw = font.width(n) + 6;
+				MenuSkin.round(g, x + w - nw - 3, y + 3, nw, 11, 0xFFE23B3B);
+				g.drawString(font, n, x + w - nw, y + 5, 0xFFFFFFFF, false);
+			}
+		}
+	}
+
+	/** Sprungmarken: aktuelle Gruppe hervorheben. */
+	private void renderChips(GuiGraphics g, int mouseX, int mouseY) {
+		if (chipList.isEmpty()) {
+			return;
+		}
+		g.nextStratum();
+		boolean modern = MenuSkin.modern();
+		int accent = modern ? MenuSkin.M_ACCENT : RED;
+		int idle = modern ? 0xFF1B2230 : de.loothub.client.Theme.bg(0xFF24161A);
+		int current = 0;
+		for (int i = 0; i < chipList.size(); i++) {
+			if ((int) chipList.get(i)[1] <= scroll + 4) {
+				current = i;
+			}
+		}
+		for (int i = 0; i < chipList.size(); i++) {
+			Button b = (Button) chipList.get(i)[0];
+			int x = b.getX(), y = b.getY(), w = b.getWidth(), h = b.getHeight();
+			boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+			boolean cur = i == current;
+			MenuSkin.round(g, x, y, w, h, cur ? accent : hover ? (modern ? 0xFF243049 : 0xFF3A2228) : idle);
+			String t = b.getMessage().getString();
+			g.drawString(font, t, x + (w - font.width(t)) / 2, y + 3, cur ? (modern ? 0xFF04203F : 0xFFFFFFFF) : TEXT, false);
+		}
+		// Name der Kategorie neben „‹ Übersicht“
+		if (!searching()) {
+			g.drawString(font, Component.translatable(tab.key), cl + 82, ct + 4, TEXT, false);
+		}
+	}
+
+	private String fitText(String s, int max) {
+		return font.width(s) <= max ? s : font.plainSubstrByWidth(s, Math.max(0, max - font.width("…"))) + "…";
 	}
 
 	/** Klänge: Lautstärke je Gruppe und Timer-Ton (im Reiter „Allgemein“). */
@@ -1297,8 +1483,10 @@ public class SettingsScreen extends LoothubScreen {
 			}
 		}
 		for (Group gr : groups) {
-			g.fill(cl, gr.y(), cr, gr.y() + HEADER_H, de.loothub.client.Theme.bg(0xF0261719));
-			g.fill(cl, gr.y() + HEADER_H - 1, cr, gr.y() + HEADER_H, 0x80E2A13B);
+			// Gruppen-Kopf wie im Esc-Menü: abgerundet, farbiger Balken links
+			boolean modern = MenuSkin.modern();
+			MenuSkin.round(g, cl, gr.y(), cw, HEADER_H, modern ? 0xFF16191F : de.loothub.client.Theme.bg(0xF0261719));
+			g.fill(cl, gr.y() + 2, cl + 2, gr.y() + HEADER_H - 2, modern ? MenuSkin.M_ACCENT : 0xFFE2A13B);
 		}
 		g.disableScissor();
 	}
@@ -1433,6 +1621,8 @@ public class SettingsScreen extends LoothubScreen {
 		}
 		g.disableScissor();
 
+		renderTiles(g, mouseX, mouseY);
+		renderChips(g, mouseX, mouseY);
 		renderPicker(g, mouseX, mouseY);
 		if (rowTip != null && pickButton == null) {
 			g.setTooltipForNextFrame(font, rowTip, mouseX, mouseY);
@@ -1538,9 +1728,7 @@ public class SettingsScreen extends LoothubScreen {
 			MenuSkin.round(g, x, y, w, h, 0xFF1E2128);
 			return;
 		}
-		g.fill(x, y, x + w, y + h, de.loothub.client.Theme.bg(CARD));
-		g.fill(x, y + h - 1, x + w, y + h, de.loothub.client.Theme.bg(CARD_EDGE));
-		g.fill(x, y, x + w, y + 1, de.loothub.client.Palette.c(0xFF2A171A));
+		MenuSkin.roundBorder(g, x, y, w, h, de.loothub.client.Theme.bg(CARD), de.loothub.client.Theme.bg(CARD_EDGE));
 	}
 
 	// ------------------------------------------------------------------ Eingabe
@@ -1642,6 +1830,10 @@ public class SettingsScreen extends LoothubScreen {
 
 	@Override
 	public void onClose() {
+		if (!home || favOnly) {
+			goHome(); // Esc in einer Kategorie: zurück zur Übersicht
+			return;
+		}
 		WidgetConfig.get().save();
 		WidgetConfig c = WidgetConfig.get();
 		de.loothub.client.pcg.TwitchChat.ensure(c.pcgEnabled, c.pcgChannel, c.pcgUser);
