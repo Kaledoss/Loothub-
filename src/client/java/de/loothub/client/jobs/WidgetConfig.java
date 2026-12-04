@@ -67,6 +67,8 @@ public final class WidgetConfig {
 	public boolean noBreakParticles = false;
 	/** Gedroppte Items liegen ruhig auf dem Boden statt zu schweben und sich zu drehen. */
 	public boolean flatItems = false;
+	/** Frisch gedroppte Items die ersten 2 Sekunden unsichtbar. */
+	public boolean hideFreshDrops = false;
 	/** Wegwerf-Schutz: wertvolle Items erst beim zweiten Q (bzw. zweiten Wurf) fallen lassen. */
 	public boolean dropProtection = true;
 	/** Warnung, wenn ein Item neben einem liegt, aber wegen vollem Inventar nicht aufgesammelt wird. */
@@ -478,6 +480,7 @@ public final class WidgetConfig {
 		durabilityNumbers = false;
 		noBreakParticles = false;
 		flatItems = false;
+		hideFreshDrops = false;
 		dropProtection = false;
 		pickupWarning = false;
 		foodHud = false;

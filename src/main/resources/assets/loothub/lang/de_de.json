@@ -525,6 +525,8 @@
 	"loothub.settings.no_break_particles.tooltip": "Keine herumfliegenden Splitter beim Abbauen und beim Draufschlagen. Die Risse im Block bleiben sichtbar. Wie das Paket „No Block Break Particles“, nur ohne Konflikte mit anderen Ressourcenpaketen.",
 	"loothub.settings.flat_items": "Gedroppte Items liegen flach",
 	"loothub.settings.flat_items.tooltip": "Items auf dem Boden schweben und drehen sich nicht mehr: flache Items liegen flach, Blöcke stehen auf dem Boden.",
+	"loothub.settings.hide_fresh_drops": "Frische Drops ausblenden",
+	"loothub.settings.hide_fresh_drops.tooltip": "Gedroppte Items sind die ersten 2 Sekunden unsichtbar – beim Abbauen sammelst du sie meist vorher ein. Bleibt etwas liegen, wird es danach sichtbar. Aufsammeln klappt ganz normal.",
 	"loothub.settings.pickup_warning": "Warnung: Inventar voll",
 	"loothub.settings.pickup_warning.tooltip": "Liegt neben dir ein Item, das du wegen vollem Inventar nicht aufsammeln kannst, erscheint eine Warnung (wie bei „Block fehlt“ beim Bauen) mit einem kurzen Ton.",
 	"loothub.pickup_warning.title": "Inventar voll",

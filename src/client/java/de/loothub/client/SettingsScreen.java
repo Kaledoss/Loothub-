@@ -616,6 +616,8 @@ public class SettingsScreen extends LoothubScreen {
 							() -> c.noBreakParticles, v -> c.noBreakParticles = v);
 					y = card(y, 40, "loothub.settings.flat_items", "loothub.settings.flat_items.tooltip",
 							() -> c.flatItems, v -> c.flatItems = v);
+					y = card(y, 40, "loothub.settings.hide_fresh_drops", "loothub.settings.hide_fresh_drops.tooltip",
+							() -> c.hideFreshDrops, v -> c.hideFreshDrops = v);
 				}
 				y = section(y, INV_SUBS[2]);
 				{

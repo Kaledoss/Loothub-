@@ -29,10 +29,14 @@ public class FlatItemsMixin {
 	private ItemEntityRenderState loothub$state;
 
 	@Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
-			at = @At("HEAD"))
+			at = @At("HEAD"), cancellable = true)
 	private void loothub$remember(ItemEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
 			CameraRenderState camera, CallbackInfo ci) {
 		loothub$state = state;
+		// frische Drops (z. B. aus abgebauten Blöcken) die ersten 2 Sekunden nicht zeichnen
+		if (WidgetConfig.get().hideFreshDrops && state.ageInTicks < 40.0F) {
+			ci.cancel();
+		}
 	}
 
 	/** Ersetzt das Schweben (Höhe) und hebt die gleich folgende Drehung wieder auf. */

@@ -26,6 +26,7 @@ final class FeatureNames {
 			Map.entry("durabilityNumbers", "loothub.settings.durability_numbers"),
 			Map.entry("noBreakParticles", "loothub.settings.no_break_particles"),
 			Map.entry("flatItems", "loothub.settings.flat_items"),
+			Map.entry("hideFreshDrops", "loothub.settings.hide_fresh_drops"),
 			Map.entry("fishAlert", "loothub.settings.fish_alert"),
 			Map.entry("fishChatHide", "loothub.settings.fish_chat_hide"),
 			Map.entry("flyPose", "loothub.settings.fly_pose"),

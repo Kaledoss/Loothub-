@@ -525,6 +525,8 @@
 	"loothub.settings.no_break_particles.tooltip": "No flying debris when breaking or hitting blocks. The cracks in the block stay visible. Like the \"No Block Break Particles\" pack, without conflicts with other resource packs.",
 	"loothub.settings.flat_items": "Dropped items lie flat",
 	"loothub.settings.flat_items.tooltip": "Items on the ground no longer float and spin: flat items lie flat, blocks stand on the ground.",
+	"loothub.settings.hide_fresh_drops": "Hide fresh drops",
+	"loothub.settings.hide_fresh_drops.tooltip": "Dropped items are invisible for their first 2 seconds – when mining you usually pick them up before that. Anything left lying around becomes visible afterwards. Picking up works as usual.",
 	"loothub.settings.pickup_warning": "Warning: inventory full",
 	"loothub.settings.pickup_warning.tooltip": "If an item next to you can't be picked up because your inventory is full, a warning appears (like “block missing” when building) with a short sound.",
 	"loothub.pickup_warning.title": "Inventory full",
