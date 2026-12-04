@@ -195,12 +195,16 @@ public final class LootPauseMenu {
 		List<Slot> chips = new ArrayList<>();
 		if (opsucht) {
 			// Server-Schnellwahl: vier Gruppen; ein Klick klappt die Nummern auf, eine Nummer schickt „/server …“
+			// aktueller Server aus der Seitenleiste, z. B. „FARMWELT 10“, „CB 2“, „NETHER 1“, „END 2“
 			String cur = de.loothub.client.util.OpsuchtServer.current().toLowerCase(java.util.Locale.ROOT);
+			java.util.regex.Matcher cm = java.util.regex.Pattern.compile("\\b(cb|farmwelt|nether|end)\\s*-?\\s*(\\d+)").matcher(cur);
+			String curGroup = cm.find() ? cm.group(1) : "";
+			int curNum = curGroup.isEmpty() ? -1 : Integer.parseInt(cm.group(2));
 			int gw = (cw - 3 * 4) / 4;
 			for (int gi = 0; gi < SERVERS.length; gi++) {
 				final int idx = gi;
 				String[] grp = SERVERS[gi];
-				boolean here = cur.contains(grp[0].toLowerCase(java.util.Locale.ROOT)) || grp[1].equals("cb") && cur.matches(".*\\bcb\\s*\\d.*");
+				boolean here = curGroup.equals(grp[0].toLowerCase(java.util.Locale.ROOT));
 				Button gb = Button.builder(Component.literal(grp[0] + " ▾"), b -> {
 					openGroup = openGroup == idx ? -1 : idx;
 					rebuilding = true;
@@ -208,7 +212,8 @@ public final class LootPauseMenu {
 				}).build();
 				place(gb, cx + gi * (gw + 4), tilesTop, gw, 16);
 				widgets.add(gb);
-				all.add(new Slot(gb, GROUP, grp[0] + " ▾", here ? "here" : (openGroup == gi ? "open" : ""), null));
+				String label = here && curNum > 0 ? grp[0] + " " + curNum + " ▾" : grp[0] + " ▾";
+				all.add(new Slot(gb, GROUP, label, here ? "here" : (openGroup == gi ? "open" : ""), null));
 			}
 			if (openGroup >= 0) {
 				String[] grp = SERVERS[openGroup];
@@ -223,7 +228,8 @@ public final class LootPauseMenu {
 						}
 					}).build();
 					place(cb, cx + ((k - 1) % perRow) * (chw + 4), tilesTop + 20 + ((k - 1) / perRow) * 20, chw, 16);
-					chips.add(new Slot(cb, CHIP, Integer.toString(k), grp[0], null));
+					boolean chipHere = curGroup.equals(grp[0].toLowerCase(java.util.Locale.ROOT)) && curNum == k;
+					chips.add(new Slot(cb, CHIP, Integer.toString(k), grp[0], null, chipHere ? 1 : 0));
 				}
 			}
 			tilesTop += 22;
@@ -387,10 +393,11 @@ public final class LootPauseMenu {
 							MenuSkin.round(g, minX - 5, minY - 5, maxX - minX + 10, maxY - minY + 10, accent);
 							MenuSkin.round(g, minX - 4, minY - 4, maxX - minX + 8, maxY - minY + 8, side);
 						}
-						MenuSkin.round(g, bx, by, bw, bh, hover ? accent : card);
+						boolean cur = s.badge() == 1; // dort bist du gerade
+						MenuSkin.round(g, bx, by, bw, bh, hover || cur ? accent : card);
 						String t = s.sub() + " " + s.title();
 						t = font.width(t) <= bw - 4 ? t : s.title();
-						g.drawString(font, t, bx + (bw - font.width(t)) / 2, by + (bh - 8) / 2, hover ? 0xFF04203F : text, false);
+						g.drawString(font, t, bx + (bw - font.width(t)) / 2, by + (bh - 8) / 2, hover || cur ? 0xFF04203F : text, false);
 					}
 					case QUEST -> {
 						questHover = hover && b.active; // wird im Kopf gezeichnet
