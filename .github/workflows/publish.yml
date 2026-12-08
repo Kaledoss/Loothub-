@@ -25,6 +25,12 @@ jobs:
           V="$VERSION"
           JAR=$(ls *.jar | head -1)
           R="${{ github.repository }}"
+          if [ "$KIND" = "dev" ]; then
+            # Entwicklerstand zum Ausprobieren: nur als Entwurf (unsichtbar für Spieler, Mod und Launcher)
+            gh release delete dev-build -R "$R" --yes --cleanup-tag || true
+            gh release create dev-build "$JAR" -R "$R" --draft --title "Entwicklerstand $V" --notes "Nur intern."
+            exit 0
+          fi
           if [ "$KIND" = "test" ]; then
             gh release delete test-build -R "$R" --yes --cleanup-tag || true
             gh release create test-build "$JAR" -R "$R" --prerelease --target main \
