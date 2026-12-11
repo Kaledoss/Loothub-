@@ -1,0 +1,55 @@
+# Wird vom privaten Build bei jeder Abgabe mitgeschickt (ersetzt die Datei im öffentlichen Repo auf „incoming“).
+# Veröffentlicht eine neue Version: Der Build schiebt die fertige Mod auf den Zweig „incoming“,
+# dieser Lauf macht daraus die Releases (Neueste Version / Versionsauswahl / Testversion).
+name: publish
+on:
+  push:
+    branches: [incoming]
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: incoming
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          source meta.env   # VERSION, KIND (release|test)
+          V="$VERSION"
+          JAR=$(ls *.jar | head -1)
+          # Signatur (Ed25519) gehört zu jeder Mod-Datei – Mod und Launcher installieren nur signierte Updates
+          FILES="$JAR"
+          [ -f "$JAR.sig" ] && FILES="$JAR $JAR.sig"
+          R="${{ github.repository }}"
+          if [ "$KIND" = "dev" ]; then
+            # Entwicklerstand zum Ausprobieren: nur als Entwurf (unsichtbar für Spieler, Mod und Launcher)
+            gh release delete dev-build -R "$R" --yes --cleanup-tag || true
+            gh release create dev-build $FILES -R "$R" --draft --title "Entwicklerstand $V" --notes "Nur intern."
+            exit 0
+          fi
+          if [ "$KIND" = "test" ]; then
+            gh release delete test-build -R "$R" --yes --cleanup-tag || true
+            gh release create test-build $FILES -R "$R" --prerelease --target main \
+              --title "Testversion $V" --notes "Nur zum Testen – nicht über die Update-Funktion verteilt."
+            gh release create "v$V" $FILES -R "$R" --prerelease --latest=false --target main \
+              --title "Loothub+ $V (Test)" --notes "Testversion – im Lootlauncher unter Einstellungen → Loothub+ → Version wählbar." || true
+            gh api "repos/$R/releases?per_page=100" \
+              -q '[.[] | select(.prerelease and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-test\\.[0-9]+$")))] | .[].tag_name' \
+              | sort -V -r | tail -n +3 | while read -r T; do gh release delete "$T" -R "$R" --yes --cleanup-tag || true; done
+          else
+            gh release delete latest -R "$R" --yes --cleanup-tag || true
+            gh release create latest $FILES -R "$R" --target main --title "Loothub+ $V" --notes-file notes.md
+            gh release create "v$V" $FILES -R "$R" --latest=false --target main --title "Loothub+ $V" --notes-file notes.md || true
+            # nur die letzten 3 Versionen zum Herunterladen behalten (Versions-Tags bleiben für den Changelog)
+            gh api "repos/$R/releases?per_page=100" \
+              -q '[.[] | select((.prerelease | not) and (.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+$")))] | .[].tag_name' \
+              | sort -V -r | tail -n +4 | while read -r T; do gh release delete "$T" -R "$R" --yes || true; done
+          fi
