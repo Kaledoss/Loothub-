@@ -1,0 +1,26 @@
+# Jede neue Version legt hier einen „Changelog“-Commit an (Zeile „Version: 1.2.3“). Dieser Lauf markiert ihn als
+# Version: Der Changelog im Loothub-Menü ordnet die Einträge über diese Läufe und die Tags v1.2.3 den Versionen zu.
+name: version
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Versions-Tags setzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMITS: ${{ toJson(github.event.commits) }}
+        run: |
+          echo "$COMMITS" | jq -r '.[] | [.id, (.message | capture("(?m)^Version: *(?<v>[0-9]+\\.[0-9]+\\.[0-9]+)$").v // "")] | @tsv' |
+          while IFS=$'\t' read -r SHA V; do
+            [ -n "$V" ] || continue
+            if gh api "repos/${{ github.repository }}/git/ref/tags/v$V" >/dev/null 2>&1; then
+              echo "v$V gibt es schon"
+            else
+              gh api "repos/${{ github.repository }}/git/refs" -f ref="refs/tags/v$V" -f sha="$SHA" >/dev/null && echo "v$V → $SHA"
+            fi
+          done
