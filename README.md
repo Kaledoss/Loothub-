@@ -6,3 +6,5 @@ Minecraft-Mod (Fabric, 1.21.11) für OPSUCHT – Marktpreise, Job-Tracker, Freun
 (benötigt Fabric Loader und Fabric API). Oder einfach den **Lootlauncher** nutzen – der hält Loothub+ automatisch aktuell.
 
 Dieses Repository enthält nur die fertigen Versionen und den Changelog. Updates kommen automatisch über die Mod.
+
+[Impressum](https://kaledoss.de/impressum) · [Datenschutz](https://kaledoss.de/datenschutz)
